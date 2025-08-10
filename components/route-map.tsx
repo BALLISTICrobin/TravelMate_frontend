@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react"
 import maplibregl from "maplibre-gl"
+import 'maplibre-gl/dist/maplibre-gl.css'
 import { geocodePlace } from "@/lib/geo"
 import { ItineraryResponse } from "@/lib/types"
 import { Loader2 } from "lucide-react"
@@ -14,17 +15,19 @@ export function RouteMap({ itinerary }: RouteMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
   const markersRef = useRef<maplibregl.Marker[]>([])
+  const styleFallbackTried = useRef(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!mapContainer.current) return
+  if (!mapContainer.current) return
 
-    // 1) Initialize the map immediately so loading spinner can stop on load
-    setLoading(true)
+  // 1) Initialize the map immediately
+  setLoading(true)
     setError(null)
 
-    const mapInstance = new maplibregl.Map({
+  console.log('[RouteMap] init start')
+  const mapInstance = new maplibregl.Map({
       container: mapContainer.current,
       style: `https://maps.geoapify.com/v1/styles/osm-bright/style.json?apiKey=ca7a3406ddf741af8d6a49d9aa2835f5`,
       center: [139.6917, 35.6895], // default Tokyo-ish center as a fallback
@@ -34,12 +37,28 @@ export function RouteMap({ itinerary }: RouteMapProps) {
     map.current = mapInstance
 
     mapInstance.on('load', () => {
-      // Stop showing the spinner as soon as the basemap is ready
+      console.log('[RouteMap] map loaded')
       setLoading(false)
+      mapInstance.resize()
     })
+
+    // Safety: ensure spinner clears even if 'load' event is delayed
+    const safetyTimer = setTimeout(() => {
+      console.log('[RouteMap] safety timer fired')
+      setLoading(false)
+    }, 4000)
 
     mapInstance.on('error', (e) => {
       console.error('Map error:', e)
+      // Try a style fallback once if the default style fails
+      if (!styleFallbackTried.current && map.current) {
+        styleFallbackTried.current = true
+        console.warn('[RouteMap] applying style fallback to demotiles')
+        try {
+          map.current.setStyle('https://demotiles.maplibre.org/style.json')
+          return
+        } catch {}
+      }
       setError('Failed to load map')
       setLoading(false)
     })
@@ -116,27 +135,23 @@ export function RouteMap({ itinerary }: RouteMapProps) {
 
     buildAndDraw()
 
+    const onResize = () => {
+      if (map.current) map.current.resize()
+    }
+    window.addEventListener('resize', onResize)
+
     return () => {
-      controller.abort()
+      clearTimeout(safetyTimer)
+  controller.abort()
       markersRef.current.forEach((m) => m.remove())
       markersRef.current = []
+  window.removeEventListener('resize', onResize)
       if (map.current) {
         map.current.remove()
         map.current = null
       }
     }
   }, [itinerary])
-
-  if (loading) {
-    return (
-      <div className="h-full flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-teal-600 mx-auto mb-2" />
-          <p className="text-sm text-gray-600">Loading route map...</p>
-        </div>
-      </div>
-    )
-  }
 
   if (error) {
     return (
@@ -151,14 +166,13 @@ export function RouteMap({ itinerary }: RouteMapProps) {
 
   return (
     <div className="h-full w-full relative">
-      <div ref={mapContainer} className="h-full w-full" />
-      
-      {/* Map Controls Info */}
+      <div ref={mapContainer} className="h-full w-full min-h-[420px] bg-white" />
+
+      {/* Map Info */}
       <div className="absolute bottom-4 left-4 bg-white rounded-lg shadow-md p-3 text-xs text-gray-600 max-w-xs">
-        <p className="font-medium mb-1">Route Information</p>
+        <p className="font-medium mb-1">Map Tips</p>
         <p>• Numbers show the order of destinations</p>
-        <p>• Click markers for location details</p>
-        <p>• Lines show suggested travel routes</p>
+        <p>• Click any marker for details</p>
       </div>
     </div>
   )

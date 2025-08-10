@@ -119,7 +119,7 @@ export default function ItineraryDetailPage() {
                 Interactive map showing your travel route and destinations
               </p>
             </div>
-            <div className="flex-1">
+            <div className="flex-1 min-h-[560px]">
               <RouteMap itinerary={itinerary} />
             </div>
           </div>
