@@ -31,7 +31,9 @@ pnpm install
 ```cmd
 copy .env.example .env.local
 ```
-Edit `.env.local` if your backend runs on a different port than 8080.
+Edit `.env.local` and set:
+- NEXT_PUBLIC_API_URL (e.g., http://localhost:8080)
+- NEXT_PUBLIC_GEOAPIFY_API_KEY (get one free from geoapify.com)
 
 3. **Start development server:**
 ```cmd
@@ -123,6 +125,7 @@ pnpm lint       # Run ESLint
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `NEXT_PUBLIC_API_URL` | Backend API base URL | `http://localhost:8080` |
+| `NEXT_PUBLIC_GEOAPIFY_API_KEY` | Geoapify API key for maps | required |
 
 ## Troubleshooting
 
@@ -132,9 +135,10 @@ pnpm lint       # Run ESLint
 - Verify API endpoint: `GET http://localhost:8080/api/ai/itinerary`
 
 ### Development Issues
-- Clear Next.js cache: `rm -rf .next`
-- Reinstall dependencies: `rm -rf node_modules && pnpm install`
+- Clear Next.js cache (Windows): `rmdir /s /q .next`
+- Reinstall dependencies: `rmdir /s /q node_modules && pnpm install`
 - Check browser console for errors
+
 
 ## Technology Stack
 
