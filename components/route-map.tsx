@@ -16,6 +16,8 @@ export function RouteMap({ itinerary }: RouteMapProps) {
   const map = useRef<maplibregl.Map | null>(null)
   const markersRef = useRef<maplibregl.Marker[]>([])
   const styleFallbackTried = useRef(false)
+  const segmentLayerIdsRef = useRef<string[]>([])
+  const segmentSourceIdsRef = useRef<string[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -92,12 +94,55 @@ export function RouteMap({ itinerary }: RouteMapProps) {
           .map((r) => r.value)
           .filter((v): v is { name: string; coords: [number, number] } => !!v)
 
-        // Clear previous markers
+        // Build a lookup map for fast name->coords
+        const coordByName = new Map<string, [number, number]>()
+        coordinates.forEach((c) => coordByName.set(c.name, c.coords))
+
+  // Clear previous markers
         markersRef.current.forEach((m) => m.remove())
         markersRef.current = []
+        // Clear previous segment layers/sources
+        segmentLayerIdsRef.current.forEach((id) => {
+          try { if (mapInstance.getLayer(id)) mapInstance.removeLayer(id) } catch {}
+        })
+        segmentSourceIdsRef.current.forEach((id) => {
+          try { if (mapInstance.getSource(id)) mapInstance.removeSource(id) } catch {}
+        })
+        segmentLayerIdsRef.current = []
+        segmentSourceIdsRef.current = []
+
+        // Determine ordered stop names from travel segments
+        const travelSegments: Array<{ from: [number, number]; to: [number, number]; fromName: string; toName: string; mode?: string; index: number }> = []
+        let segIndex = 0
+        for (const day of itinerary.days) {
+          for (const item of day.items || []) {
+            if (item.type === 'travel' && item.from && item.to) {
+              const from = coordByName.get(item.from)
+              const to = coordByName.get(item.to)
+              if (from && to) {
+                travelSegments.push({ from, to, fromName: item.from, toName: item.to, mode: item.mode?.toLowerCase(), index: segIndex++ })
+              }
+            }
+          }
+        }
+
+        const orderedStopNames: string[] = []
+        if (travelSegments.length > 0) {
+          orderedStopNames.push(travelSegments[0].fromName)
+          travelSegments.forEach((s) => orderedStopNames.push(s.toName))
+        }
+        // Dedupe consecutive duplicates
+        const orderedUniqueNames = orderedStopNames.filter((n, i) => i === 0 || n !== orderedStopNames[i - 1])
+
+        const includedMarkers = (orderedUniqueNames.length > 0
+          ? orderedUniqueNames
+          : coordinates.map((c) => c.name)
+        )
+          .map((name) => ({ name, coords: coordByName.get(name)! }))
+          .filter((x) => !!x.coords)
 
         // Add markers only (no route line per user request)
-        coordinates.forEach((loc, index) => {
+        includedMarkers.forEach((loc, index) => {
           const el = document.createElement('div')
           el.style.cssText = [
             'width:28px',
@@ -122,10 +167,84 @@ export function RouteMap({ itinerary }: RouteMapProps) {
           markersRef.current.push(marker)
         })
 
+        // Draw per-segment lines based on travel items (in order)
+
+        // Helper to add a line layer from a GeoJSON feature with styles
+        const addLine = (feature: any, idBase: string, color: string, dash?: number[]) => {
+          const sourceId = `${idBase}-src`
+          const layerId = `${idBase}-lyr`
+          try {
+            mapInstance.addSource(sourceId, { type: 'geojson', data: feature })
+            mapInstance.addLayer({
+              id: layerId,
+              type: 'line',
+              source: sourceId,
+              layout: { 'line-join': 'round', 'line-cap': 'round' },
+              paint: {
+                'line-color': color,
+                'line-width': 3,
+                ...(dash ? { 'line-dasharray': dash } : {}),
+                'line-opacity': 0.9,
+              },
+            })
+            segmentSourceIdsRef.current.push(sourceId)
+            segmentLayerIdsRef.current.push(layerId)
+          } catch (e) {
+            console.warn('Failed to add line layer', e)
+          }
+        }
+
+        const GEOAPIFY_KEY = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY || 'ca7a3406ddf741af8d6a49d9aa2835f5'
+
+        await Promise.allSettled(
+          travelSegments.map(async (seg) => {
+            const idBase = `seg-${seg.index}`
+            const [fromLng, fromLat] = seg.from
+            const [toLng, toLat] = seg.to
+            const mode = seg.mode || 'drive'
+
+            if (mode.includes('plane') || mode.includes('flight') || mode.includes('air')) {
+              // Straight line for flights
+              const straight = {
+                type: 'Feature',
+                properties: {},
+                geometry: { type: 'LineString', coordinates: [seg.from, seg.to] },
+              }
+              addLine(straight, idBase, '#10b981', [2, 2]) // green dashed
+              return
+            }
+
+            // Routed path for ground travel (drive/train/bus)
+            const url = new URL('https://api.geoapify.com/v1/routing')
+            url.searchParams.set('waypoints', `${fromLat},${fromLng}|${toLat},${toLng}`)
+            url.searchParams.set('mode', 'drive')
+            url.searchParams.set('apiKey', GEOAPIFY_KEY)
+            try {
+              const res = await fetch(url.toString())
+              if (!res.ok) throw new Error(`routing ${res.status}`)
+              const data = await res.json()
+              const feat = data.features?.[0]
+              if (feat) {
+                // Color by mode for clarity
+                const color = mode.includes('train') ? '#0ea5e9' : '#ef4444' // blue for train, red for car/bus
+                addLine(feat, idBase, color)
+              }
+            } catch (e) {
+              console.warn('Routing failed, drawing straight fallback', e)
+              const straight = {
+                type: 'Feature',
+                properties: {},
+                geometry: { type: 'LineString', coordinates: [seg.from, seg.to] },
+              }
+              addLine(straight, idBase, '#94a3b8', [4, 2]) // gray dashed fallback
+            }
+          })
+        )
+
         // Fit to markers if we have at least one
-        if (coordinates.length) {
+        if (includedMarkers.length) {
           const bounds = new maplibregl.LngLatBounds()
-          coordinates.forEach((c) => bounds.extend(c.coords))
+          includedMarkers.forEach((c) => bounds.extend(c.coords))
           mapInstance.fitBounds(bounds, { padding: 50 })
         }
       } catch (err) {
@@ -145,6 +264,15 @@ export function RouteMap({ itinerary }: RouteMapProps) {
   controller.abort()
       markersRef.current.forEach((m) => m.remove())
       markersRef.current = []
+      // Cleanup segment layers/sources
+      segmentLayerIdsRef.current.forEach((id) => {
+        try { if (map.current?.getLayer(id)) map.current.removeLayer(id) } catch {}
+      })
+      segmentSourceIdsRef.current.forEach((id) => {
+        try { if (map.current?.getSource(id)) map.current.removeSource(id) } catch {}
+      })
+      segmentLayerIdsRef.current = []
+      segmentSourceIdsRef.current = []
   window.removeEventListener('resize', onResize)
       if (map.current) {
         map.current.remove()
