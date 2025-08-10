@@ -24,7 +24,7 @@ A modern travel planning application built with Next.js that integrates with the
 ```cmd
 git clone <repository-url>
 cd layla-clone_v5
-pnpm install
+npm install
 ```
 
 2. **Configure environment:**
@@ -37,7 +37,7 @@ Edit `.env.local` and set:
 
 3. **Start development server:**
 ```cmd
-pnpm dev
+npm run dev
 ```
 
 4. **Open in browser:**
