@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -21,7 +21,8 @@ const initialSuggestions = [
   "Cultural tour of Rome for 4 days",
 ]
 
-export default function ChatPage() {
+function ChatPageInner() {
+  // ...existing code...
   const searchParams = useSearchParams()
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -300,5 +301,13 @@ export default function ChatPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function ChatPage() {
+  return (
+    <Suspense fallback={<div>Loading chat...</div>}>
+      <ChatPageInner />
+    </Suspense>
   )
 }
