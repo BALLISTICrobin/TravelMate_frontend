@@ -2,14 +2,17 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Menu } from "lucide-react"
 import { useState } from "react"
+import { GoogleSignInButton } from "@/components/googleAuth/google-sign-in-button"
+import { UserMenu } from "@/components/googleAuth/user-menu"
+import { useGoogleAuth } from "@/hooks/use-google-auth"
 
 export function Navigation() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
+  const { isSignedIn } = useGoogleAuth() // ✅ Actually use the hook
 
   const navItems = [
     { href: "/", label: "Home" },
@@ -45,15 +48,25 @@ export function Navigation() {
             ))}
           </div>
 
-          {/* Profile Avatar */}
+          {/* Auth Section - ✅ This is the key change */}
           <div className="flex items-center space-x-4">
-            <Avatar className="w-8 h-8">
-              <AvatarImage src="/placeholder.svg?height=32&width=32" />
-              <AvatarFallback>U</AvatarFallback>
-            </Avatar>
+            {isSignedIn ? (
+              <UserMenu />
+            ) : (
+              <GoogleSignInButton 
+                variant="outline" 
+                size="sm"
+                className="hidden sm:flex border-teal-200 hover:border-teal-300 hover:bg-teal-50 text-gray-700"
+              />
+            )}
 
             {/* Mobile menu button */}
-            <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsOpen(!isOpen)}>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="md:hidden" 
+              onClick={() => setIsOpen(!isOpen)}
+            >
               <Menu className="w-5 h-5" />
             </Button>
           </div>
@@ -62,18 +75,31 @@ export function Navigation() {
         {/* Mobile Navigation */}
         {isOpen && (
           <div className="md:hidden py-4 border-t border-gray-100">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`block py-2 font-medium transition-colors duration-200 ${
-                  pathname === item.href ? "text-blue-600" : "text-gray-600 hover:text-blue-600"
-                }`}
-                onClick={() => setIsOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
+            <div className="space-y-3">
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`block py-2 font-medium transition-colors duration-200 ${
+                    pathname === item.href ? "text-blue-600" : "text-gray-600 hover:text-blue-600"
+                  }`}
+                  onClick={() => setIsOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              
+              {/* Mobile Sign In Button */}
+              {!isSignedIn && (
+                <div className="pt-3 border-t border-gray-100">
+                  <GoogleSignInButton 
+                    variant="outline" 
+                    size="sm"
+                    className="w-full border-teal-200 hover:border-teal-300 hover:bg-teal-50 text-gray-700"
+                  />
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>

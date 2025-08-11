@@ -3,6 +3,54 @@
 
 @custom-variant dark (&:is(.dark *));
 
+
+/* loydas/Desktop/Niloy Folder/Javafest 2025 version 2/TravelMate_Frontend/app/globals.css */ */
+/* ...existing code... */
+
+/* Google Sign-In Button Styles */
+.google-signin-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40px; /* Ensure consistent height */
+}
+
+.google-signin-button:empty {
+  display: none; /* Hide empty containers */
+}
+
+.google-signin-button > div {
+  border-radius: 8px !important;
+  transition: all 0.2s ease-in-out !important;
+}
+
+.google-signin-button > div:hover {
+  transform: scale(1.05) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Show fallback button when Google button container is empty */
+.google-signin-button:empty + [id*="fallback"] {
+  display: inline-flex !important;
+}
+
+/* Force re-render animation */
+.google-signin-button > div {
+  animation: fadeInButton 0.3s ease-in-out;
+}
+
+@keyframes fadeInButton {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
 /* Line clamp utilities */
 .line-clamp-1 {
   overflow: hidden;
