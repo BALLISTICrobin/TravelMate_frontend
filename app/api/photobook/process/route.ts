@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 function getPhotobookBaseUrl() {
-  // Prefer server-side secret if present, else public, else default to Spring Boot port
-  return (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081').replace(/\/$/, '')
+  // Prefer server-only env if present, else public, else default to Spring Boot port
+  const base = process.env.PHOTOBOOK_BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081'
+  return base.replace(/\/$/, '')
 }
 
 // Helper to fetch with extended timeout
@@ -26,6 +27,49 @@ async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs = 1
   } finally {
     clearTimeout(timeoutId);
   }
+}
+
+function sleep(ms: number) {
+  return new Promise(resolve => setTimeout(resolve, ms))
+}
+
+// Retry wrapper for transient errors (502/503/504/522/524) and network failures
+async function fetchWithRetries(
+  url: string,
+  options: RequestInit,
+  {
+    attemptCount = 3,
+    initialBackoffMs = 3000,
+    timeoutPerAttemptMs = 180000,
+  }: { attemptCount?: number; initialBackoffMs?: number; timeoutPerAttemptMs?: number } = {}
+) {
+  let lastError: any
+  let lastResponse: Response | undefined
+  for (let attempt = 1; attempt <= attemptCount; attempt++) {
+    try {
+      const res = await fetchWithTimeout(url, options, timeoutPerAttemptMs)
+      // Retry on transient upstream/proxy errors
+      if ([502, 503, 504, 522, 524].includes(res.status)) {
+    lastResponse = res
+    lastError = new Error(`Upstream transient error ${res.status}`)
+      } else {
+        return res
+      }
+    } catch (err: any) {
+      // AbortError / network errors -> retry
+      lastError = err
+    }
+
+    if (attempt < attemptCount) {
+      const backoff = initialBackoffMs * Math.pow(1.5, attempt - 1)
+      console.warn(`Photobook fetch attempt ${attempt} failed. Retrying in ${Math.round(backoff)}ms...`, lastError?.message || lastError)
+      await sleep(backoff)
+    }
+  }
+  // After all attempts, if we have a response (e.g., repeated 5xx), return it for caller to handle
+  if (lastResponse) return lastResponse
+  // Else throw last error
+  throw (lastError instanceof Error ? lastError : new Error(String(lastError)))
 }
 
 function detectBackendType(base: string) {
@@ -81,18 +125,29 @@ export async function POST(request: NextRequest) {
       'Accept': 'application/json'
     }
 
-    const photobookResponse = await fetchWithTimeout(endpoint, {
+  const photobookResponse = await fetchWithRetries(endpoint, {
       method: 'POST',
       headers: requestHeaders,
       body: JSON.stringify(transformedBody)
-    })
+  }, { attemptCount: 3, initialBackoffMs: 3000, timeoutPerAttemptMs: 180000 })
 
     console.log('Backend response status:', photobookResponse.status)
 
     if (!photobookResponse.ok) {
-      const errorText = await photobookResponse.text().catch(e => `Error reading response: ${e.message}`)
+      // Try to read JSON error first, fallback to text
+      let errorText = ''
+      try {
+        const asJson = await photobookResponse.clone().json()
+        errorText = typeof asJson === 'string' ? asJson : JSON.stringify(asJson)
+      } catch {
+        errorText = await photobookResponse.text().catch(e => `Error reading response: ${e.message}`)
+      }
       console.error('Backend error response:', errorText)
-      throw new Error(`Photobook service error: ${photobookResponse.status} - ${errorText}`)
+      // Bubble up status-specific errors so client gets the right code
+      return NextResponse.json(
+        { error: 'Photobook service error', status: photobookResponse.status, details: (errorText || '').slice(0, 2000) },
+        { status: photobookResponse.status }
+      )
     }
 
     try {

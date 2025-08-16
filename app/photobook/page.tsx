@@ -159,9 +159,20 @@ export default function PhotobookPage() {
       })
 
       if (!response.ok) {
-        const errorText = await response.text().catch(() => 'No error details');
-        console.error(`Server error ${response.status}:`, errorText);
-        throw new Error(`Server error: ${response.status}. Details: ${errorText}`);
+        // Try to parse JSON error first
+        let details: any = null
+        try {
+          details = await response.clone().json()
+        } catch (_) {
+          // fall back to text
+        }
+        const errorText = details ? JSON.stringify(details) : await response.text().catch(() => 'No error details')
+        console.error(`Server error ${response.status}:`, errorText)
+        // Show a clearer message to user
+        const msg = details?.details || details?.message || errorText || 'Unexpected server error'
+        setError(`Photobook service error (${response.status}): ${msg}`)
+        setIsProcessing(false)
+        return
       }
 
       const result: PhotobookResponse = await response.json()
