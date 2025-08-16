@@ -5,6 +5,7 @@ import Image from "next/image"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight, Download, Share2, Heart, ZoomIn } from "lucide-react"
+import { ReactFlipbookViewer } from "@/components/react-flipbook-viewer"
 
 const galleryItems = [
   {
@@ -59,10 +60,33 @@ const galleryItems = [
 
 const categories = ["All", "Landscapes", "Nature", "Architecture", "Abstract", "Space"]
 
+// Sample flipbook data for demo - just images like Pokemon book
+const sampleFlipbookData = {
+  title: "Photo Gallery",
+  subtitle: "Image Collection",
+  results: {
+    "Front Cover": [
+      "/tropical-beach.png"
+    ],
+    "images": [
+      "/tropical-beach.png",
+      "/majestic-mountain-vista.png",
+      "/modern-architecture.png", 
+      "/abstract-art.png",
+      "/space-nebula.png",
+      "/forest-path.png"
+    ],
+    "Back Cover": [
+      "/forest-path.png"
+    ]
+  }
+}
+
 export default function GalleryPage() {
   const [selectedCategory, setSelectedCategory] = useState("All")
   const [selectedImage, setSelectedImage] = useState<number | null>(null)
   const [currentPage, setCurrentPage] = useState(0)
+  const [showFlipbook, setShowFlipbook] = useState(false)
 
   const filteredItems =
     selectedCategory === "All" ? galleryItems : galleryItems.filter((item) => item.category === selectedCategory)
@@ -233,13 +257,26 @@ export default function GalleryPage() {
             </div>
 
             <div className="flex justify-center mt-8 space-x-4">
-              <Button className="btn-primary">Open Flipbook</Button>
+              <Button 
+                className="btn-primary"
+                onClick={() => setShowFlipbook(true)}
+              >
+                Open Flipbook
+              </Button>
               <Button variant="outline" className="btn-secondary bg-transparent">
                 View Samples
               </Button>
             </div>
           </div>
         </div>
+
+        {/* Flipbook Viewer */}
+        {showFlipbook && (
+          <ReactFlipbookViewer
+            photobookData={sampleFlipbookData}
+            onClose={() => setShowFlipbook(false)}
+          />
+        )}
       </div>
     </div>
   )
