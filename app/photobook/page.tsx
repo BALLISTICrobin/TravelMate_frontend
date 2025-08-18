@@ -1,6 +1,7 @@
 "use client"
 
 import React from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { Button } from "@/components/ui/button"
@@ -14,7 +15,7 @@ const features = [
     title: "Smart Filtering",
     description: "Automatically removes blurry and duplicate images using advanced AI algorithms, ensuring only your best memories make it to the photobook.",
     icon: Filter,
-    image: "/placeholder.svg",
+    image: "https://i.ibb.co/jk7ZQXwY/Funnel-or-filter-icon-with-photos-flowing-through-bright-blue-background-travel-photos-being-sorted.jpg",
     gradient: "from-blue-500 to-cyan-500",
     bgGradient: "from-blue-50 to-cyan-50"
   },
@@ -23,7 +24,7 @@ const features = [
     title: "Intelligent Clustering",
     description: "Groups similar images together to create compelling storylines, making it easier to organize your travel memories chronologically.",
     icon: Layers,
-    image: "/placeholder.svg",
+    image: "https://i.ibb.co/ZpsDr58S/Chat-GPT-Image-Aug-18-2025-10-29-58-AM.png",
     gradient: "from-purple-500 to-pink-500",
     bgGradient: "from-purple-50 to-pink-50"
   },
@@ -32,7 +33,7 @@ const features = [
     title: "Dynamic Collages",
     description: "Uses advanced treemap algorithms to arrange themed photos (food, landmarks, activities) into beautiful, balanced compositions.",
     icon: Layout,
-    image: "/placeholder.svg",
+    image: "https://i.ibb.co/hFNxTQkR/Beautiful-photo-collage-arrangement-teal-and-green-gradient-background-multiple-travel-photos-artist.jpg",
     gradient: "from-emerald-500 to-teal-500",
     bgGradient: "from-emerald-50 to-teal-50"
   },
@@ -41,7 +42,7 @@ const features = [
     title: "AI-Generated Covers",
     description: "Creates stunning front and back covers based on your travel theme, destination, and key moments from your journey.",
     icon: BookOpen,
-    image: "/placeholder.svg",
+    image: "https://i.ibb.co/KcngQLJw/Elegant-photo-book-cover-design-concept-warm-orange-gradient-background-travel-destination-imagery-p.jpg",
     gradient: "from-orange-500 to-red-500",
     bgGradient: "from-orange-50 to-red-50"
   },
@@ -50,7 +51,7 @@ const features = [
     title: "Day-wise Story Pages",
     description: "Generates descriptive pages for each day of your trip with AI-powered captions that capture the essence of your adventures.",
     icon: Wand2,
-    image: "/placeholder.svg",
+    image: "https://i.ibb.co/35p9pw2p/Open-travel-journal-spread-left-page-with-elegant-italic-handwritten-style-text-lines-and-descriptio.jpg",
     gradient: "from-indigo-500 to-purple-500",
     bgGradient: "from-indigo-50 to-purple-50"
   }
@@ -109,8 +110,20 @@ const FeatureSection = ({ feature, index }: { feature: any, index: number }) => 
           transition={{ duration: 0.3 }}
           className={`relative rounded-3xl bg-gradient-to-br ${feature.bgGradient} p-8 shadow-2xl`}
         >
-          <div className="aspect-video bg-white/50 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/20">
-            <feature.icon className={`w-24 h-24 text-transparent bg-gradient-to-br ${feature.gradient} bg-clip-text`} />
+          <div className="aspect-video bg-white/50 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/20 overflow-hidden">
+            {feature.image && feature.image !== "/placeholder.svg" ? (
+              <div className="relative w-full h-full">
+                <Image
+                  src={feature.image}
+                  alt={feature.title}
+                  fill
+                  className="object-cover rounded-2xl"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                />
+              </div>
+            ) : (
+              <feature.icon className={`w-24 h-24 text-transparent bg-gradient-to-br ${feature.gradient} bg-clip-text`} />
+            )}
           </div>
           
           {/* Decorative elements */}
