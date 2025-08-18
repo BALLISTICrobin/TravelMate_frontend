@@ -8,6 +8,7 @@ import { BookOpen, Sparkles, Camera, Heart } from "lucide-react"
 import PhotobookCard from "@/components/photobook-card"
 import { getLocalPhotobooks, PhotobookData } from "@/lib/photobook-api"
 import { ReactFlipbookViewer } from "@/components/react-flipbook-viewer"
+import { Footer } from "@/components/footer"
 
 // Mock data for demonstration - replace with actual data from your API/state
 const mockPhotobooks = [
@@ -127,33 +128,42 @@ export default function PhotobookOverview() {
           </Button>
         </div>
 
-        {/* Stats */}
+        {/* Enhanced Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <Card className="border-0 shadow-lg bg-gradient-to-br from-blue-500 to-blue-600 text-white">
-            <CardContent className="p-6 text-center">
-              <BookOpen className="w-8 h-8 mx-auto mb-3" />
-              <div className="text-3xl font-bold mb-1">{photobooks.length}</div>
-              <div className="text-blue-100">Total Photobooks</div>
+          <Card className="group border-0 shadow-lg bg-gradient-to-br from-blue-500 via-blue-600 to-cyan-600 text-white hover:shadow-xl transition-all duration-500 hover:scale-105 overflow-hidden relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <CardContent className="p-8 text-center relative z-10">
+              <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-4">
+                <BookOpen className="w-8 h-8 mx-auto" />
+              </div>
+              <div className="text-4xl font-bold mb-2 group-hover:scale-110 transition-transform duration-300">{photobooks.length}</div>
+              <div className="text-blue-100 text-lg font-medium">Total Photobooks</div>
             </CardContent>
           </Card>
           
-          <Card className="border-0 shadow-lg bg-gradient-to-br from-purple-500 to-purple-600 text-white">
-            <CardContent className="p-6 text-center">
-              <Camera className="w-8 h-8 mx-auto mb-3" />
-              <div className="text-3xl font-bold mb-1">
+          <Card className="group border-0 shadow-lg bg-gradient-to-br from-purple-500 via-purple-600 to-pink-600 text-white hover:shadow-xl transition-all duration-500 hover:scale-105 overflow-hidden relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <CardContent className="p-8 text-center relative z-10">
+              <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-4">
+                <Camera className="w-8 h-8 mx-auto" />
+              </div>
+              <div className="text-4xl font-bold mb-2 group-hover:scale-110 transition-transform duration-300">
                 {photobooks.reduce((sum, pb) => sum + pb.totalPhotos, 0)}
               </div>
-              <div className="text-purple-100">Photos Processed</div>
+              <div className="text-purple-100 text-lg font-medium">Photos Processed</div>
             </CardContent>
           </Card>
           
-          <Card className="border-0 shadow-lg bg-gradient-to-br from-pink-500 to-pink-600 text-white">
-            <CardContent className="p-6 text-center">
-              <Heart className="w-8 h-8 mx-auto mb-3" />
-              <div className="text-3xl font-bold mb-1">
+          <Card className="group border-0 shadow-lg bg-gradient-to-br from-pink-500 via-rose-500 to-orange-500 text-white hover:shadow-xl transition-all duration-500 hover:scale-105 overflow-hidden relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <CardContent className="p-8 text-center relative z-10">
+              <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-4">
+                <Heart className="w-8 h-8 mx-auto" />
+              </div>
+              <div className="text-4xl font-bold mb-2 group-hover:scale-110 transition-transform duration-300">
                 {photobooks.reduce((sum, pb) => sum + pb.totalDays, 0)}
               </div>
-              <div className="text-pink-100">Days of Memories</div>
+              <div className="text-pink-100 text-lg font-medium">Days of Memories</div>
             </CardContent>
           </Card>
         </div>
@@ -213,6 +223,7 @@ export default function PhotobookOverview() {
           />
         )}
       </div>
+      <Footer />
     </div>
   )
 }
