@@ -8,7 +8,6 @@ import { BookOpen, Sparkles, Camera, Heart } from "lucide-react"
 import PhotobookCard from "@/components/photobook-card"
 import { getLocalPhotobooks, PhotobookData } from "@/lib/photobook-api"
 import { ReactFlipbookViewer } from "@/components/react-flipbook-viewer"
-import { Footer } from "@/components/footer"
 
 // Mock data for demonstration - replace with actual data from your API/state
 const mockPhotobooks = [
@@ -223,7 +222,6 @@ export default function PhotobookOverview() {
           />
         )}
       </div>
-      <Footer />
     </div>
   )
 }
