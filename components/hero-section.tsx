@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Send, Sparkles, MapPin, Calendar, Plane } from "lucide-react"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 
@@ -14,9 +14,58 @@ const suggestionChips = [
   { icon: <Plane className="w-4 h-4" />, text: "Budget trip to Europe" },
 ]
 
+const exampleTexts = [
+  "Plan a romantic 5-day trip to Rome for couples...",
+  "Find the best beaches in Bali for my honeymoon...",
+  "Create a budget-friendly European adventure...",
+  "Suggest family activities in Tokyo for 4 days...",
+  "Plan a solo backpacking trip through Thailand...",
+  "Find luxury resorts in Maldives for vacation...",
+  "Design a cultural tour of Egypt and pyramids..."
+]
+
 export function HeroSection() {
   const [inputValue, setInputValue] = useState("")
+  const [animatedText, setAnimatedText] = useState("")
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [isTyping, setIsTyping] = useState(false)
   const router = useRouter()
+
+  // Animated typing effect
+  useEffect(() => {
+    const startTyping = () => {
+      setIsTyping(true)
+      const currentText = exampleTexts[currentIndex]
+      let charIndex = 0
+      setAnimatedText("")
+      
+      const typeInterval = setInterval(() => {
+        if (charIndex < currentText.length) {
+          setAnimatedText(currentText.slice(0, charIndex + 1))
+          charIndex++
+        } else {
+          clearInterval(typeInterval)
+          setTimeout(() => {
+            setIsTyping(false)
+            const eraseInterval = setInterval(() => {
+              setAnimatedText(prev => {
+                if (prev.length > 0) {
+                  return prev.slice(0, -1)
+                } else {
+                  clearInterval(eraseInterval)
+                  setCurrentIndex((prevIndex) => (prevIndex + 1) % exampleTexts.length)
+                  return ""
+                }
+              })
+            }, 30)
+          }, 2000)
+        }
+      }, 80)
+    }
+
+    const timer = setTimeout(startTyping, 500)
+    return () => clearTimeout(timer)
+  }, [currentIndex])
 
   const handleSubmit = (prompt: string) => {
     if (prompt.trim()) {
@@ -56,13 +105,13 @@ export function HeroSection() {
           </div>
 
           {/* Enhanced Input Area */}
-          <div className="max-w-2xl mx-auto space-y-6">
+          <div className="max-w-2xl mx-auto space-y-6" data-hero-section>
             <div className="relative group">
               <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full blur-xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
               <div className="relative bg-white rounded-full p-2 shadow-2xl border border-gray-100">
                 <Input
                   type="text"
-                  placeholder="Plan a romantic 5-day trip to Rome for couples..."
+                  placeholder={inputValue ? "" : animatedText + (isTyping ? "|" : "")}
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyPress={handleKeyPress}
