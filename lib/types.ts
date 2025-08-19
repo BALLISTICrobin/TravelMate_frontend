@@ -58,3 +58,42 @@ export interface ChatMessage {
   itinerary?: ItineraryResponse;
   isLoading?: boolean;
 }
+
+// Crime Data Types for NYPD Dataset
+export interface CrimeData {
+  ARREST_KEY: string;
+  ARREST_DATE: string;
+  PD_CD: string;
+  PD_DESC: string;
+  KY_CD: string;
+  OFNS_DESC: string;
+  LAW_CODE: string;
+  LAW_CAT_CD: string;
+  ARREST_BORO: string;
+  ARREST_PRECINCT: string;
+  JURISDICTION_CODE: string;
+  AGE_GROUP: string;
+  PERP_SEX: string;
+  PERP_RACE: string;
+  X_COORD_CD: string;
+  Y_COORD_CD: string;
+  Latitude: number;
+  Longitude: number;
+  "New Georeferenced Column": string;
+}
+
+export interface CrimeFilter {
+  crimeType?: string;
+  borough?: string;
+  ageGroup?: string;
+  timePeriod?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface CrimeStats {
+  totalIncidents: number;
+  topCrimeTypes: Array<{ type: string; count: number }>;
+  boroughBreakdown: Array<{ borough: string; count: number }>;
+  timeTrend: Array<{ date: string; count: number }>;
+}
