@@ -8,11 +8,11 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 interface CrimeHeatmapProps {
   crimeData: CrimeData[]
-  searchLocation?: string
   filters: CrimeFilter
+  focusCoord?: { lat: number; lon: number; label?: string }
 }
 
-export function CrimeHeatmap({ crimeData, searchLocation, filters }: CrimeHeatmapProps) {
+export function CrimeHeatmap({ crimeData, filters, focusCoord }: CrimeHeatmapProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -240,31 +240,23 @@ export function CrimeHeatmap({ crimeData, searchLocation, filters }: CrimeHeatma
     }
   }, [crimeData, isLoading])
 
-  // Handle location search
+  // Handle focus coordinate (from search)
   useEffect(() => {
-    if (searchLocation && map.current) {
-      // In a real implementation, you would geocode the location
-      // For now, we'll use a simple example
-      const geocodedLocation = {
-        'Times Square': [-73.9855, 40.7580],
-        'Central Park': [-73.9654, 40.7829],
-        'Brooklyn Bridge': [-73.9969, 40.7061],
-        'Statue of Liberty': [-74.0445, 40.6892]
-      }
-
-             const coords = geocodedLocation[searchLocation as keyof typeof geocodedLocation]
-       if (coords) {
-         map.current.flyTo({
-           center: coords as [number, number],
-           zoom: 15,
-           duration: 2000
-         })
-       }
+    if (focusCoord && map.current) {
+      map.current.flyTo({ center: [focusCoord.lon, focusCoord.lat], zoom: 13, duration: 1200 })
     }
-  }, [searchLocation])
+  }, [focusCoord])
 
   return (
     <div className="relative w-full h-[600px]">
+      {/* Out-of-coverage hint */}
+      {focusCoord && (focusCoord.lat < 40.3 || focusCoord.lat > 41.1 || focusCoord.lon < -74.6 || focusCoord.lon > -73.5) && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20">
+          <div className="bg-yellow-50 text-yellow-800 border border-yellow-200 px-3 py-2 rounded shadow-sm text-sm">
+            No local crime points for "{focusCoord.label || 'this area'}". Current dataset covers NYC (NYPD) only.
+          </div>
+        </div>
+      )}
       {/* Loading overlay */}
       {isLoading && (
         <div className="absolute inset-0 bg-white/80 flex items-center justify-center z-10">

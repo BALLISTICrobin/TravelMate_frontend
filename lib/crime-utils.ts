@@ -459,3 +459,18 @@ export function convertToHeatmapData(data: CrimeData[]) {
   console.log(`Converted ${validData.length} valid records for heatmap`)
   return validData;
 }
+
+// Compute min/max ARREST_DATE across dataset and provide a human-readable label
+export function getDataDateRange(data: CrimeData[]): { min?: Date; max?: Date; label: string } {
+  let min: Date | undefined
+  let max: Date | undefined
+  for (const item of data) {
+    const d = parseCrimeDate(item?.ARREST_DATE)
+    if (!d) continue
+    if (!min || d < min) min = d
+    if (!max || d > max) max = d
+  }
+  if (!min || !max) return { label: 'Unknown' }
+  const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+  return { min, max, label: `${fmt(min)} – ${fmt(max)}` }
+}

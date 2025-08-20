@@ -5,7 +5,9 @@ import { CrimeHeatmap } from '@/components/crime-heatmap'
 import { CrimeFilters } from '@/components/crime-filters'
 import CrimeSummary from '@/components/crime-summary'
 import { CrimeData, CrimeFilter } from '@/lib/types'
-import { loadNYPDData, filterCrimeData, calculateCrimeStats } from '@/lib/crime-utils'
+import { loadNYPDData, filterCrimeData, calculateCrimeStats, getDataDateRange } from '@/lib/crime-utils'
+import LocationSearch from '@/components/location-search'
+import { Footer } from '@/components/footer'
 
 
 export default function CrimeHeatmapPage() {
@@ -14,6 +16,7 @@ export default function CrimeHeatmapPage() {
   // Default to no filters so we show data immediately
   const [filters, setFilters] = useState<CrimeFilter>({})
   const [isLoading, setIsLoading] = useState(true)
+  const [focusCoord, setFocusCoord] = useState<{ lat: number; lon: number; label?: string } | undefined>()
 
   // Load NYPD data on component mount
   useEffect(() => {
@@ -46,6 +49,7 @@ export default function CrimeHeatmapPage() {
   const stats = calculateCrimeStats(filteredData)
 
   return (
+    <>
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       {/* Enhanced Header Section */}
       <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 border-b border-gray-100">
@@ -63,25 +67,31 @@ export default function CrimeHeatmapPage() {
                 </div>
               </div>
             </div>
-            <div className="text-center space-y-3">
+            <div className="text-center space-y-4">
               <h1 className="text-4xl font-bold bg-gradient-to-r from-red-600 via-orange-600 to-yellow-600 bg-clip-text text-transparent">
-                🚨 NYPD Crime Heatmap
+                🚨 Crime Heatmap Explorer
               </h1>
-              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                Real-time visualization of crime incidents across New York City. 
-                Explore patterns, filter by criteria, and gain insights into public safety trends.
+              <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+                Explore crime patterns for trip planning and safety awareness. Search a location to center the map and apply simple filters to understand trends. Note: current dataset covers NYC (NYPD); other regions may show no points.
               </p>
               <div className="flex items-center justify-center space-x-6 pt-4">
                 <div className="flex items-center space-x-2 px-4 py-2 bg-white/70 rounded-full shadow-sm border border-gray-200/50">
                   <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                  <span className="text-sm font-medium text-gray-700">Live Data</span>
+                  <span className="text-sm font-medium text-gray-700">Dataset Active</span>
                 </div>
                 <div className="flex items-center space-x-2 px-4 py-2 bg-white/70 rounded-full shadow-sm border border-gray-200/50">
                   <svg className="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
-                  <span className="text-sm font-medium text-gray-700">150K+ Records</span>
+                  <span className="text-sm font-medium text-gray-700">NYPD by Default</span>
                 </div>
+                <div className="flex items-center space-x-2 px-4 py-2 bg-white/70 rounded-full shadow-sm border border-gray-200/50">
+                  <span className="text-sm font-medium text-gray-700">Range: {getDataDateRange(crimeData).label}</span>
+                </div>
+              </div>
+              {/* Location Search */}
+              <div className="max-w-xl mx-auto pt-2">
+                <LocationSearch onSelect={(s) => setFocusCoord({ lat: s.lat, lon: s.lon, label: s.label })} />
               </div>
             </div>
           </div>
@@ -154,6 +164,7 @@ export default function CrimeHeatmapPage() {
                   <CrimeHeatmap
                     crimeData={filteredData}
                     filters={filters}
+                    focusCoord={focusCoord}
                   />
                 </div>
               </div>
@@ -161,6 +172,8 @@ export default function CrimeHeatmapPage() {
           </>
         )}
       </div>
-    </div>
+  </div>
+  <Footer />
+  </>
   )
 }
