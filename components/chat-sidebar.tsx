@@ -8,6 +8,8 @@ import { Avatar } from "@/components/ui/avatar"
 import { Send, Mic, Plus, MapPin } from "lucide-react"
 import Image from "next/image"
 
+// Hello
+
 export function ChatSidebar() {
   const [chatInput, setChatInput] = useState("")
 

@@ -2,6 +2,7 @@
 "use client"
 
 import React, { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -12,12 +13,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { User, Settings, LogOut, MapPin, Heart } from "lucide-react"
+import { User, Settings, LogOut, MapPin, Heart, BookOpen } from "lucide-react"
 import { useGoogleAuth } from "@/hooks/use-google-auth"
 
 export function UserMenu() {
   const { user, signOut } = useGoogleAuth()
   const [isOpen, setIsOpen] = useState(false)
+  const router = useRouter()
 
   if (!user) return null
 
@@ -72,6 +74,17 @@ export function UserMenu() {
         <DropdownMenuItem className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors">
           <MapPin className="mr-3 h-4 w-4 text-gray-500" />
           <span className="text-sm">My Trips</span>
+        </DropdownMenuItem>
+        
+        <DropdownMenuItem 
+          className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors"
+          onClick={() => {
+            router.push('/photobook/overview')
+            setIsOpen(false)
+          }}
+        >
+          <BookOpen className="mr-3 h-4 w-4 text-gray-500" />
+          <span className="text-sm">My Photobooks</span>
         </DropdownMenuItem>
         
         <DropdownMenuItem className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors">

@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Send, Loader2, AlertCircle } from "lucide-react"
+import { Send, Loader2, Sparkles, Bot, User, Plus } from "lucide-react"
 import { ChatMessage } from "@/lib/types"
 import { TripAIService } from "@/lib/api"
 import { ItineraryOverviewCard } from "@/components/itinerary-overview-card"
+import { useGoogleAuth } from "@/hooks/use-google-auth"
 
 const initialSuggestions = [
   "Plan a 7-day trip to Japan for 2 people",
@@ -19,23 +20,40 @@ const initialSuggestions = [
   "Solo backpacking adventure in Thailand",
   "Romantic honeymoon in Santorini",
   "Cultural tour of Rome for 4 days",
+  "Business trip to Singapore",
+  "Adventure hiking in Nepal",
+  "Beach vacation in Maldives",
+  "City break in Barcelona",
+  "Road trip across Australia",
+  "Safari experience in Kenya"
 ]
 
+// Shuffle function for suggestions
+const shuffleArray = (array: string[]) => {
+  const shuffled = [...array]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+  return shuffled
+}
+
 function ChatPageInner() {
-  // ...existing code...
+  const { user } = useGoogleAuth()
   const searchParams = useSearchParams()
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "1",
       type: "assistant",
       content:
-        "Hi! I'm your AI travel companion. I can help you plan the perfect trip based on your preferences, budget, and travel style. Where would you like to go?",
+        "Hello! I'm your AI travel companion. I can help you plan amazing trips, answer travel questions, or just chat about destinations. What can I help you with today?",
       timestamp: new Date(),
-      suggestions: initialSuggestions,
+      suggestions: shuffleArray(initialSuggestions).slice(0, 4),
     },
   ])
   const [inputValue, setInputValue] = useState("")
   const [isTyping, setIsTyping] = useState(false)
+  const [sessionId] = useState(() => Date.now().toString())
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
@@ -70,92 +88,62 @@ function ChatPageInner() {
     setIsTyping(true)
 
     try {
-      // Parse the prompt and create request
-      const parsedRequest = TripAIService.parsePrompt(messageToSend)
-      
-      // Ensure required fields are present for the backend
-      const finalRequest = {
-        prompt: messageToSend,
-        destination: parsedRequest.destination || "Japan", // default if not parsed
-        durationDays: parsedRequest.durationDays || 7, // default if not parsed
-        peopleCount: parsedRequest.peopleCount || 2, // default if not parsed
-        ...parsedRequest, // spread parsed values (will override defaults if present)
-      }
-      
-      console.log('Sending request:', finalRequest)
-      
       // Add loading message
       const loadingMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         type: "assistant",
-        content: "I'm planning your perfect trip! This might take a moment...",
+        content: "Thinking...",
         timestamp: new Date(),
         isLoading: true,
       }
       setMessages(prev => [...prev, loadingMessage])
 
-      // Call the API
-      const itinerary = await TripAIService.createItinerary(finalRequest)
+      // Call the new chat API
+      const response = await TripAIService.chat({ 
+        message: messageToSend,
+        sessionId: sessionId
+      })
+      console.log('Received chat response:', response)
 
-      console.log('Received itinerary:', itinerary)
-
-      // Check if we got a proper itinerary or a guidance message
-      if (itinerary.overview && itinerary.days && itinerary.days.length > 0) {
-        // Remove loading message and add result
-        setMessages(prev => {
-          const filtered = prev.filter(msg => !msg.isLoading)
-          const responseMessage: ChatMessage = {
-            id: (Date.now() + 2).toString(),
-            type: "assistant",
-            content: "Here's your personalized itinerary! I've included accommodations, activities, restaurants, and travel details.",
-            timestamp: new Date(),
-            itinerary,
-            suggestions: [
-              "Modify this itinerary",
-              "Add more activities", 
-              "Find cheaper options",
-              "Plan another trip",
-            ],
-          }
-          return [...filtered, responseMessage]
-        })
-      } else {
-        // Handle guidance or error response
-        setMessages(prev => {
-          const filtered = prev.filter(msg => !msg.isLoading)
-          const errorMessage: ChatMessage = {
-            id: (Date.now() + 2).toString(),
-            type: "assistant",
-            content: itinerary.overview?.summary || "I need more specific information to create your itinerary. Please try a request like 'Plan a 7-day trip to Japan for 2 people starting 2025-08-15'.",
-            timestamp: new Date(),
-            suggestions: [
-              "Plan a 7-day trip to Japan for 2 people",
-              "Plan a 5-day trip to Paris for 2 people", 
-              "Plan a 10-day trip to Italy for 4 people",
-              "Weekend getaway to New York for 2 people",
-            ],
-          }
-          return [...filtered, errorMessage]
-        })
-      }
-
+      // Remove loading message and add result
+      setMessages(prev => {
+        const filtered = prev.filter(msg => !msg.isLoading)
+        const responseMessage: ChatMessage = {
+          id: (Date.now() + 2).toString(),
+          type: "assistant",
+          content: response.message || "",
+          timestamp: response.timestamp ? new Date(response.timestamp) : new Date(),
+          // Only show itinerary if intent is TRAVEL_PLANNING and itinerary is present
+          itinerary: response.intent === "TRAVEL_PLANNING" && response.itinerary ? response.itinerary : undefined,
+          suggestions: response.intent === "TRAVEL_PLANNING" ? [
+            "Modify this itinerary",
+            "Add more activities", 
+            "Find cheaper options",
+            "Plan another trip"
+          ] : shuffleArray(initialSuggestions).slice(0, 4),
+        }
+        return [...filtered, responseMessage]
+      })
     } catch (error) {
-      console.error('Error:', error)
-      // Remove loading message and add error
+      console.error("Error sending message:", error)
       setMessages(prev => {
         const filtered = prev.filter(msg => !msg.isLoading)
         const errorMessage: ChatMessage = {
           id: (Date.now() + 2).toString(),
           type: "assistant",
-          content: "I'm sorry, I encountered an error while planning your trip. Please make sure the backend server is running and try again with a more specific request like 'Plan a 5-day trip to Paris for 2 people'.",
+          content: "Sorry, I encountered an error. Please try again.",
           timestamp: new Date(),
-          suggestions: initialSuggestions,
+          suggestions: shuffleArray(initialSuggestions).slice(0, 4),
         }
         return [...filtered, errorMessage]
       })
     } finally {
       setIsTyping(false)
     }
+  }
+
+  const handleSuggestionClick = (suggestion: string) => {
+    handleSendMessage(suggestion)
   }
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -166,138 +154,146 @@ function ChatPageInner() {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center">
-          <Avatar className="w-8 h-8 mr-3">
-            <AvatarImage src="/placeholder-logo.svg" alt="AI Assistant" />
-            <AvatarFallback>AI</AvatarFallback>
-          </Avatar>
-          <div>
-            <h1 className="text-lg font-semibold">Trip.AI Assistant</h1>
-            <p className="text-sm text-gray-500">Your personal travel planner</p>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+      {/* Enhanced Header */}
+      <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 border-b border-gray-100">
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <div className="text-center">
+            <div className="flex items-center justify-center mb-6">
+              <div className="relative">
+                <div className="w-20 h-20 bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 rounded-3xl flex items-center justify-center shadow-2xl">
+                  <Bot className="w-10 h-10 text-white" />
+                </div>
+                <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center">
+                  <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                </div>
+              </div>
+            </div>
+            <div className="text-center space-y-3">
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                ✈️ Travel Assistant
+              </h1>
+              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+                Your intelligent AI companion for planning unforgettable journeys around the world
+              </p>
+              <div className="flex items-center justify-center space-x-6 pt-4">
+                <div className="flex items-center space-x-2 px-4 py-2 bg-white/70 rounded-full shadow-sm border border-gray-200/50">
+                  <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium text-gray-700">AI Online</span>
+                </div>
+                <div className="flex items-center space-x-2 px-4 py-2 bg-white/70 rounded-full shadow-sm border border-gray-200/50">
+                  <Sparkles className="w-4 h-4 text-blue-500" />
+                  <span className="text-sm font-medium text-gray-700">Instant Responses</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6">
-        {messages.map((message) => (
-          <div key={message.id} className={`flex ${message.type === "user" ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-3xl ${message.type === "user" ? "ml-12" : "mr-12"}`}>
-              <div className="flex items-start space-x-3">
-                {message.type === "assistant" && (
-                  <Avatar className="w-8 h-8 flex-shrink-0">
-                    <AvatarImage src="/placeholder-logo.svg" alt="AI Assistant" />
-                    <AvatarFallback>AI</AvatarFallback>
-                  </Avatar>
-                )}
-                
-                <div className="flex-1">
-                  <Card className={`${
-                    message.type === "user" 
-                      ? "bg-primary text-primary-foreground border-primary" 
-                      : "bg-white border-gray-200"
-                  }`}>
-                    <CardContent className="p-4">
-                      {message.isLoading ? (
-                        <div className="flex items-center space-x-2">
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>{message.content}</span>
-                        </div>
-                      ) : (
-                        <p className="whitespace-pre-wrap">{message.content}</p>
-                      )}
-                    </CardContent>
-                  </Card>
-
-                  {/* Display itinerary overview if present */}
-                  {message.itinerary && (
-                    <div className="mt-4">
-                      <ItineraryOverviewCard 
-                        itinerary={message.itinerary} 
-                        messageId={message.id}
-                      />
-                    </div>
+      {/* Messages Container */}
+      <div className="max-w-4xl mx-auto px-4 py-6">
+        <div className="space-y-4 pb-32">
+          {messages.map((message) => (
+            <div key={message.id} className={`flex ${message.type === "user" ? "justify-end" : "justify-start"}`}>
+              <div className={`max-w-2xl ${message.type === "user" ? "ml-16" : "mr-16"}`}>
+                <div className="flex items-start space-x-3">
+                  {message.type === "assistant" && (
+                    <Avatar className="w-10 h-10 flex-shrink-0 ring-2 ring-blue-100 shadow-lg">
+                      <AvatarFallback className="bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 text-white">
+                        <Bot className="w-5 h-5" />
+                      </AvatarFallback>
+                    </Avatar>
                   )}
+                  
+                  <div className="flex-1">
+                    <Card className={`shadow-lg border-0 transition-all duration-300 hover:shadow-xl ${
+                      message.type === "user" 
+                        ? "bg-gradient-to-r from-blue-500/90 via-indigo-500/90 to-purple-500/90 text-white" 
+                        : "bg-gradient-to-br from-emerald-50/80 via-teal-50/60 to-cyan-50/80 border border-gray-100"
+                    }`}>
+                      <CardContent className="px-3 py-2">
+                        {message.isLoading ? (
+                          <div className="flex items-center space-x-2">
+                            <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+                            <span className="text-gray-600 font-medium text-sm">{message.content}</span>
+                          </div>
+                        ) : (
+                          <p className={`whitespace-pre-wrap leading-snug text-sm ${
+                            message.type === "user" ? "text-white" : "text-gray-800"
+                          }`}>
+                            {message.content}
+                          </p>
+                        )}
+                      </CardContent>
+                    </Card>
 
-                  {/* Suggestions */}
-                  {message.suggestions && message.suggestions.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {message.suggestions.map((suggestion, index) => (
-                        <Button
-                          key={index}
-                          variant="outline"
-                          size="sm"
-                          className="text-sm"
-                          onClick={() => handleSendMessage(suggestion)}
-                        >
-                          {suggestion}
-                        </Button>
-                      ))}
-                    </div>
+                    {/* Display itinerary overview if present */}
+                    {message.itinerary && (
+                      <div className="mt-3">
+                        <ItineraryOverviewCard 
+                          itinerary={message.itinerary} 
+                          messageId={message.id}
+                        />
+                      </div>
+                    )}
+
+                    {/* Suggestions */}
+                    {message.suggestions && message.suggestions.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {message.suggestions.map((suggestion, index) => (
+                          <Button
+                            key={index}
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleSendMessage(suggestion)}
+                            className="text-xs h-6 px-2.5 hover:bg-blue-50 hover:border-blue-200 transition-colors bg-white/80 border-gray-200 text-gray-700 flex items-center gap-1"
+                          >
+                            <Plus className="w-3 h-3" />
+                            {suggestion}
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {message.type === "user" && (
+                    <Avatar className="w-10 h-10 flex-shrink-0 ring-2 ring-blue-100 shadow-lg">
+                      <AvatarImage src={user?.picture || ""} alt={user?.name || "User"} />
+                      <AvatarFallback className="bg-gradient-to-br from-gray-400 to-gray-600 text-white">
+                        <User className="w-5 h-5" />
+                      </AvatarFallback>
+                    </Avatar>
                   )}
                 </div>
-
-                {message.type === "user" && (
-                  <Avatar className="w-8 h-8 flex-shrink-0">
-                    <AvatarImage src="/placeholder-user.jpg" alt="User" />
-                    <AvatarFallback>U</AvatarFallback>
-                  </Avatar>
-                )}
               </div>
             </div>
-          </div>
-        ))}
-        
-        {isTyping && (
-          <div className="flex justify-start">
-            <div className="max-w-3xl mr-12">
-              <div className="flex items-start space-x-3">
-                <Avatar className="w-8 h-8 flex-shrink-0">
-                  <AvatarImage src="/placeholder-logo.svg" alt="AI Assistant" />
-                  <AvatarFallback>AI</AvatarFallback>
-                </Avatar>
-                <Card className="bg-white border-gray-200">
-                  <CardContent className="p-4">
-                    <div className="flex items-center space-x-2">
-                      <div className="flex space-x-1">
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
-                      </div>
-                      <span className="text-gray-500 text-sm">Planning your trip...</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          </div>
-        )}
-        
+          ))}
+        </div>
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input */}
-      <div className="border-t border-gray-200 px-6 py-4">
-        <div className="flex space-x-3">
-          <Input
-            type="text"
-            placeholder="Describe your dream trip..."
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyPress={handleKeyPress}
-            className="flex-1"
-            disabled={isTyping}
-          />
-          <Button 
-            onClick={() => handleSendMessage()} 
-            disabled={!inputValue.trim() || isTyping}
-            className="bg-primary hover:bg-primary/90"
-          >
-            <Send className="w-4 h-4" />
-          </Button>
+      {/* Enhanced Input Area */}
+      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-white/95 via-white/98 to-white/95 backdrop-blur-lg border-t border-gray-200/50">
+        <div className="max-w-4xl mx-auto p-6">
+          <div className="relative">
+            <Input
+              type="text"
+              placeholder="Ask me anything about travel..."
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyPress={handleKeyPress}
+              className="w-full h-14 pl-6 pr-16 rounded-2xl border-2 border-gray-200 focus:border-blue-400 focus:ring-4 focus:ring-blue-100 bg-white shadow-lg text-lg placeholder:text-gray-400"
+              disabled={isTyping}
+            />
+            <Button
+              onClick={() => handleSendMessage()}
+              disabled={!inputValue.trim() || isTyping}
+              className="absolute right-2 top-2 h-10 w-10 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl"
+            >
+              <Send className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
       </div>
     </div>
@@ -306,7 +302,7 @@ function ChatPageInner() {
 
 export default function ChatPage() {
   return (
-    <Suspense fallback={<div>Loading chat...</div>}>
+    <Suspense fallback={<div>Loading...</div>}>
       <ChatPageInner />
     </Suspense>
   )
