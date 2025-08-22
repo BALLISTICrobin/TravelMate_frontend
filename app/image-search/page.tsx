@@ -4,12 +4,9 @@ import { useState, useRef } from "react"
 import { 
   SearchBar, 
   ImageSphere, 
-  ResultsGrid, 
   UploadModal, 
   FloatingImageView 
 } from "@/components/image-search"
-import { Button } from "@/components/ui/button"
-import { Upload, Grid3X3, Globe } from "lucide-react"
 
 interface ImageData {
   id: string
@@ -178,7 +175,6 @@ export default function ImageSearchPage() {
   const [highlightedImages, setHighlightedImages] = useState<string[]>([])
   const [selectedImage, setSelectedImage] = useState<ImageData | null>(null)
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
-  const [viewMode, setViewMode] = useState<"sphere" | "grid">("sphere")
   const searchBarRef = useRef(null)
 
   const handleSearch = (query: string, type: "text" | "image" = "text") => {
@@ -190,12 +186,67 @@ export default function ImageSearchPage() {
       return
     }
 
-    // Simulate search results - in a real app, this would be an API call
-    const results = SAMPLE_IMAGES.filter(image => 
+    // Enhanced search with dummy results for nature and travel
+    let results = SAMPLE_IMAGES.filter(image => 
       image.title.toLowerCase().includes(query.toLowerCase()) ||
       image.description.toLowerCase().includes(query.toLowerCase()) ||
       image.tags.some(tag => tag.toLowerCase().includes(query.toLowerCase()))
     )
+
+    // Add dummy results for specific search terms
+    if (query.toLowerCase().includes('nature')) {
+      const natureResults = [
+        {
+          id: 'nature-1',
+          url: 'https://i.ibb.co/PzxjMJyb/aarn-giri-3t-YZj-GSBwbk-unsplash.jpg',
+          title: 'Mountain Landscape',
+          description: 'Beautiful mountain vista with rolling hills',
+          tags: ['nature', 'mountains', 'landscape']
+        },
+        {
+          id: 'nature-2',
+          url: 'https://i.ibb.co/G3pSkyZ9/andy-holmes-D6-Tq-Ia-t-WRY-unsplash.jpg',
+          title: 'Forest Path',
+          description: 'Serene forest pathway through tall trees',
+          tags: ['nature', 'forest', 'trees', 'path']
+        },
+        {
+          id: 'nature-3',
+          url: 'https://i.ibb.co/tMz38X5s/anh-nguyen-kc-A-c3f-3-FE-unsplash.jpg',
+          title: 'Ocean Waves',
+          description: 'Crashing waves on a pristine beach',
+          tags: ['nature', 'ocean', 'waves', 'beach']
+        }
+      ]
+      results = [...natureResults, ...results]
+    }
+
+    if (query.toLowerCase().includes('travel')) {
+      const travelResults = [
+        {
+          id: 'travel-1',
+          url: 'https://i.ibb.co/C58cPYpn/christian-lambert-vm-IWr0-Nnp-CQ-unsplash-jpg.jpg',
+          title: 'City Architecture',
+          description: 'Modern urban architecture and skyline',
+          tags: ['travel', 'city', 'architecture', 'urban']
+        },
+        {
+          id: 'travel-2',
+          url: 'https://i.ibb.co/Cs7Cn651/damiano-baschiera-h-FXZ5c-Nfk-Ok-unsplash-jpg.jpg',
+          title: 'Historic Bridge',
+          description: 'Ancient bridge over flowing river',
+          tags: ['travel', 'historic', 'bridge', 'architecture']
+        },
+        {
+          id: 'travel-3',
+          url: 'https://i.ibb.co/qMLTbWcG/anete-lusina-r-FKBUw-Lg-WQ-unsplash-jpg.jpg',
+          title: 'Cultural Market',
+          description: 'Vibrant local market with traditional crafts',
+          tags: ['travel', 'culture', 'market', 'local']
+        }
+      ]
+      results = [...travelResults, ...results]
+    }
 
     setSearchResults(results)
     setHighlightedImages(results.map(img => img.id))
@@ -224,142 +275,144 @@ export default function ImageSearchPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-      {/* Header Section */}
-      <div className="pt-16 pb-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <div className="mb-6">
-              <h1 className="text-6xl md:text-7xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 bg-clip-text text-transparent mb-6 leading-tight">
-                Image Search
-              </h1>
-              <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto rounded-full"></div>
-            </div>
-            <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Search through your image collection using natural language or upload new 
-              <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent font-semibold"> images to explore</span>
+    <div className="relative min-h-screen overflow-hidden">
+      {/* Full Background ImageSphere */}
+      <div className="fixed inset-0 w-full h-full">
+        <ImageSphere 
+          images={searchResults}
+          highlightedImages={highlightedImages}
+          onImageSelect={handleImageSelect}
+        />
+      </div>
+
+      {/* Floating UI Elements */}
+      <div className="relative z-10">
+        {/* Header */}
+        <div className="pt-8 pb-6 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl mx-auto text-center mb-8">
+            <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 bg-clip-text text-transparent mb-4 leading-tight drop-shadow-lg">
+              Image Search
+            </h1>
+            <div className="w-20 h-1 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto rounded-full mb-6"></div>
+            <p className="text-lg md:text-xl text-gray-700 max-w-2xl mx-auto leading-relaxed">
+              Search through your image collection using natural language
             </p>
           </div>
 
-          {/* Search Bar */}
-          <div className="max-w-5xl mx-auto mb-12">
-            <SearchBar 
-              ref={searchBarRef}
-              onSearch={handleSearch}
-              onImageUpload={(file: File) => {
-                // Create a FileList-like object for a single file
-                const fileList = {
-                  length: 1,
-                  item: (index: number) => index === 0 ? file : null,
-                  [Symbol.iterator]: function* () {
-                    yield file
-                  }
-                } as FileList
-                handleImageUpload(fileList)
-              }}
-            />
-          </div>
-
-          {/* Controls */}
-          <div className="flex justify-center items-center gap-6 mb-12">
-            <Button
-              onClick={() => setIsUploadModalOpen(true)}
-              className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-700 hover:from-blue-700 hover:via-purple-700 hover:to-blue-800 shadow-xl hover:shadow-2xl transition-all duration-300 px-8 py-4 text-lg font-semibold rounded-2xl"
-            >
-              <Upload className="w-5 h-5 mr-3" />
-              Upload Photos
-            </Button>
-            
-            <div className="flex border-2 border-white/60 rounded-2xl bg-white/80 backdrop-blur-sm shadow-xl p-1">
-              <Button
-                variant={viewMode === "sphere" ? "default" : "ghost"}
-                size="lg"
-                onClick={() => setViewMode("sphere")}
-                className={viewMode === "sphere" 
-                  ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg rounded-xl px-6 py-3" 
-                  : "text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-xl px-6 py-3"
-                }
-              >
-                <Globe className="w-5 h-5 mr-2" />
-                3D Sphere
-              </Button>
-              <Button
-                variant={viewMode === "grid" ? "default" : "ghost"}
-                size="lg"
-                onClick={() => setViewMode("grid")}
-                className={viewMode === "grid" 
-                  ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg rounded-xl px-6 py-3" 
-                  : "text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-xl px-6 py-3"
-                }
-              >
-                <Grid3X3 className="w-5 h-5 mr-2" />
-                Grid View
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="max-w-7xl mx-auto">
-          {viewMode === "sphere" ? (
-            <>
-              {/* 3D Sphere View */}
-              <div className="mb-16">
-                <ImageSphere 
-                  images={searchResults}
-                  highlightedImages={highlightedImages}
-                  onImageSelect={handleImageSelect}
-                />
-              </div>
-              
-              {/* Search Results Info */}
-              <div className="text-center mb-12">
-                <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 max-w-md mx-auto">
-                  <p className="text-lg text-gray-700 font-medium">
-                    {searchQuery ? (
-                      <>
-                        Found <span className="text-blue-600 font-bold">{searchResults.length}</span> results for 
-                        <span className="text-purple-600 font-bold"> "{searchQuery}"</span>
-                      </>
-                    ) : (
-                      <>
-                        Showing <span className="text-blue-600 font-bold">{searchResults.length}</span> images
-                      </>
-                    )}
-                  </p>
-                </div>
-              </div>
-            </>
-          ) : null}
-
-          {/* Results Grid */}
-          {viewMode === "grid" && (
-            <div className="mb-12">
-              <div className="text-center mb-8">
-                <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 max-w-md mx-auto">
-                  <p className="text-lg text-gray-700 font-medium">
-                    {searchQuery ? (
-                      <>
-                        Found <span className="text-blue-600 font-bold">{searchResults.length}</span> results for 
-                        <span className="text-purple-600 font-bold"> "{searchQuery}"</span>
-                      </>
-                    ) : (
-                      <>
-                        Showing <span className="text-blue-600 font-bold">{searchResults.length}</span> images
-                      </>
-                    )}
-                  </p>
-                </div>
-              </div>
-              <ResultsGrid 
-                images={searchResults}
-                onImageSelect={handleImageSelect}
-                highlightedImages={highlightedImages}
+          {/* Search Bar - Floating */}
+          <div className="max-w-4xl mx-auto mb-8">
+            <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/50 p-2">
+              <SearchBar 
+                ref={searchBarRef}
+                onSearch={handleSearch}
+                onImageUpload={(file: File) => {
+                  // Create a FileList-like object for a single file
+                  const fileList = {
+                    length: 1,
+                    item: (index: number) => index === 0 ? file : null,
+                    [Symbol.iterator]: function* () {
+                      yield file
+                    }
+                  } as FileList
+                  handleImageUpload(fileList)
+                }}
               />
             </div>
+          </div>
+
+          {/* Upload Button */}
+          <div className="flex justify-center mb-6">
+            <button
+              onClick={() => setIsUploadModalOpen(true)}
+              className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-700 hover:from-blue-700 hover:via-purple-700 hover:to-blue-800 text-white shadow-xl hover:shadow-2xl transition-all duration-300 px-8 py-4 text-lg font-semibold rounded-2xl flex items-center gap-3"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              Upload Photos
+            </button>
+          </div>
+
+          {/* Search Results Panel - Wide format below upload button */}
+          {searchQuery && searchResults.length > 0 && (
+            <div className="max-w-6xl mx-auto mb-8">
+              <div className="bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl border border-white/50 overflow-hidden">
+                {/* Results Header */}
+                <div className="p-6 border-b border-gray-200/50">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-semibold text-gray-800 text-lg">
+                      Found <span className="text-blue-600">{searchResults.length}</span> results for "<span className="text-purple-600">{searchQuery}</span>"
+                    </h3>
+                    <button
+                      onClick={() => {
+                        setSearchQuery("")
+                        setSearchResults(SAMPLE_IMAGES)
+                        setHighlightedImages([])
+                      }}
+                      className="text-sm text-gray-600 hover:text-gray-800 font-medium px-4 py-2 hover:bg-gray-100 rounded-xl transition-colors"
+                    >
+                      Clear Search
+                    </button>
+                  </div>
+                </div>
+                
+                {/* Results Grid - Wide format */}
+                <div className="p-6">
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                    {searchResults.slice(0, 12).map((image) => (
+                      <div
+                        key={image.id}
+                        onClick={() => handleImageSelect(image)}
+                        className="group cursor-pointer bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-gray-200/50 hover:border-blue-300/50"
+                      >
+                        <div className="aspect-square overflow-hidden">
+                          <img
+                            src={image.url}
+                            alt={image.title}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                          />
+                        </div>
+                        <div className="p-3">
+                          <h4 className="text-sm font-medium text-gray-800 truncate mb-1">
+                            {image.title}
+                          </h4>
+                          <p className="text-xs text-gray-500 truncate">
+                            {image.description}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {searchResults.length > 12 && (
+                    <div className="mt-6 text-center">
+                      <button className="text-sm text-blue-600 hover:text-blue-700 font-medium bg-blue-50 hover:bg-blue-100 px-6 py-3 rounded-xl transition-colors">
+                        View all {searchResults.length} results
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           )}
+        </div>
+
+
+
+        {/* Floating Instructions - Bottom Left */}
+        <div className="fixed bottom-6 left-6 z-20">
+          <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/50 p-4">
+            <p className="text-sm text-gray-700 font-medium">
+              🖱️ Drag to rotate • 🖲️ Scroll to zoom • 📸 Click images to view
+            </p>
+          </div>
+        </div>
+
+        {/* Performance Indicator - Top Left */}
+        <div className="fixed top-6 left-6 z-20">
+          <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-2 rounded-full text-sm font-medium shadow-2xl">
+            3D Sphere Mode
+          </div>
         </div>
       </div>
 

@@ -140,10 +140,16 @@ const SphereScene: React.FC<{
 
   return (
     <>
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[20, 20, 10]} intensity={0.6} />
-      <directionalLight position={[-20, -20, -10]} intensity={0.4} />
-      <pointLight position={[0, 0, 50]} intensity={0.3} color="#8b5cf6" />
+      {/* Adjusted lighting for light background */}
+      <ambientLight intensity={0.6} />
+      <directionalLight position={[20, 20, 10]} intensity={0.8} />
+      <directionalLight position={[-20, -20, -10]} intensity={0.6} />
+      <pointLight position={[0, 0, 50]} intensity={0.4} color="#8b5cf6" />
+      <pointLight position={[50, 0, 0]} intensity={0.3} color="#3b82f6" />
+      <pointLight position={[-50, 0, 0]} intensity={0.3} color="#6366f1" />
+      
+      {/* Subtle fog for depth */}
+      <fog attach="fog" args={['#f8fafc', 150, 300]} />
       
       <group ref={groupRef}>
         <Suspense fallback={null}>
@@ -192,14 +198,14 @@ export const ImageSphere: React.FC<ImageSphereProps> = ({
 
   if (error) {
     return (
-      <div className="w-full h-[700px] bg-gradient-to-br from-red-50 to-red-100 rounded-3xl shadow-2xl flex items-center justify-center">
+      <div className="w-full h-full bg-gradient-to-br from-red-900/40 via-red-800/40 to-red-900/40 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-red-400 text-6xl mb-4">⚠️</div>
-          <h3 className="text-lg font-medium text-red-700 mb-2">3D View Error</h3>
-          <p className="text-red-600">{error}</p>
+          <div className="text-red-300 text-6xl mb-4">⚠️</div>
+          <h3 className="text-lg font-medium text-red-200 mb-2">3D View Error</h3>
+          <p className="text-red-300">{error}</p>
           <button 
             onClick={() => setError(null)}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+            className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
           >
             Retry
           </button>
@@ -209,9 +215,9 @@ export const ImageSphere: React.FC<ImageSphereProps> = ({
   }
 
   return (
-    <div className="w-full h-[700px] bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-100 rounded-3xl shadow-2xl overflow-hidden relative border border-white/50">
+    <div className="w-full h-full relative">
       {isLoading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/90 backdrop-blur-sm z-10 rounded-3xl">
+        <div className="absolute inset-0 flex items-center justify-center bg-white/80 backdrop-blur-sm z-10">
           <div className="text-center">
             <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-600 border-t-transparent mx-auto mb-6"></div>
             <p className="text-gray-700 text-lg font-medium">Loading 3D Sphere...</p>
@@ -223,7 +229,11 @@ export const ImageSphere: React.FC<ImageSphereProps> = ({
       <Canvas
         camera={{ position: [0, 0, 120], fov: 60 }}
         gl={{ antialias: true, alpha: true }}
-        style={{ background: "transparent" }}
+        style={{ 
+          background: "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 25%, #e0e7ff 50%, #ddd6fe 75%, #f3e8ff 100%)",
+          width: "100%",
+          height: "100%"
+        }}
         onCreated={() => setIsLoading(false)}
         onError={(error) => {
           console.error("Canvas error:", error)
@@ -236,25 +246,6 @@ export const ImageSphere: React.FC<ImageSphereProps> = ({
           onImageSelect={onImageSelect}
         />
       </Canvas>
-      
-      {/* Instructions Overlay */}
-      <div className="absolute bottom-6 left-6 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-white/50">
-        <p className="text-sm text-gray-700 font-medium">
-          🖱️ Drag to rotate • 🖲️ Scroll to zoom • 📸 Click images to view
-        </p>
-      </div>
-
-      {/* Image Count */}
-      <div className="absolute top-6 right-6 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-white/50">
-        <p className="text-sm text-gray-700 font-medium">
-          <span className="text-blue-600 font-bold">{images.length}</span> images in sphere
-        </p>
-      </div>
-      
-      {/* Performance indicator */}
-      <div className="absolute top-6 left-6 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-1 rounded-full text-xs font-medium shadow-lg">
-        3D Mode Active
-      </div>
     </div>
   )
 }
