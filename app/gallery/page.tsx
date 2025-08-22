@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight, Download, Share2, Heart, ZoomIn } from "lucide-react"
 import { ReactFlipbookViewer } from "@/components/react-flipbook-viewer"
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 
 const galleryItems = [
   {
@@ -82,7 +83,7 @@ const sampleFlipbookData = {
   }
 }
 
-export default function GalleryPage() {
+function GalleryPageContent() {
   const [selectedCategory, setSelectedCategory] = useState("All")
   const [selectedImage, setSelectedImage] = useState<number | null>(null)
   const [currentPage, setCurrentPage] = useState(0)
@@ -279,5 +280,13 @@ export default function GalleryPage() {
         )}
       </div>
     </div>
+  )
+}
+
+export default function GalleryPage() {
+  return (
+    <ProtectedRoute>
+      <GalleryPageContent />
+    </ProtectedRoute>
   )
 }

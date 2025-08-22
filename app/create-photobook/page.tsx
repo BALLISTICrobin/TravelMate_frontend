@@ -13,6 +13,7 @@ import { ReactFlipbookViewer } from "@/components/react-flipbook-viewer"
 import { PhotobookCard } from "@/components/photobook-card"
 import { addLocalPhotobook } from "@/lib/photobook-api"
 import { Footer } from "@/components/footer"
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 
 interface Day {
   id: string
@@ -32,7 +33,7 @@ interface PhotobookResponse {
   }
 }
 
-export default function CreatePhotobookPage() {
+function CreatePhotobookPageContent() {
   const [days, setDays] = useState<Day[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
   const [photobookResult, setPhotobookResult] = useState<PhotobookResponse | null>(null)
@@ -434,6 +435,14 @@ export default function CreatePhotobookPage() {
       </div>
       <Footer />
     </div>
+  )
+}
+
+export default function CreatePhotobookPage() {
+  return (
+    <ProtectedRoute>
+      <CreatePhotobookPageContent />
+    </ProtectedRoute>
   )
 }
 

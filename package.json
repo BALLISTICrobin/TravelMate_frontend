@@ -6,7 +6,11 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "next lint",
-    "start": "next start"
+    "start": "next start",
+    "dev:backend": "echo 'Make sure your Spring Boot backend is running on http://localhost:8081'",
+    "check:backend": "curl -f http://localhost:8081/api/health || echo 'Backend not responding'",
+    "check:types": "tsc --noEmit",
+    "test:integration": "echo 'Integration tests would go here'"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

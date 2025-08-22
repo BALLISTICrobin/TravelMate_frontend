@@ -10,6 +10,9 @@ interface GoogleUser {
   picture: string
   given_name: string
   family_name: string
+  // Backend fields (added after authentication)
+  token?: string
+  userId?: string
 }
 
 interface UseGoogleAuthReturn {
@@ -37,13 +40,13 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
   useEffect(() => {
     // Check if user is stored in localStorage (only on client side)
     if (typeof window !== 'undefined') {
-      const storedUser = localStorage.getItem('googleUser')
+      const storedUser = localStorage.getItem('tripai_user')
       if (storedUser) {
         try {
           setUser(JSON.parse(storedUser))
         } catch (error) {
           console.error('Error parsing stored user:', error)
-          localStorage.removeItem('googleUser')
+          localStorage.removeItem('tripai_user')
         }
       }
 
@@ -118,17 +121,37 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
         family_name: payload.family_name
       }
 
-      // Send user data to backend
-      await sendUserDataToBackend(userData, response.credential)
-      
-      // Store user in localStorage and state
-      localStorage.setItem('googleUser', JSON.stringify(userData))
-      setUser(userData)
+      // Send user data to backend and get JWT token
+      try {
+        const backendResult = await sendUserDataToBackend(userData, response.credential)
+        
+        // Use backend result if available, otherwise fall back to local data
+        const finalUserData = backendResult?.token ? {
+          ...userData,
+          token: backendResult.token,
+          userId: backendResult.userId || backendResult.id
+        } : userData
 
-      toast({
-        title: "Welcome!",
-        description: `Successfully signed in as ${userData.name}`,
-      })
+        // Store user in localStorage and state
+        localStorage.setItem('tripai_user', JSON.stringify(finalUserData))
+        setUser(finalUserData)
+
+        toast({
+          title: "Welcome!",
+          description: `Successfully signed in as ${userData.name}`,
+        })
+      } catch (backendError) {
+        console.error('Backend authentication failed, proceeding with local auth:', backendError)
+        
+        // Fall back to local authentication without backend token
+        localStorage.setItem('tripai_user', JSON.stringify(userData))
+        setUser(userData)
+
+        toast({
+          title: "Welcome!",
+          description: `Successfully signed in as ${userData.name} (offline mode)`,
+        })
+      }
     } catch (error) {
       console.error('Sign-in error:', error)
       toast({
@@ -206,7 +229,7 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
 
   const signOut = () => {
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('googleUser')
+      localStorage.removeItem('tripai_user')
       setUser(null)
       
       // Clear all rendered button tracking
@@ -250,10 +273,24 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
 
       const result = await response.json()
       console.log('Backend authentication successful:', result)
+      
+      // Store the backend response with JWT token if available
+      if (result.token) {
+        const userWithToken = {
+          ...userData,
+          token: result.token,
+          userId: result.userId || result.id
+        }
+        localStorage.setItem('tripai_user', JSON.stringify(userWithToken))
+        console.log('Stored user with JWT token')
+      }
+      
+      return result
     } catch (error) {
       console.error('Backend authentication error:', error)
       // Don't show error toast for backend issues - user is still signed in locally
       console.warn('Signed in locally, but couldn\'t sync with server')
+      throw error
     }
   }
 

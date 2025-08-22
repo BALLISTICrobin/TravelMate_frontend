@@ -1,5 +1,159 @@
 // API Types for Trip.AI Backend Integration
 
+// ==================== Authentication Types ====================
+
+export interface User {
+  id?: number;
+  googleId?: string;
+  email?: string;
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  profilePicture?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  isNewUser?: boolean;
+  token?: string;
+  type?: string;
+  userId?: number;
+}
+
+export interface AuthResponse {
+  id?: number;
+  googleId?: string;
+  email?: string;
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  profilePicture?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  isNewUser?: boolean;
+  token?: string;
+  type?: string;
+  userId?: number;
+}
+
+export interface GoogleAuthRequest {
+  googleId: string;
+  email: string;
+  name: string;
+  firstName: string;
+  lastName: string;
+  profilePicture: string;
+  idToken: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  name: string;
+  googleId?: string;
+}
+
+// ==================== Travel Agent Types ====================
+
+export interface TravelChatRequest {
+  message: string;
+  sessionId?: string;
+}
+
+export interface TravelChatResponse {
+  message: string;
+  sessionId: string;
+  timestamp: string;
+  itinerary?: TravelItinerary;
+  intent?: string;
+}
+
+export interface TravelItinerary {
+  destination: string;
+  duration: string;
+  startDate: string;
+  endDate: string;
+  overview: {
+    description: string;
+    highlights: string[];
+    estimatedBudget: string;
+    bestTimeToVisit: string;
+  };
+  days: TravelDay[];
+}
+
+export interface TravelDay {
+  day: number;
+  date: string;
+  title: string;
+  items: TravelItem[];
+}
+
+export interface TravelItem {
+  type: string;
+  name: string;
+  description: string;
+  location: string;
+  rating: number;
+  reviewsCount: number;
+  imageUrl: string;
+  duration: string;
+  bookingLink?: string;
+}
+
+// ==================== Image Management Types ====================
+
+export interface ImageData {
+  id: number;
+  userId: string;
+  url: string;
+  title: string;
+  description: string;
+  createdAt: string;
+  score?: number;
+}
+
+export interface ImageUploadRequest {
+  userId: string;
+  urls: string[];
+  title: string;
+  description: string;
+}
+
+export interface ImageSearchRequest {
+  userId: string;
+  query: string;
+  limit?: number;
+}
+
+export interface ImageSearchResponse {
+  images: ImageData[];
+  totalResults: number;
+  query: string;
+  executionTimeMs: number;
+}
+
+// ==================== Photobook Types ====================
+
+export interface DayData {
+  description: string;
+  imageUrls: string[];
+}
+
+export interface PhotobookRequest {
+  days: Record<string, DayData>;
+}
+
+export interface PhotobookResponse {
+  status: string;
+  message: string;
+  results: Record<string, string[]>;
+  processingStats: Record<string, {
+    imagesProcessed: number;
+    processingTimeMs: number;
+    layoutsGenerated: number;
+  }>;
+}
+
+// ==================== Legacy Itinerary Types (kept for backward compatibility) ====================
+
 export type ItineraryRequest = {
   prompt: string;
   destination?: string;

@@ -28,8 +28,15 @@ const initialSuggestions = [
   "Safari experience in Kenya"
 ]
 
-// Shuffle function for suggestions
+// Utility to generate unique IDs
+let messageIdCounter = 1
+const generateMessageId = () => {
+  return `msg-${++messageIdCounter}-${Date.now()}`
+}
+
+// Shuffle function for suggestions (client-side only)
 const shuffleArray = (array: string[]) => {
+  if (typeof window === 'undefined') return array.slice(0, 4) // Return first 4 on server
   const shuffled = [...array]
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -47,18 +54,33 @@ function ChatPageInner() {
       type: "assistant",
       content:
         "Hello! I'm your AI travel companion. I can help you plan amazing trips, answer travel questions, or just chat about destinations. What can I help you with today?",
-      timestamp: new Date(),
-      suggestions: shuffleArray(initialSuggestions).slice(0, 4),
+      timestamp: new Date("2024-01-01"), // Fixed timestamp for SSR
+      suggestions: initialSuggestions.slice(0, 4), // Start with first 4, shuffle on client
     },
   ])
   const [inputValue, setInputValue] = useState("")
   const [isTyping, setIsTyping] = useState(false)
-  const [sessionId] = useState(() => Date.now().toString())
+  const [sessionId, setSessionId] = useState("session-1") // Fixed session ID for SSR
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }
+
+  // Initialize client-side values after hydration
+  useEffect(() => {
+    // Generate unique session ID on client side
+    setSessionId(`session-${Date.now()}`)
+    
+    // Shuffle suggestions on client side
+    setMessages(prev => 
+      prev.map(msg => 
+        msg.id === "1" 
+          ? { ...msg, suggestions: shuffleArray(initialSuggestions).slice(0, 4) }
+          : msg
+      )
+    )
+  }, [])
 
   useEffect(() => {
     scrollToBottom()
@@ -77,7 +99,7 @@ function ChatPageInner() {
     if (!messageToSend) return
 
     const userMessage: ChatMessage = {
-      id: Date.now().toString(),
+      id: generateMessageId(),
       type: "user",
       content: messageToSend,
       timestamp: new Date(),
@@ -90,7 +112,7 @@ function ChatPageInner() {
     try {
       // Add loading message
       const loadingMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
+        id: generateMessageId(),
         type: "assistant",
         content: "Thinking...",
         timestamp: new Date(),
@@ -109,7 +131,7 @@ function ChatPageInner() {
       setMessages(prev => {
         const filtered = prev.filter(msg => !msg.isLoading)
         const responseMessage: ChatMessage = {
-          id: (Date.now() + 2).toString(),
+          id: generateMessageId(),
           type: "assistant",
           content: response.message || "",
           timestamp: response.timestamp ? new Date(response.timestamp) : new Date(),
@@ -129,7 +151,7 @@ function ChatPageInner() {
       setMessages(prev => {
         const filtered = prev.filter(msg => !msg.isLoading)
         const errorMessage: ChatMessage = {
-          id: (Date.now() + 2).toString(),
+          id: generateMessageId(),
           type: "assistant",
           content: "Sorry, I encountered an error. Please try again.",
           timestamp: new Date(),
