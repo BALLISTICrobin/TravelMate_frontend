@@ -19,6 +19,7 @@ export function Navigation() {
     { href: "/features", label: "Features" },
     { href: "/chat", label: "Plan Trip" },
     { href: "/gallery", label: "Inspiration" },
+    { href: "/upload", label: "Upload Media" },
   ]
 
   return (
