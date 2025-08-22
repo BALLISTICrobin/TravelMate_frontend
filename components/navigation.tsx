@@ -9,6 +9,7 @@ import { GoogleSignInButton } from "@/components/googleAuth/google-sign-in-butto
 import { UserMenu } from "@/components/googleAuth/user-menu"
 import { useGoogleAuth } from "@/hooks/use-google-auth"
 
+
 export function Navigation() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
@@ -24,7 +25,7 @@ export function Navigation() {
     { href: "/features", label: "Features" },
     // { href: "/chat", label: "Plan Trip" },
     { href: "/gallery", label: "Inspiration" },
-    { href: "/upload", label: "Upload Media" },
+    { href: "/vlog_gen", label: "Upload Media" },
   ]
 
   return (
