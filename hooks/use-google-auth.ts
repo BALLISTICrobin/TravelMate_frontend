@@ -149,45 +149,33 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
 
   const handleCredentialResponse = async (response: any) => {
     try {
-      setIsLoading(true)
-      console.log('Received credential response:', response)
-      
+      setIsLoading(true);
+      console.log('Received credential response:', response);
+
       // Decode the JWT token to get user info
-      const payload = JSON.parse(atob(response.credential.split('.')[1]))
-      console.log('Decoded payload:', payload)
-      
+      const payload = JSON.parse(atob(response.credential.split('.')[1]));
+      console.log('Decoded payload:', payload);
+
       const userData: GoogleUser = {
         id: payload.sub,
         email: payload.email,
         name: payload.name,
         picture: payload.picture,
         given_name: payload.given_name,
-        family_name: payload.family_name
-      }
+        family_name: payload.family_name,
+      };
 
-      // Send user data to backend
-      await sendUserDataToBackend(userData, response.credential)
-      
+      // Authenticate with backend to get the application's auth token
+      await authenticateWithBackend(userData, response.credential);
+
       // Store user in localStorage and state
-      localStorage.setItem('googleUser', JSON.stringify(userData))
-      setUser(userData)
+      localStorage.setItem('googleUser', JSON.stringify(userData));
+      setUser(userData);
 
-        toast({
-          title: "Welcome!",
-          description: `Successfully signed in as ${userData.name}`,
-        })
-      } catch (backendError) {
-        console.error('Backend authentication failed, proceeding with local auth:', backendError)
-        
-        // Fall back to local authentication without backend token
-        localStorage.setItem('tripai_user', JSON.stringify(userData))
-        setUser(userData)
-
-        toast({
-          title: "Welcome!",
-          description: `Successfully signed in as ${userData.name} (offline mode)`,
-        })
-      }
+      toast({
+        title: 'Welcome!',
+        description: `Successfully signed in as ${userData.name}`,
+      });
     } catch (error) {
       console.error('Sign-in error:', error)
       // If backend auth fails, ensure we are fully signed out.
@@ -268,6 +256,7 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
   const signOut = (silent = false) => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('googleUser')
+      localStorage.removeItem('authToken')
       setUser(null)
       
       // Clear all rendered button tracking
@@ -284,37 +273,12 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
         window.google.accounts.id.disableAutoSelect()
       }
       
-      toast({
-        title: "Signed Out",
-        description: "Successfully signed out of your account",
-      })
-    }
-  }
-
-  const sendUserDataToBackend = async (userData: GoogleUser, idToken: string) => {
-    try {
-      const response = await fetch('/api/auth/google', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...userData,
-          idToken
-        }),
-      })
-
-      if (!response.ok) {
-        const errorData = await response.text()
-        throw new Error(`Backend authentication failed: ${errorData}`)
+      if (!silent) {
+        toast({
+          title: "Signed Out",
+          description: "Successfully signed out of your account",
+        })
       }
-
-      const result = await response.json()
-      console.log('Backend authentication successful:', result)
-    } catch (error) {
-      console.error('Backend authentication error:', error)
-      // Don't show error toast for backend issues - user is still signed in locally
-      console.warn('Signed in locally, but couldn\'t sync with server')
     }
   }
 
