@@ -1,7 +1,8 @@
 "use client"
 
-import { useState, useEffect, useRef } from 'react'
-import { toast } from './use-toast'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import axios from 'axios'
+import { toast } from '@/components/ui/use-toast'
 
 interface GoogleUser {
   id: string
@@ -16,8 +17,8 @@ interface UseGoogleAuthReturn {
   user: GoogleUser | null
   isLoading: boolean
   isSignedIn: boolean
-  signIn: () => Promise<void>
-  signOut: () => void
+  signIn: () => Promise<void> | undefined
+  signOut: (silent?: boolean) => void
   renderGoogleButton: (elementId: string) => void
 }
 
@@ -32,19 +33,26 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
   const [user, setUser] = useState<GoogleUser | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isInitialized, setIsInitialized] = useState(false)
-  const buttonRendered = useRef<Set<string>>(new Set()) // Track rendered buttons by ID
+  const buttonRendered = useRef(new Set<string>()) // Track rendered buttons by ID
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL
 
   useEffect(() => {
     // Check if user is stored in localStorage (only on client side)
     if (typeof window !== 'undefined') {
       const storedUser = localStorage.getItem('googleUser')
-      if (storedUser) {
+      const authToken = localStorage.getItem('authToken')
+
+      // Both user data and an auth token must exist to be considered signed in.
+      if (storedUser && authToken) {
         try {
           setUser(JSON.parse(storedUser))
         } catch (error) {
           console.error('Error parsing stored user:', error)
-          localStorage.removeItem('googleUser')
+          signOut(true) // Clear inconsistent state
         }
+      } else {
+        // If one is missing, clear both for consistency.
+        signOut(true)
       }
 
       // Load Google Identity Services
@@ -100,6 +108,42 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
     }
   }
 
+  const authenticateWithBackend = async (userData: GoogleUser, idToken: string) => {
+    if (!backendUrl) {
+      throw new Error("Backend URL is not configured.")
+    }
+    try {
+      // Construct the payload to match the backend's `GoogleAuthRequest` DTO
+      const requestBody = {
+        googleId: userData.id,
+        email: userData.email,
+        name: userData.name,
+        firstName: userData.given_name,
+        lastName: userData.family_name,
+        profilePicture: userData.picture,
+        idToken: idToken,
+      };
+
+      const response = await axios.post(`${backendUrl}/api/v1/auth/google/login`, requestBody)
+
+      if (response.data && response.data.token) {
+        const authToken = response.data.token
+        localStorage.setItem('authToken', authToken)
+        console.log('Auth token stored successfully.')
+      } else {
+        throw new Error('Auth token not found in backend response.')
+      }
+    } catch (error) {
+      console.error('Backend authentication failed:', error);
+      let errorMessage = 'Could not verify your session with the server.';
+      // Extract the specific error message from the backend if it exists
+      if (axios.isAxiosError(error) && error.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      }
+      throw new Error(errorMessage);
+    }
+  }
+
   const handleCredentialResponse = async (response: any) => {
     try {
       setIsLoading(true)
@@ -118,8 +162,8 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
         family_name: payload.family_name
       }
 
-      // Send user data to backend
-      await sendUserDataToBackend(userData, response.credential)
+      // Authenticate with backend and get our app's token
+      await authenticateWithBackend(userData, response.credential)
       
       // Store user in localStorage and state
       localStorage.setItem('googleUser', JSON.stringify(userData))
@@ -131,9 +175,11 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
       })
     } catch (error) {
       console.error('Sign-in error:', error)
+      // If backend auth fails, ensure we are fully signed out.
+      signOut(true)
       toast({
         title: "Sign-In Failed",
-        description: "Failed to sign in with Google. Please try again.",
+        description: error instanceof Error ? error.message : "An unknown error occurred.",
         variant: "destructive"
       })
     } finally {
@@ -204,9 +250,10 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
     }
   }
 
-  const signOut = () => {
+  const signOut = (silent = false) => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('googleUser')
+      localStorage.removeItem('authToken') // Also remove the auth token
       setUser(null)
       
       // Clear all rendered button tracking
@@ -223,37 +270,12 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
         window.google.accounts.id.disableAutoSelect()
       }
       
-      toast({
-        title: "Signed Out",
-        description: "Successfully signed out of your account",
-      })
-    }
-  }
-
-  const sendUserDataToBackend = async (userData: GoogleUser, idToken: string) => {
-    try {
-      const response = await fetch('/api/auth/google', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...userData,
-          idToken
-        }),
-      })
-
-      if (!response.ok) {
-        const errorData = await response.text()
-        throw new Error(`Backend authentication failed: ${errorData}`)
+      if (!silent) {
+        toast({
+          title: "Signed Out",
+          description: "Successfully signed out of your account",
+        })
       }
-
-      const result = await response.json()
-      console.log('Backend authentication successful:', result)
-    } catch (error) {
-      console.error('Backend authentication error:', error)
-      // Don't show error toast for backend issues - user is still signed in locally
-      console.warn('Signed in locally, but couldn\'t sync with server')
     }
   }
 

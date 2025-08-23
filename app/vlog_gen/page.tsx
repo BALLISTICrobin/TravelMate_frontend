@@ -68,6 +68,19 @@ export default function MediaUploadPage() {
       return
     }
 
+    // Hypothetical: Retrieve the auth token after login.
+    // You'll need to implement the logic to store this token upon login,
+    // likely within your `useGoogleAuth` hook.
+    const authToken = localStorage.getItem("authToken")
+    if (!authToken) {
+      toast({
+        title: "Authentication Error",
+        description: "Your session is invalid. Please sign in again.",
+        variant: "destructive",
+      })
+      return
+    }
+
     if (generatedVideoUrl) {
       URL.revokeObjectURL(generatedVideoUrl)
       setGeneratedVideoUrl(null)
@@ -103,6 +116,7 @@ export default function MediaUploadPage() {
       const response = await axios.post(backendUrl, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
+          "Authorization": `Bearer ${authToken}`, // Include the auth token
         },
         responseType: "blob", // Expect a binary response (the video file)
         onUploadProgress: progressEvent => {
