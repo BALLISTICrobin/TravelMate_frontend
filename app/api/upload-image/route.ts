@@ -5,6 +5,16 @@ export const dynamic = 'force-dynamic'
 
 export async function POST(request: NextRequest) {
   try {
+    // Check authentication
+    const authHeader = request.headers.get('authorization')
+    
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     const apiKey = process.env.IMGBB_API_KEY
     if (!apiKey) {
       console.error('IMGBB_API_KEY is not set in the environment')

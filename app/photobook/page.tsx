@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Camera, Sparkles, Filter, Layers, Layout, BookOpen, Wand2, ArrowRight, CheckCircle } from "lucide-react"
 import { Footer } from "@/components/footer"
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 
 const features = [
   {
@@ -136,7 +137,7 @@ const FeatureSection = ({ feature, index }: { feature: any, index: number }) => 
   )
 }
 
-export default function PhotobookPage() {
+function PhotobookPageContent() {
   const router = useRouter()
 
   return (
@@ -311,5 +312,13 @@ export default function PhotobookPage() {
 
       <Footer />
     </div>
+  )
+}
+
+export default function PhotobookPage() {
+  return (
+    <ProtectedRoute>
+      <PhotobookPageContent />
+    </ProtectedRoute>
   )
 }

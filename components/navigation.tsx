@@ -21,10 +21,6 @@ export function Navigation() {
     { href: "/photobook", label: "Create Photobook", icon: Camera },
     { href: "/image-search", label: "Image Search", icon: Camera },
     { href: "/crime-heatmap", label: "Crime Heatmap", icon: Map },
-    // { href: "/", label: "Home" },
-    { href: "/features", label: "Features" },
-    // { href: "/chat", label: "Plan Trip" },
-    { href: "/gallery", label: "Inspiration" },
     { href: "/vlog_gen", label: "Upload Media" },
   ]
 

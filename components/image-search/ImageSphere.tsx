@@ -28,17 +28,33 @@ interface ImageNodeProps {
 
 const ImageNode: React.FC<ImageNodeProps> = ({ image, position, isHighlighted, onSelect }) => {
   const [isHovered, setIsHovered] = useState(false)
+  const meshRef = useRef<THREE.Group>(null)
   
   // Use the proper R3F texture loader approach (like thinking-space)
   const texture = useLoader(THREE.TextureLoader, image.url)
 
-  const scale = isHighlighted ? 2.0 : isHovered ? 1.6 : 1.2
+  const targetScale = isHighlighted ? 2.0 : isHovered ? 1.6 : 1.2
+
+  // Smooth animation for scale changes
+  useFrame((state, delta) => {
+    if (meshRef.current) {
+      const currentScale = meshRef.current.scale.x
+      const scaleDiff = targetScale - currentScale
+      const smoothingFactor = 0.12 // Smooth transition factor
+      
+      if (Math.abs(scaleDiff) > 0.01) {
+        const newScale = currentScale + scaleDiff * smoothingFactor
+        meshRef.current.scale.set(newScale, newScale, newScale)
+      }
+    }
+  })
 
   // Don't render if texture isn't loaded yet
   if (!texture) return null
 
   return (
     <group
+      ref={meshRef}
       position={position}
       onClick={(e: ThreeEvent<MouseEvent>) => {
         e.stopPropagation()
@@ -46,7 +62,7 @@ const ImageNode: React.FC<ImageNodeProps> = ({ image, position, isHighlighted, o
       }}
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={() => setIsHovered(false)}
-      scale={scale}
+      scale={1.2} // Initial scale
     >
       <Billboard>
         <mesh scale={[15, 15, 1]}>
@@ -58,28 +74,6 @@ const ImageNode: React.FC<ImageNodeProps> = ({ image, position, isHighlighted, o
             side={THREE.DoubleSide}
           />
         </mesh>
-        {isHighlighted && (
-          <mesh scale={[16.5, 16.5, 1]}>
-            <planeGeometry args={[1, 1]} />
-            <meshBasicMaterial
-              color="#3b82f6"
-              transparent
-              opacity={0.4}
-            />
-          </mesh>
-        )}
-        
-        {/* Glow effect for hovered images */}
-        {isHovered && (
-          <mesh scale={[18, 18, 1]} position={[0, 0, -0.1]}>
-            <planeGeometry args={[1, 1]} />
-            <meshBasicMaterial
-              color="#8b5cf6"
-              transparent
-              opacity={0.2}
-            />
-          </mesh>
-        )}
       </Billboard>
     </group>
   )

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const EXTERNAL_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+const EXTERNAL_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081';
 
 // Ensure Node runtime and no caching
 export const runtime = 'nodejs';
@@ -17,12 +17,23 @@ export async function POST(req: NextRequest) {
 
   console.log('Request payload:', JSON.stringify(body, null, 2));
 
+  // Get authorization header for backend authentication
+  const authHeader = req.headers.get('authorization');
+  const headers: HeadersInit = { 
+    'Content-Type': 'application/json' 
+  };
+
+  // Include auth header if present
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    headers.Authorization = authHeader;
+  }
+
   // Attempt backend fetch
   try {
     console.log('Fetching from backend:', `${EXTERNAL_BASE}/api/travel-agent/chat`);
     const res = await fetch(`${EXTERNAL_BASE}/api/travel-agent/chat`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(body),
       cache: 'no-store'
     });

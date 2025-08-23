@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress"
 interface UploadModalProps {
   isOpen: boolean
   onClose: () => void
-  onUpload: (files: FileList) => void
+  onUpload: (files: FileList, title: string, description: string) => void
 }
 
 export const UploadModal: React.FC<UploadModalProps> = ({
@@ -21,6 +21,8 @@ export const UploadModal: React.FC<UploadModalProps> = ({
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
   const [isUploading, setIsUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
+  const [title, setTitle] = useState("")
+  const [description, setDescription] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
@@ -80,11 +82,13 @@ export const UploadModal: React.FC<UploadModalProps> = ({
       }
     } as FileList
 
-    // Call the upload handler
-    onUpload(fileList)
+    // Call the upload handler with title and description
+    onUpload(fileList, title.trim() || `Upload ${new Date().toLocaleDateString()}`, description.trim() || `${selectedFiles.length} images uploaded`)
 
     // Reset state
     setSelectedFiles([])
+    setTitle("")
+    setDescription("")
     setIsUploading(false)
     setUploadProgress(0)
     onClose()
@@ -199,6 +203,37 @@ export const UploadModal: React.FC<UploadModalProps> = ({
                     </Button>
                   </div>
                 ))}
+              </div>
+              
+              {/* Title and Description Fields */}
+              <div className="space-y-4 pt-4 border-t border-gray-200">
+                <div>
+                  <label htmlFor="upload-title" className="block text-sm font-semibold text-gray-700 mb-2">
+                    Collection Title
+                  </label>
+                  <input
+                    id="upload-title"
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder={`Upload ${new Date().toLocaleDateString()}`}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                  />
+                </div>
+                
+                <div>
+                  <label htmlFor="upload-description" className="block text-sm font-semibold text-gray-700 mb-2">
+                    Description
+                  </label>
+                  <textarea
+                    id="upload-description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder={`${selectedFiles.length} images uploaded via image search`}
+                    rows={3}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors resize-none"
+                  />
+                </div>
               </div>
             </div>
           )}

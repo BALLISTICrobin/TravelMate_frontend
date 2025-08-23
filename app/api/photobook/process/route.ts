@@ -50,8 +50,8 @@ async function fetchWithRetries(
       const res = await fetchWithTimeout(url, options, timeoutPerAttemptMs)
       // Retry on transient upstream/proxy errors
       if ([502, 503, 504, 522, 524].includes(res.status)) {
-    lastResponse = res
-    lastError = new Error(`Upstream transient error ${res.status}`)
+        lastResponse = res
+        lastError = new Error(`Upstream transient error ${res.status}`)
       } else {
         return res
       }
@@ -72,19 +72,23 @@ async function fetchWithRetries(
   throw (lastError instanceof Error ? lastError : new Error(String(lastError)))
 }
 
-function detectBackendType(base: string) {
-  const hint = (process.env.PHOTOBOOK_BACKEND_TYPE || '').toLowerCase()
-  if (hint === 'fastapi' || hint === 'spring') return hint
-  return /:8000\b/.test(base) ? 'fastapi' : 'spring'
-}
-
 export async function POST(request: NextRequest) {
   try {
+    // Check authentication
+    const authHeader = request.headers.get('authorization')
+    
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     const body = await request.json()
     console.log('Received request body:', JSON.stringify(body, null, 2))
     
-    // Normalize incoming request
-    const normalized: { [key: string]: { description: string; urls: string[] } } = {}
+    // Normalize incoming request to match backend expected format
+    const normalized: { [key: string]: { description: string; imageUrls: string[] } } = {}
 
     // Check if body has the expected structure
     if (body.days) {
@@ -93,7 +97,7 @@ export async function POST(request: NextRequest) {
         if (images.length > 0) {
           normalized[dayKey] = {
             description: dayData.description || `Day ${dayKey.replace('day', '')} of our journey`,
-            urls: images
+            imageUrls: images  // Backend expects 'imageUrls' field
           }
         }
       })
@@ -103,33 +107,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No valid days with images provided' }, { status: 400 })
     }
     
-    // Build payload and endpoint according to backend
+    // Build payload according to Spring Boot backend API
     const base = getPhotobookBaseUrl()
-    const backend = detectBackendType(base)
-    const endpoint = backend === 'fastapi' ? `${base}/api/photobook/process` : `${base}/api/photobook/process`
+    const endpoint = `${base}/api/photobook/process`
 
-    const transformedBody: any = { days: {} }
-    for (const [k, v] of Object.entries(normalized)) {
-      transformedBody.days[k] = backend === 'fastapi'
-        ? { description: v.description, image_urls: v.urls }
-        : { description: v.description, imageUrls: v.urls }
-    }
+    const transformedBody = { days: normalized }
 
     console.log('Transformed request body:', JSON.stringify(transformedBody, null, 2))
     console.log('Sending request to endpoint:', endpoint)
 
-    // Use extended timeout (3 minutes) since photobook processing can take time
-    // Create clean headers object
+    // Create clean headers object with authentication
     const requestHeaders = {
       'Content-Type': 'application/json',
-      'Accept': 'application/json'
+      'Accept': 'application/json',
+      'Authorization': authHeader
     }
 
-  const photobookResponse = await fetchWithRetries(endpoint, {
+    const photobookResponse = await fetchWithRetries(endpoint, {
       method: 'POST',
       headers: requestHeaders,
       body: JSON.stringify(transformedBody)
-  }, { attemptCount: 3, initialBackoffMs: 3000, timeoutPerAttemptMs: 180000 })
+    }, { attemptCount: 3, initialBackoffMs: 3000, timeoutPerAttemptMs: 180000 })
 
     console.log('Backend response status:', photobookResponse.status)
 
@@ -155,7 +153,7 @@ export async function POST(request: NextRequest) {
       console.log('Backend response:', result)
       
       // Validate that the result has the expected structure
-      if (!result || !result.results || typeof result.results !== 'object') {
+      if (!result || typeof result !== 'object') {
         throw new Error('Invalid response format from photobook service')
       }
       

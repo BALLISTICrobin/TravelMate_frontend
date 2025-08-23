@@ -1,12 +1,17 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import { 
   SearchBar, 
   ImageSphere, 
   UploadModal, 
   FloatingImageView 
 } from "@/components/image-search"
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
+import { useGoogleAuth } from "@/hooks/use-google-auth"
+import { fetchUserImages, searchImagesByText, searchImagesByImage, searchImagesMixed, UserImage } from "@/lib/image-service"
+import { uploadImagesAndSendToBackend, uploadToImgBB } from "@/lib/image-upload"
+import { useToast } from "@/hooks/use-toast"
 
 interface ImageData {
   id: string
@@ -14,264 +19,249 @@ interface ImageData {
   title: string
   description: string
   tags: string[]
+  score?: number
 }
 
-// Real image URLs from image_links.txt
-const IMAGE_URLS = [
-  "https://i.ibb.co/995VB147/365033008-1357229568164555-7702425319091174584-n.jpg",
-  "https://i.ibb.co/1YTYGH5c/386866352-711806450894940-2970592408518714056-n.jpg",
-  "https://i.ibb.co/h1MRTNfr/386866352-711806450894940-2970592408518714056-n.jpg",
-  "https://i.ibb.co/tMmx8Bp3/403370974-858965552379683-3154937153075230431-n.jpg",
-  "https://i.ibb.co/k62vvwfn/403370974-858965552379683-3154937153075230431-n.jpg",
-  "https://i.ibb.co/dw8WKMws/403395949-1059635718515504-1473625226123484633-n.jpg",
-  "https://i.ibb.co/Kx5bPY9G/403395949-1059635718515504-1473625226123484633-n.jpg",
-  "https://i.ibb.co/WvFqcgzr/405163005-24348630358086187-3929604859865963766-n.jpg",
-  "https://i.ibb.co/kgrt7bgV/405163005-24348630358086187-3929604859865963766-n.jpg",
-  "https://i.ibb.co/0j5BHQqS/405478469-1394032944562531-3845768032064124488-n.jpg",
-  "https://i.ibb.co/PzxjMJyb/aarn-giri-3t-YZj-GSBwbk-unsplash.jpg",
-  "https://i.ibb.co/G3pSkyZ9/andy-holmes-D6-Tq-Ia-t-WRY-unsplash.jpg",
-  "https://i.ibb.co/5hW7PPG9/andy-holmes-D6-Tq-Ia-t-WRY-unsplash.jpg",
-  "https://i.ibb.co/nHNFq8m/andy-holmes-D6-Tq-Ia-t-WRY-unsplash.jpg",
-  "https://i.ibb.co/gsR0pyZ/andy-holmes-D6-Tq-Ia-t-WRY-unsplash-jpg.jpg",
-  "https://i.ibb.co/zWFHyLMx/andy-holmes-D6-Tq-Ia-t-WRY-unsplash-jpg.jpg",
-  "https://i.ibb.co/ynNCpxwN/andy-holmes-D6-Tq-Ia-t-WRY-unsplash-jpg.jpg",
-  "https://i.ibb.co/qMLTbWcG/anete-lusina-r-FKBUw-Lg-WQ-unsplash-jpg.jpg",
-  "https://i.ibb.co/tMz38X5s/anh-nguyen-kc-A-c3f-3-FE-unsplash.jpg",
-  "https://i.ibb.co/GX8NpBG/anh-nguyen-kc-A-c3f-3-FE-unsplash.jpg",
-  "https://i.ibb.co/qYBRDQK2/anh-nguyen-kc-A-c3f-3-FE-unsplash.jpg",
-  "https://i.ibb.co/jvbK3Lym/anh-nguyen-kc-A-c3f-3-FE-unsplash-jpg.jpg",
-  "https://i.ibb.co/DgSh9Mwx/anh-nguyen-kc-A-c3f-3-FE-unsplash-jpg.jpg",
-  "https://i.ibb.co/KJs213L/anh-nguyen-kc-A-c3f-3-FE-unsplash-jpg.jpg",
-  "https://i.ibb.co/V0dkDNwh/annie-spratt-h-X-hf2l-Pp-UU-unsplash-jpg.jpg",
-  "https://i.ibb.co/HLMHZk3T/Beautiful-photo-collage-arrangement-teal-and-green-gradient-background-multiple-travel-photos-artist.jpg",
-  "https://i.ibb.co/hFNxTQkR/Beautiful-photo-collage-arrangement-teal-and-green-gradient-background-multiple-travel-photos-artist.jpg",
-  "https://i.ibb.co/C58cPYpn/christian-lambert-vm-IWr0-Nnp-CQ-unsplash-jpg.jpg",
-  "https://i.ibb.co/Cs7Cn651/damiano-baschiera-h-FXZ5c-Nfk-Ok-unsplash-jpg.jpg",
-  "https://i.ibb.co/bRvtF49q/Day-1-cluster-0-collage.jpg",
-  "https://i.ibb.co/G35vp3FZ/Day-1-cluster-0-single.jpg",
-  "https://i.ibb.co/JwCNVLVh/Day-1-cluster-1-collage.jpg",
-  "https://i.ibb.co/C5KWH1hb/Day-1-description.jpg",
-  "https://i.ibb.co/dsLMW0J8/Day-1-description.jpg",
-  "https://i.ibb.co/BKyLh4Jb/Day-1-description.jpg",
-  "https://i.ibb.co/cSH2HZwf/Day-2-cluster-0-single.jpg",
-  "https://i.ibb.co/G3dnbGZd/Day-2-cluster-1-single.jpg",
-  "https://i.ibb.co/cXh2gjJF/Day-2-description.jpg",
-  "https://i.ibb.co/G3CqcSSS/Day-2-description.jpg",
-  "https://i.ibb.co/KcPQz41f/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/1f8bGjHT/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/HTXktbMg/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/wh5mbDND/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/rKxNgXGr/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/1t54HGQr/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/6705DZLS/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/sr031mz/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/9dmXpvR/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/B2c2hS2q/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/pB2d0X44/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/35WhtWzp/day1-cluster-0-collage.jpg",
-  "https://i.ibb.co/fVSjP2Tk/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/Hfrjmd5j/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/5XZYHVb4/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/Wv5X7BDz/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/RGTtqRmw/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/fzQL8qzJ/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/27qDG3Dp/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/cXwtXChf/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/pr39YZzQ/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/WY691LF/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/chPC310Y/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/1tVmXQSs/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/CKzh0Wm8/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/gMwxn0fL/day1-cluster-0-single.jpg",
-  "https://i.ibb.co/RkJbF4bQ/day1-cluster-1-collage.jpg",
-  "https://i.ibb.co/qLMwhRvW/day1-cluster-1-collage.jpg",
-  "https://i.ibb.co/Qj6RwKnB/day1-cluster-1-collage.jpg",
-  "https://i.ibb.co/wNw3RLPc/day1-cluster-1-collage.jpg",
-  "https://i.ibb.co/XxGGHbV7/day1-cluster-1-collage.jpg",
-  "https://i.ibb.co/Xx9qQBR1/day1-cluster-1-collage.jpg",
-  "https://i.ibb.co/gFZ6Y7L3/day1-cluster-1-collage.jpg",
-  "https://i.ibb.co/5XCHGJQm/day1-cluster-1-collage.jpg",
-  "https://i.ibb.co/m5WyHpv0/day1-cluster-1-single.jpg",
-  "https://i.ibb.co/93mBXjLj/day1-cluster-1-single.jpg",
-  "https://i.ibb.co/DP7CQCdS/day1-cluster-1-single.jpg",
-  "https://i.ibb.co/YTfRgLkn/day1-cluster-1-single.jpg",
-  "https://i.ibb.co/6cKcqYLj/day1-cluster-1-single.jpg",
-  "https://i.ibb.co/MDhp6577/day1-cluster-1-single.jpg"
-]
-
-
-// Generate image data from URLs with diverse tags
-const SAMPLE_IMAGES: ImageData[] = IMAGE_URLS.map((url, index) => {
-  const filename = url.split('/').pop() || `image-${index + 1}`
-  const cleanName = filename.replace(/\.(jpg|jpeg|png|webp)$/i, '').replace(/[-_]/g, ' ')
-  
-  // Create diverse tags based on image content and patterns
-  const getTagsForImage = (name: string, index: number): string[] => {
-    const baseTags = ["photography"]
-    
-    // Categorize by filename patterns and content
-    if (name.includes('day1') || name.includes('Day-1')) {
-      return [...baseTags, "travel", "journey", "adventure", "day1"]
-    } else if (name.includes('day2') || name.includes('Day-2')) {
-      return [...baseTags, "travel", "journey", "adventure", "day2"]
-    } else if (name.includes('collage')) {
-      return [...baseTags, "collage", "memories", "collection", "montage"]
-    } else if (name.includes('single')) {
-      return [...baseTags, "portrait", "single", "focus", "detailed"]
-    } else if (name.includes('cluster')) {
-      return [...baseTags, "group", "cluster", "organized", "collection"]
-    } else if (name.includes('description')) {
-      return [...baseTags, "text", "description", "information", "details"]
-    } else if (name.includes('unsplash')) {
-      return [...baseTags, "nature", "landscape", "scenic", "outdoor"]
-    } else if (name.includes('annie') || name.includes('anh') || name.includes('andy')) {
-      return [...baseTags, "people", "portrait", "person", "human"]
-    } else if (name.includes('christian') || name.includes('damiano')) {
-      return [...baseTags, "architecture", "building", "urban", "city"]
-    } else if (name.includes('anete')) {
-      return [...baseTags, "food", "cuisine", "meal", "dining"]
-    } else if (name.includes('Beautiful') || name.includes('gradient')) {
-      return [...baseTags, "art", "design", "creative", "aesthetic"]
-    } else if (name.includes('holmes')) {
-      return [...baseTags, "nature", "water", "ocean", "blue"]
-    } else if (name.includes('giri')) {
-      return [...baseTags, "mountain", "peak", "hiking", "adventure"]
-    } else if (name.includes('spratt')) {
-      return [...baseTags, "indoor", "lifestyle", "cozy", "home"]
-    } else if (name.includes('lambert')) {
-      return [...baseTags, "night", "evening", "lights", "urban"]
-    } else {
-      // Distribute remaining images across different categories
-      const categories = [
-        ["travel", "vacation", "tourism", "explore"],
-        ["nature", "landscape", "outdoor", "scenic"],
-        ["architecture", "building", "structure", "design"],
-        ["people", "portrait", "social", "human"],
-        ["food", "culinary", "dining", "taste"],
-        ["art", "creative", "artistic", "visual"],
-        ["animal", "wildlife", "fauna", "creature"],
-        ["sport", "activity", "fitness", "action"],
-        ["fashion", "style", "clothing", "trend"],
-        ["technology", "device", "modern", "digital"]
-      ]
-      
-      const categoryIndex = index % categories.length
-      return [...baseTags, ...categories[categoryIndex]]
-    }
-  }
-  
-  return {
-    id: `image-${index + 1}`,
-    url: url,
-    title: cleanName,
-    description: `${cleanName} - A beautiful image from the collection`,
-    tags: getTagsForImage(cleanName.toLowerCase(), index)
-  }
+// Convert UserImage to ImageData format
+const convertUserImageToImageData = (userImage: UserImage): ImageData => ({
+  id: userImage.id,
+  url: userImage.url,
+  title: userImage.title,
+  description: userImage.description,
+  tags: userImage.title.toLowerCase().split(' ').filter(word => word.length > 2), // Simple tag extraction
+  score: userImage.score
 })
 
-export default function ImageSearchPage() {
+function ImageSearchPageContent() {
+  const { user } = useGoogleAuth()
+  const { toast } = useToast()
   const [searchQuery, setSearchQuery] = useState("")
-  const [searchResults, setSearchResults] = useState<ImageData[]>(SAMPLE_IMAGES)
+  const [userImages, setUserImages] = useState<ImageData[]>([])
+  const [searchResults, setSearchResults] = useState<ImageData[]>([])
   const [highlightedImages, setHighlightedImages] = useState<string[]>([])
   const [selectedImage, setSelectedImage] = useState<ImageData | null>(null)
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const [isSearching, setIsSearching] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
+  const [hasSearched, setHasSearched] = useState(false) // Track if user has performed a search
+  const [currentSearchImageUrl, setCurrentSearchImageUrl] = useState<string>("")
+  const [showAllResults, setShowAllResults] = useState(false)
   const searchBarRef = useRef(null)
 
-  const handleSearch = (query: string, type: "text" | "image" = "text") => {
+  // Load user images on component mount
+  useEffect(() => {
+    const loadUserImages = async () => {
+      if (!user?.id) return
+
+      try {
+        setIsLoading(true)
+        const userId = user.userId || user.id
+        const fetchedImages = await fetchUserImages(userId)
+        const convertedImages = fetchedImages.map(convertUserImageToImageData)
+        setUserImages(convertedImages)
+        setSearchResults(convertedImages) // Initially show all images
+      } catch (error) {
+        console.error('Failed to load user images:', error)
+        toast({
+          title: "Error",
+          description: error instanceof Error ? error.message : "Failed to load your images",
+          variant: "destructive"
+        })
+        // Show empty state if no images or error
+        setUserImages([])
+        setSearchResults([])
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    loadUserImages()
+  }, [user, toast])
+
+  const handleSearch = async (query: string, type: "text" | "image" | "mixed" = "text") => {
     setSearchQuery(query)
     
-    if (!query.trim()) {
-      setSearchResults(SAMPLE_IMAGES)
+    // If no query and no current search image, reset to show all images
+    if (!query.trim() && !currentSearchImageUrl && type === "text") {
+      setSearchResults(userImages)
       setHighlightedImages([])
+      setHasSearched(false)
+      setShowAllResults(false)
       return
     }
 
-    // Enhanced search with dummy results for nature and travel
-    let results = SAMPLE_IMAGES.filter(image => 
-      image.title.toLowerCase().includes(query.toLowerCase()) ||
-      image.description.toLowerCase().includes(query.toLowerCase()) ||
-      image.tags.some(tag => tag.toLowerCase().includes(query.toLowerCase()))
-    )
-
-    // Add dummy results for specific search terms
-    if (query.toLowerCase().includes('nature')) {
-      const natureResults = [
-        {
-          id: 'nature-1',
-          url: 'https://i.ibb.co/PzxjMJyb/aarn-giri-3t-YZj-GSBwbk-unsplash.jpg',
-          title: 'Mountain Landscape',
-          description: 'Beautiful mountain vista with rolling hills',
-          tags: ['nature', 'mountains', 'landscape']
-        },
-        {
-          id: 'nature-2',
-          url: 'https://i.ibb.co/G3pSkyZ9/andy-holmes-D6-Tq-Ia-t-WRY-unsplash.jpg',
-          title: 'Forest Path',
-          description: 'Serene forest pathway through tall trees',
-          tags: ['nature', 'forest', 'trees', 'path']
-        },
-        {
-          id: 'nature-3',
-          url: 'https://i.ibb.co/tMz38X5s/anh-nguyen-kc-A-c3f-3-FE-unsplash.jpg',
-          title: 'Ocean Waves',
-          description: 'Crashing waves on a pristine beach',
-          tags: ['nature', 'ocean', 'waves', 'beach']
-        }
-      ]
-      results = [...natureResults, ...results]
+    if (!user?.id) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to search images",
+        variant: "destructive"
+      })
+      return
     }
 
-    if (query.toLowerCase().includes('travel')) {
-      const travelResults = [
-        {
-          id: 'travel-1',
-          url: 'https://i.ibb.co/C58cPYpn/christian-lambert-vm-IWr0-Nnp-CQ-unsplash-jpg.jpg',
-          title: 'City Architecture',
-          description: 'Modern urban architecture and skyline',
-          tags: ['travel', 'city', 'architecture', 'urban']
-        },
-        {
-          id: 'travel-2',
-          url: 'https://i.ibb.co/Cs7Cn651/damiano-baschiera-h-FXZ5c-Nfk-Ok-unsplash-jpg.jpg',
-          title: 'Historic Bridge',
-          description: 'Ancient bridge over flowing river',
-          tags: ['travel', 'historic', 'bridge', 'architecture']
-        },
-        {
-          id: 'travel-3',
-          url: 'https://i.ibb.co/qMLTbWcG/anete-lusina-r-FKBUw-Lg-WQ-unsplash-jpg.jpg',
-          title: 'Cultural Market',
-          description: 'Vibrant local market with traditional crafts',
-          tags: ['travel', 'culture', 'market', 'local']
-        }
-      ]
-      results = [...travelResults, ...results]
+    try {
+      setIsSearching(true)
+      setHasSearched(true)
+      setShowAllResults(false)
+      const userId = user.userId || user.id
+      
+      let searchResult;
+      
+      if (type === "text" && query.trim()) {
+        // Text-only search
+        searchResult = await searchImagesByText(userId, query, 50)
+      } else if (type === "image" && currentSearchImageUrl) {
+        // Image-only search
+        searchResult = await searchImagesByImage(userId, currentSearchImageUrl, 50)
+      } else if (type === "mixed" && query.trim() && currentSearchImageUrl) {
+        // Mixed search (text + image)
+        searchResult = await searchImagesMixed(userId, query, currentSearchImageUrl, 0.6, 0.4, 50)
+      } else {
+        throw new Error("Invalid search parameters")
+      }
+      
+      const convertedResults = searchResult.images.map(convertUserImageToImageData)
+      setSearchResults(convertedResults)
+      setHighlightedImages(convertedResults.map(img => img.id))
+      
+      let searchTypeDesc = type === "text" ? "text" : type === "image" ? "image" : "mixed"
+      toast({
+        title: "Search Complete",
+        description: `Found ${searchResult.totalResults} matching images using ${searchTypeDesc} search`
+      })
+      
+    } catch (error) {
+      console.error('Search failed:', error)
+      toast({
+        title: "Search Failed",
+        description: error instanceof Error ? error.message : "Failed to search images",
+        variant: "destructive"
+      })
+      
+      // Fallback to local search for text queries
+      if (type === "text" && query.trim()) {
+        const localResults = userImages.filter(image => 
+          image.title.toLowerCase().includes(query.toLowerCase()) ||
+          image.description.toLowerCase().includes(query.toLowerCase()) ||
+          image.tags.some(tag => tag.toLowerCase().includes(query.toLowerCase()))
+        )
+        setSearchResults(localResults)
+        setHighlightedImages(localResults.map(img => img.id))
+      }
+    } finally {
+      setIsSearching(false)
     }
-
-    setSearchResults(results)
-    setHighlightedImages(results.map(img => img.id))
   }
 
   const handleImageSelect = (image: ImageData) => {
     setSelectedImage(image)
   }
 
-  const handleImageUpload = (files: FileList) => {
-    // Simulate image upload processing
-    console.log("Uploading files:", files)
-    // In a real app, you would upload to your backend and get image analysis
-    setIsUploadModalOpen(false)
-    
-    // Simulate adding uploaded images to the collection
-    const newImages: ImageData[] = Array.from(files).map((file, index) => ({
-      id: `uploaded-${Date.now()}-${index}`,
-      url: URL.createObjectURL(file),
-      title: file.name,
-      description: "Uploaded image",
-      tags: ["uploaded"]
-    }))
+  const handleSearchImageUpload = async (file: File) => {
+    // Upload image to ImgBB to get URL for search
+    try {
+      setIsSearching(true)
+      toast({
+        title: "Uploading Image",
+        description: "Preparing image for search...",
+      })
+      
+      // Upload to ImgBB to get a permanent URL for backend search
+      const uploadResult = await uploadToImgBB(file)
+      
+      if (!uploadResult.success || !uploadResult.url) {
+        throw new Error(uploadResult.error || "Failed to upload image")
+      }
+      
+      setCurrentSearchImageUrl(uploadResult.url)
+      
+      console.log("Search image uploaded to ImgBB:", uploadResult.url)
+      toast({
+        title: "Image Ready",
+        description: "Image uploaded and ready for search",
+      })
+    } catch (error) {
+      console.error("Failed to upload search image:", error)
+      toast({
+        title: "Upload Failed",
+        description: error instanceof Error ? error.message : "Failed to upload image for search",
+        variant: "destructive"
+      })
+    } finally {
+      setIsSearching(false)
+    }
+  }
 
-    setSearchResults(prev => [...newImages, ...prev])
+  const handleImageUpload = async (files: FileList, title: string, description: string) => {
+    if (!user?.id) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to upload images",
+        variant: "destructive"
+      })
+      return
+    }
+
+    try {
+      setIsUploading(true)
+      setIsUploadModalOpen(false)
+      
+      // Clear any existing search state when uploading
+      setSearchQuery("")
+      setHighlightedImages([])
+      setHasSearched(false)
+      
+      const userId = user.userId || user.id
+      const fileArray = Array.from(files)
+      
+      toast({
+        title: "Uploading Images",
+        description: `Uploading ${fileArray.length} image(s)...`
+      })
+
+      const result = await uploadImagesAndSendToBackend(
+        fileArray, 
+        userId, 
+        title,
+        description
+      )
+
+      if (result.success && result.uploadedImages) {
+        // Add uploaded images to the current collection
+        const newImages = result.uploadedImages.map(convertUserImageToImageData)
+        setUserImages(prev => [...newImages, ...prev])
+        setSearchResults(prev => [...newImages, ...prev])
+        
+        toast({
+          title: "Upload Successful",
+          description: `Successfully uploaded ${result.uploadedImages.length} image(s)`
+        })
+      } else {
+        throw new Error(result.errors?.join(', ') || 'Upload failed')
+      }
+    } catch (error) {
+      console.error('Upload failed:', error)
+      toast({
+        title: "Upload Failed",
+        description: error instanceof Error ? error.message : "Failed to upload images",
+        variant: "destructive"
+      })
+    } finally {
+      setIsUploading(false)
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-600 border-t-transparent mx-auto mb-6"></div>
+          <p className="text-gray-700 text-lg font-medium">Loading your images...</p>
+          <p className="text-gray-500 text-sm mt-2">Setting up your 3D image sphere</p>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -297,6 +287,13 @@ export default function ImageSearchPage() {
             <p className="text-lg md:text-xl text-gray-700 max-w-2xl mx-auto leading-relaxed">
               Search through your image collection using natural language
             </p>
+            {userImages.length === 0 && !isLoading && (
+              <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
+                <p className="text-yellow-800">
+                  No images found. Upload some images to get started!
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Search Bar - Floating */}
@@ -305,18 +302,15 @@ export default function ImageSearchPage() {
               <SearchBar 
                 ref={searchBarRef}
                 onSearch={handleSearch}
-                onImageUpload={(file: File) => {
-                  // Create a FileList-like object for a single file
-                  const fileList = {
-                    length: 1,
-                    item: (index: number) => index === 0 ? file : null,
-                    [Symbol.iterator]: function* () {
-                      yield file
-                    }
-                  } as FileList
-                  handleImageUpload(fileList)
-                }}
+                onImageUpload={handleSearchImageUpload}
+                disabled={isSearching}
               />
+              {isSearching && (
+                <div className="flex items-center justify-center py-2">
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-blue-600 border-t-transparent mr-2"></div>
+                  <span className="text-sm text-gray-600">Searching...</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -324,30 +318,50 @@ export default function ImageSearchPage() {
           <div className="flex justify-center mb-6">
             <button
               onClick={() => setIsUploadModalOpen(true)}
-              className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-700 hover:from-blue-700 hover:via-purple-700 hover:to-blue-800 text-white shadow-xl hover:shadow-2xl transition-all duration-300 px-8 py-4 text-lg font-semibold rounded-2xl flex items-center gap-3"
+              disabled={isUploading}
+              className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-700 hover:from-blue-700 hover:via-purple-700 hover:to-blue-800 text-white shadow-xl hover:shadow-2xl transition-all duration-300 px-8 py-4 text-lg font-semibold rounded-2xl flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-              </svg>
-              Upload Photos
+              {isUploading ? (
+                <>
+                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                  Upload Photos
+                </>
+              )}
             </button>
           </div>
 
           {/* Search Results Panel - Wide format below upload button */}
-          {searchQuery && searchResults.length > 0 && (
+          {hasSearched && (searchQuery || currentSearchImageUrl) && searchResults.length > 0 && !isUploading && (
             <div className="max-w-6xl mx-auto mb-8">
               <div className="bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl border border-white/50 overflow-hidden">
                 {/* Results Header */}
                 <div className="p-6 border-b border-gray-200/50">
                   <div className="flex items-center justify-between">
                     <h3 className="font-semibold text-gray-800 text-lg">
-                      Found <span className="text-blue-600">{searchResults.length}</span> results for "<span className="text-purple-600">{searchQuery}</span>"
+                      Found <span className="text-blue-600">{searchResults.length}</span> results 
+                      {searchQuery ? (
+                        <>for "<span className="text-purple-600">{searchQuery}</span>"</>
+                      ) : currentSearchImageUrl ? (
+                        <>for <span className="text-purple-600">uploaded image</span></>
+                      ) : (
+                        ""
+                      )}
                     </h3>
                     <button
                       onClick={() => {
                         setSearchQuery("")
-                        setSearchResults(SAMPLE_IMAGES)
+                        setSearchResults(userImages)
                         setHighlightedImages([])
+                        setHasSearched(false)
+                        setShowAllResults(false)
+                        setCurrentSearchImageUrl("")
                       }}
                       className="text-sm text-gray-600 hover:text-gray-800 font-medium px-4 py-2 hover:bg-gray-100 rounded-xl transition-colors"
                     >
@@ -359,7 +373,7 @@ export default function ImageSearchPage() {
                 {/* Results Grid - Wide format */}
                 <div className="p-6">
                   <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                    {searchResults.slice(0, 12).map((image) => (
+                    {(showAllResults ? searchResults : searchResults.slice(0, 12)).map((image) => (
                       <div
                         key={image.id}
                         onClick={() => handleImageSelect(image)}
@@ -379,6 +393,11 @@ export default function ImageSearchPage() {
                           <p className="text-xs text-gray-500 truncate">
                             {image.description}
                           </p>
+                          {image.score && (
+                            <p className="text-xs text-blue-600 font-medium mt-1">
+                              Score: {(image.score * 100).toFixed(1)}%
+                            </p>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -386,8 +405,11 @@ export default function ImageSearchPage() {
                   
                   {searchResults.length > 12 && (
                     <div className="mt-6 text-center">
-                      <button className="text-sm text-blue-600 hover:text-blue-700 font-medium bg-blue-50 hover:bg-blue-100 px-6 py-3 rounded-xl transition-colors">
-                        View all {searchResults.length} results
+                      <button 
+                        onClick={() => setShowAllResults(!showAllResults)}
+                        className="text-sm text-blue-600 hover:text-blue-700 font-medium bg-blue-50 hover:bg-blue-100 px-6 py-3 rounded-xl transition-colors"
+                      >
+                        {showAllResults ? `Show less` : `View all ${searchResults.length} results`}
                       </button>
                     </div>
                   )}
@@ -396,8 +418,6 @@ export default function ImageSearchPage() {
             </div>
           )}
         </div>
-
-
 
         {/* Floating Instructions - Bottom Left */}
         <div className="fixed bottom-6 left-6 z-20">
@@ -411,7 +431,7 @@ export default function ImageSearchPage() {
         {/* Performance Indicator - Top Left */}
         <div className="fixed top-6 left-6 z-20">
           <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-2 rounded-full text-sm font-medium shadow-2xl">
-            3D Sphere Mode
+            3D Sphere Mode • {userImages.length} images
           </div>
         </div>
       </div>
@@ -430,5 +450,13 @@ export default function ImageSearchPage() {
         />
       )}
     </div>
+  )
+}
+
+export default function ImageSearchPage() {
+  return (
+    <ProtectedRoute>
+      <ImageSearchPageContent />
+    </ProtectedRoute>
   )
 }
