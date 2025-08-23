@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import { HeroSection } from "@/components/hero-section"
@@ -10,7 +10,7 @@ import { TestimonialsSection } from "@/components/testimonials-section"
 import { Footer } from "@/components/footer"
 import { StickyChat } from "@/components/sticky-chat"
 
-export default function HomePage() {
+function HomePageContent() {
   const { toast } = useToast()
   const searchParams = useSearchParams()
 
@@ -34,5 +34,13 @@ export default function HomePage() {
       <Footer />
       <StickyChat />
     </>
+  )
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <HomePageContent />
+    </Suspense>
   )
 }
