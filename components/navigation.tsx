@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Menu, Calendar, Camera, Map } from "lucide-react"
+import { Menu, Calendar, Camera, Map, CloudDrizzle } from "lucide-react"
 import { useState } from "react"
 import { GoogleSignInButton } from "@/components/googleAuth/google-sign-in-button"
 import { UserMenu } from "@/components/googleAuth/user-menu"
@@ -21,6 +21,7 @@ export function Navigation() {
     { href: "/photobook", label: "Create Photobook", icon: Camera },
     { href: "/image-search", label: "Image Search", icon: Camera },
     { href: "/crime-heatmap", label: "Crime Heatmap", icon: Map },
+    { href: "/disaster_forecaster", label: "Disaster Risk", icon: CloudDrizzle },
     { href: "/vlog_gen", label: "Upload Media" },
   ]
 
