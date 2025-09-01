@@ -68,24 +68,24 @@ const HistoricalTrendChart = ({ data }: { data: TrendData[] }) => (
     <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
             <defs>
-                <linearGradient id="colorFlood" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Flood} stopOpacity={0.7}/><stop offset="95%" stopColor={DISASTER_COLORS.Flood} stopOpacity={0}/></linearGradient>
-                <linearGradient id="colorStorm" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Storm} stopOpacity={0.7}/><stop offset="95%" stopColor={DISASTER_COLORS.Storm} stopOpacity={0}/></linearGradient>
-                <linearGradient id="colorLandslide" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Landslide} stopOpacity={0.7}/><stop offset="95%" stopColor={DISASTER_COLORS.Landslide} stopOpacity={0}/></linearGradient>
-                <linearGradient id="colorWildfire" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Wildfire} stopOpacity={0.7}/><stop offset="95%" stopColor={DISASTER_COLORS.Wildfire} stopOpacity={0}/></linearGradient>
+                <linearGradient id="colorFlood" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Flood} stopOpacity={0.7} /><stop offset="95%" stopColor={DISASTER_COLORS.Flood} stopOpacity={0} /></linearGradient>
+                <linearGradient id="colorStorm" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Storm} stopOpacity={0.7} /><stop offset="95%" stopColor={DISASTER_COLORS.Storm} stopOpacity={0} /></linearGradient>
+                <linearGradient id="colorLandslide" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Landslide} stopOpacity={0.7} /><stop offset="95%" stopColor={DISASTER_COLORS.Landslide} stopOpacity={0} /></linearGradient>
+                <linearGradient id="colorWildfire" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Wildfire} stopOpacity={0.7} /><stop offset="95%" stopColor={DISASTER_COLORS.Wildfire} stopOpacity={0} /></linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#475569" vertical={false} />
-            <XAxis 
-                dataKey="year" 
-                stroke="#94a3b8" 
-                tickLine={false} 
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+            <XAxis
+                dataKey="year"
+                stroke="#64748b"
+                tickLine={false}
                 axisLine={false}
                 interval="preserveStartEnd"
                 tick={{ fontSize: 12 }}
             />
-            <YAxis 
-                allowDecimals={false} 
-                stroke="#94a3b8" 
-                tickLine={false} 
+            <YAxis
+                allowDecimals={false}
+                stroke="#64748b"
+                tickLine={false}
                 axisLine={false}
                 tick={{ fontSize: 12 }}
                 width={30}
@@ -110,7 +110,6 @@ const DisasterForecasterPage = () => {
     const [results, setResults] = useState<ChartData[] | null>(null);
     const [mapLocations, setMapLocations] = useState<MapLocation[]>([]);
 
-    // Dropdown and analytics states
     const [locationData, setLocationData] = useState<Map<string, { region: string; continent: string }>>(new Map());
     const [countries, setCountries] = useState<string[]>([]);
     const [allDisasterData, setAllDisasterData] = useState<DisasterData[]>([]);
@@ -140,7 +139,6 @@ const DisasterForecasterPage = () => {
                         const data = result.data.filter(d => d.Country && d.Year);
                         setAllDisasterData(data);
 
-                        // Process for dropdowns
                         const countryMap = new Map<string, { region: string; continent: string }>();
                         const uniqueCountries = new Set<string>();
                         data.forEach(row => {
@@ -154,7 +152,6 @@ const DisasterForecasterPage = () => {
                         setLocationData(countryMap);
                         setCountries(Array.from(uniqueCountries).sort());
 
-                        // Global Analytics
                         calculateCountryRiskIndex(data);
                         calculateEconomicDamage(data);
 
@@ -266,7 +263,7 @@ const DisasterForecasterPage = () => {
         setMapLocations([]);
 
         try {
-            const backendUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/disaster/predict`;
+            const backendUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/disaster/predict`;
             const response = await axios.post<ApiResponse>(backendUrl, formData, {
                 headers: { 'Authorization': `Bearer ${authToken}`, 'Content-Type': 'application/json' },
             });
@@ -299,127 +296,162 @@ const DisasterForecasterPage = () => {
 
     // --- Render Logic ---
     return (
-        <div className="min-h-screen bg-slate-900 text-white p-4 sm:p-6 lg:p-8">
-            <div className="max-w-7xl mx-auto">
-                <header className="text-center mb-12">
-                    <FaCloudversify className="mx-auto h-12 w-12 text-cyan-400 mb-4" />
-                    <h1 className="text-4xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
-                        Disaster Analytics Dashboard
-                    </h1>
-                </header>
+        <div className="min-h-screen bg-gradient-to-br from-purple-50 via-indigo-50 to-pink-50 text-gray-800 relative overflow-hidden">
+            {/* Background decorative elements */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-purple-400/20 to-indigo-400/20 rounded-full blur-3xl"></div>
+                <div className="absolute top-1/2 -left-40 w-96 h-96 bg-gradient-to-br from-indigo-400/20 to-pink-400/20 rounded-full blur-3xl"></div>
+                <div className="absolute -bottom-40 right-1/4 w-64 h-64 bg-gradient-to-br from-pink-400/20 to-purple-400/20 rounded-full blur-3xl"></div>
+            </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 items-start">
-                    <div className="lg:col-span-2 bg-slate-800/50 rounded-2xl p-8 shadow-2xl border border-slate-700">
-                        <h2 className="text-2xl font-bold mb-6 text-center">Risk Forecaster</h2>
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <div>
-                                <label htmlFor="country" className="block text-sm font-medium text-slate-300 mb-2">Country</label>
-                                <select id="country" name="country" value={formData.country} onChange={handleCountryChange} required disabled={isDataLoading} className="w-full bg-slate-900/70 border border-slate-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-cyan-500 transition-colors disabled:opacity-50">
-                                    <option value="">{isDataLoading ? "Loading Data..." : "Select a Country"}</option>
-                                    {countries.map(c => <option key={c} value={c}>{c}</option>)}
-                                </select>
-                            </div>
-                            <div>
-                                <label htmlFor="year" className="block text-sm font-medium text-slate-300 mb-2">Year</label>
-                                <input type="number" id="year" name="year" value={formData.year} onChange={handleInputChange} placeholder="e.g., 2025" required className="w-full bg-slate-900/70 border border-slate-600 rounded-lg px-4 py-2" />
-                            </div>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label htmlFor="month" className="block text-sm font-medium text-slate-300 mb-2">Month</label>
-                                    <input type="number" id="month" name="month" value={formData.month} onChange={handleInputChange} min="1" max="12" placeholder="1-12" required className="w-full bg-slate-900/70 border border-slate-600 rounded-lg px-4 py-2" />
-                                </div>
-                                <div>
-                                    <label htmlFor="day" className="block text-sm font-medium text-slate-300 mb-2">Day</label>
-                                    <input type="number" id="day" name="day" value={formData.day} onChange={handleInputChange} min="1" max="31" placeholder="1-31" required className="w-full bg-slate-900/70 border border-slate-600 rounded-lg px-4 py-2" />
-                                </div>
-                            </div>
-                            <button type="submit" disabled={isLoading || isDataLoading || !isSignedIn} className="w-full flex items-center justify-center bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-600 text-white font-bold py-3 px-4 rounded-lg transition-all mt-6">
-                                {isDataLoading ? 'Loading Data...' : isLoading ? (<><ArrowPathIcon className="h-5 w-5 mr-2 animate-spin" /> Forecasting...</>) : !isSignedIn ? (<><LogIn className="h-5 w-5 mr-2" />Sign in to Forecast</>) : 'Forecast Risk'}
-                            </button>
-                        </form>
+            <div className="relative z-10 py-12 px-4 sm:px-6 lg:px-8">
+                <div className="max-w-7xl mx-auto">
+                    {/* Enhanced Hero Section */}
+                    <div className="text-center mb-16">
+                        <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-purple-100 to-indigo-100 border border-purple-200/50 mb-6">
+                            <FaCloudversify className="w-5 h-5 text-purple-600 mr-2" />
+                            <span className="text-sm font-medium text-purple-700">AI-Powered Disaster Analytics</span>
+                        </div>
+                        <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 bg-clip-text text-transparent mb-6">
+                            Disaster Forecaster
+                        </h1>
+                        <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                            Predict natural disaster risks with advanced AI analytics. Explore historical data and get informed insights for your location.
+                        </p>
+                        <div className="flex items-center justify-center gap-8 mt-8 text-sm text-gray-500">
+                            <div className="flex items-center gap-2"><FaExclamationTriangle className="w-4 h-4 text-amber-500" /><span>Risk Analysis</span></div>
+                            <div className="flex items-center gap-2"><FaChartBar className="w-4 h-4 text-blue-500" /><span>Historical Data</span></div>
+                            <div className="flex items-center gap-2"><FaDollarSign className="w-4 h-4 text-green-500" /><span>Economic Impact</span></div>
+                        </div>
                     </div>
 
-                    <div className="lg:col-span-3">
-                        {isLoading && <div className="h-full flex items-center justify-center text-center p-8 bg-slate-800/50 rounded-2xl"><ArrowPathIcon className="h-8 w-8 mx-auto animate-spin" /><p className="ml-4">Forecasting...</p></div>}
-                        {error && <div className="text-center p-8 bg-red-900/30 rounded-lg"><p>{error}</p></div>}
-
-                        {!isLoading && !results && !error && (
-                            <div className="h-full flex flex-col items-center justify-center text-center p-8 bg-slate-800/50 rounded-2xl">
-                                <FaChartBar className="h-16 w-16 text-slate-500 mb-4" />
-                                <h3 className="text-2xl font-bold text-slate-300">Your Analytics Await</h3>
-                                <p className="text-slate-400 mt-2">Select a country and get a forecast to see detailed analytics.</p>
-                            </div>
-                        )}
-
-                        {formData.country && !results && !isLoading && (
-                            <div className="space-y-8">
-                                {historicalTrendData.length > 0 ? (
-                                    <div className="bg-slate-800/50 rounded-2xl p-6">
-                                        <h3 className="text-xl font-bold text-center mb-4 flex items-center justify-center"><FaChartLine className="mr-2" /> Historical Trends for {formData.country}</h3>
-                                        <div className="w-full h-80">
-                                            <HistoricalTrendChart data={historicalTrendData} />
-                                        </div>
-                                    </div>
-                                ) : <div className="text-center p-8 bg-slate-800/50 rounded-2xl"><p>No historical trend data available for {formData.country}.</p></div>}
-                            </div>
-                        )}
-
-                        {results && (
-                            <div className="space-y-8">
-                                <div className="bg-slate-800/50 rounded-2xl p-6">
-                                    <h3 className="text-xl font-bold text-center mb-4">Forecast for {formData.country}</h3>
-                                    <div className="w-full h-80"><ResponsiveContainer><BarChart data={results}><CartesianGrid strokeDasharray="3 3" stroke="#475569" /><XAxis dataKey="name" stroke="#94a3b8" /> <YAxis unit="%" stroke="#94a3b8" /><Tooltip contentStyle={{ backgroundColor: '#1e293b' }} /><Bar dataKey="probability">{results.map((entry) => <Cell key={entry.name} fill={DISASTER_COLORS[entry.name as keyof typeof DISASTER_COLORS]} />)}</Bar></BarChart></ResponsiveContainer></div>
+                    <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 items-start">
+                        {/* --- Form Section --- */}
+                        <div className="lg:col-span-2 backdrop-blur-sm bg-white/60 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-8">
+                            <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">Risk Forecaster</h2>
+                            <form onSubmit={handleSubmit} className="space-y-4">
+                                <div>
+                                    <label htmlFor="country" className="block text-sm font-medium text-gray-600 mb-2">Country</label>
+                                    <select id="country" name="country" value={formData.country} onChange={handleCountryChange} required disabled={isDataLoading} className="w-full bg-white/70 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 transition-colors disabled:opacity-50 text-gray-800">
+                                        <option value="">{isDataLoading ? "Loading Data..." : "Select a Country"}</option>
+                                        {countries.map(c => <option key={c} value={c}>{c}</option>)}
+                                    </select>
                                 </div>
-                                {historicalTrendData.length > 0 && (
-                                    <div className="bg-slate-800/50 rounded-2xl p-6">
-                                        <h3 className="text-xl font-bold text-center mb-4 flex items-center justify-center"><FaChartLine className="mr-2" /> Historical Trends for {formData.country}</h3>
-                                        <div className="w-full h-80">
-                                            <HistoricalTrendChart data={historicalTrendData} />
-                                        </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label htmlFor="year" className="block text-sm font-medium text-gray-600 mb-2">Year</label>
+                                        <input type="number" id="year" name="year" value={formData.year} onChange={handleInputChange} placeholder="e.g., 2025" required className="w-full bg-white/70 border border-gray-300 rounded-lg px-4 py-2" />
                                     </div>
-                                )}
-                                {mapLocations.length > 0 && (
-                                    <div className="bg-slate-800/50 rounded-2xl p-6">
-                                        <h3 className="text-xl font-bold text-center mb-4">Historical Locations</h3>
-                                        <div className="h-[400px] w-full rounded-lg overflow-hidden border-2 border-slate-700">
-                                            <MapComponent locations={mapLocations} />
-                                        </div>
+                                    <div>
+                                        <label htmlFor="month" className="block text-sm font-medium text-gray-600 mb-2">Month</label>
+                                        <input type="number" id="month" name="month" value={formData.month} onChange={handleInputChange} min="1" max="12" placeholder="1-12" required className="w-full bg-white/70 border border-gray-300 rounded-lg px-4 py-2" />
                                     </div>
-                                )}
-                            </div>
-                        )}
+                                </div>
+                                <div>
+                                    <label htmlFor="day" className="block text-sm font-medium text-gray-600 mb-2">Day</label>
+                                    <input type="number" id="day" name="day" value={formData.day} onChange={handleInputChange} min="1" max="31" placeholder="1-31" required className="w-full bg-white/70 border border-gray-300 rounded-lg px-4 py-2" />
+                                </div>
+
+                                <button type="submit" disabled={isLoading || isDataLoading || !isSignedIn} className="w-full flex items-center justify-center bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-lg transition-all mt-6 shadow-lg shadow-purple-500/20">
+                                    {isDataLoading ? 'Loading Data...' : isLoading ? (<><ArrowPathIcon className="h-5 w-5 mr-2 animate-spin" /> Forecasting...</>) : !isSignedIn ? (<><LogIn className="h-5 w-5 mr-2" />Sign in to Forecast</>) : 'Forecast Risk'}
+                                </button>
+                            </form>
+                        </div>
+
+                        {/* --- Results Section --- */}
+                        <div className="lg:col-span-3">
+                            {isLoading && (
+                                <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-12">
+                                    <div className="flex flex-col items-center justify-center text-center">
+                                        <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full flex items-center justify-center mb-6"><ArrowPathIcon className="h-8 w-8 text-white animate-spin" /></div>
+                                        <h3 className="text-xl font-semibold text-gray-800 mb-2">Analyzing Data</h3><p className="text-gray-600">Generating disaster risk forecast...</p>
+                                    </div>
+                                </div>
+                            )}
+                            {error && (
+                                <div className="backdrop-blur-sm bg-red-50/90 border border-red-200/50 shadow-xl rounded-3xl p-8">
+                                    <div className="text-center">
+                                        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><FaExclamationTriangle className="h-8 w-8 text-red-500" /></div>
+                                        <h3 className="text-lg font-semibold text-red-800 mb-2">Forecast Error</h3><p className="text-red-600">{error}</p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {!isLoading && !results && !error && !formData.country && (
+                                <div className="h-full flex flex-col items-center justify-center text-center backdrop-blur-sm bg-white/60 border border-white/20 shadow-xl rounded-3xl p-12">
+                                    <FaChartBar className="h-16 w-16 text-gray-400 mb-4" />
+                                    <h3 className="text-2xl font-bold text-gray-700">Your Analytics Await</h3>
+                                    <p className="text-gray-500 mt-2 max-w-sm">Select a country and get a forecast to see detailed risk analysis, historical trends, and more.</p>
+                                </div>
+                            )}
+
+                            {formData.country && !results && !isLoading && !error && (
+                                <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6 space-y-8">
+                                    {historicalTrendData.length > 0 ? (
+                                        <div>
+                                            <h3 className="text-xl font-bold text-center mb-4 text-gray-800 flex items-center justify-center"><FaChartLine className="mr-2" /> Historical Trends for {formData.country}</h3>
+                                            <div className="w-full h-80"><HistoricalTrendChart data={historicalTrendData} /></div>
+                                        </div>
+                                    ) : <div className="text-center p-8"><p>No historical trend data available for {formData.country}.</p></div>}
+                                </div>
+                            )}
+
+                            {results && (
+                                <div className="space-y-8">
+                                    <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6">
+                                        <h3 className="text-xl font-bold text-center mb-4 text-gray-800">Forecast for {formData.country}</h3>
+                                        <div className="w-full h-80"><ResponsiveContainer><BarChart data={results}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" /><XAxis dataKey="name" stroke="#64748b" /> <YAxis unit="%" stroke="#64748b" /><Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0' }} /><Bar dataKey="probability">{results.map((entry) => <Cell key={entry.name} fill={DISASTER_COLORS[entry.name as keyof typeof DISASTER_COLORS]} />)}</Bar></BarChart></ResponsiveContainer></div>
+                                    </div>
+                                    {historicalTrendData.length > 0 && (
+                                        <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6">
+                                            <h3 className="text-xl font-bold text-center mb-4 text-gray-800 flex items-center justify-center"><FaChartLine className="mr-2" /> Historical Trends for {formData.country}</h3>
+                                            <div className="w-full h-80"><HistoricalTrendChart data={historicalTrendData} /></div>
+                                        </div>
+                                    )}
+                                    {mapLocations.length > 0 && (
+                                        <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6">
+                                            <h3 className="text-xl font-bold text-center mb-4 text-gray-800">Historical Locations</h3>
+                                            <div className="h-[400px] w-full rounded-lg overflow-hidden border-2 border-gray-200">
+                                                <MapComponent locations={mapLocations} />
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
 
-                <div className="mt-20 pt-10 border-t border-slate-700">
-                    <h2 className="text-3xl font-bold text-center mb-10">Global Disaster Insights (1970-2021)</h2>
+                {/* Global Analytics Section */}
+                <div className="mt-20 pt-16 border-t border-purple-200/50">
+                    <h2 className="text-4xl font-bold text-center mb-12 bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 bg-clip-text text-transparent">Global Insights (1970-2021)</h2>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                        <div className="bg-slate-800/50 rounded-2xl p-8">
-                            <h3 className="text-xl font-semibold mb-4 flex items-center"><FaExclamationTriangle className="mr-2 text-amber-400" />Top 10 Countries by Risk Index</h3>
+                        <div className="backdrop-blur-sm bg-white/60 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-8">
+                            <h3 className="text-xl font-semibold mb-4 flex items-center text-gray-800"><FaExclamationTriangle className="mr-2 text-amber-500" />Top 10 Countries by Risk Index</h3>
                             <div className="w-full h-96">
                                 {isDataLoading ? <p className="text-center">Calculating...</p> :
                                     <ResponsiveContainer>
                                         <BarChart data={countryRiskData} layout="vertical" margin={{ left: 30 }}>
-                                            <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                             <XAxis type="number" hide />
-                                            <YAxis dataKey="name" type="category" width={100} tick={{ fill: '#94a3b8' }} />
-                                            <Tooltip cursor={{ fill: '#334155' }} contentStyle={{ backgroundColor: '#1e293b' }} />
-                                            <Bar dataKey="value" name="Risk Score" fill="#fbbf24" />
+                                            <YAxis dataKey="name" type="category" width={100} tick={{ fill: '#475569' }} />
+                                            <Tooltip cursor={{ fill: '#f0f9ff' }} contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0' }} />
+                                            <Bar dataKey="value" name="Risk Score" fill="#f59e0b" />
                                         </BarChart>
                                     </ResponsiveContainer>}
                             </div>
                         </div>
-                        <div className="bg-slate-800/50 rounded-2xl p-8">
-                            <h3 className="text-xl font-semibold mb-4 flex items-center"><FaDollarSign className="mr-2 text-emerald-400" />Top 10 Countries by Economic Damage</h3>
+                        <div className="backdrop-blur-sm bg-white/60 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-8">
+                            <h3 className="text-xl font-semibold mb-4 flex items-center text-gray-800"><FaDollarSign className="mr-2 text-green-500" />Top 10 Countries by Economic Damage</h3>
                             <div className="w-full h-96">
                                 {isDataLoading ? <p className="text-center">Calculating...</p> :
                                     <ResponsiveContainer>
                                         <BarChart data={economicDamageData} layout="vertical" margin={{ left: 30 }}>
-                                            <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                                             <XAxis type="number" hide />
-                                            <YAxis dataKey="name" type="category" width={100} tick={{ fill: '#94a3b8' }} />
-                                            <Tooltip formatter={(value: number) => `$${value.toLocaleString()}M`} contentStyle={{ backgroundColor: '#1e293b' }} />
-                                            <Bar dataKey="value" name="Damage (Millions USD)" fill="#34d399" />
+                                            <YAxis dataKey="name" type="category" width={100} tick={{ fill: '#475569' }} />
+                                            <Tooltip formatter={(value: number) => `$${value.toLocaleString()}M`} contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0' }} />
+                                            <Bar dataKey="value" name="Damage (Millions USD)" fill="#22c55e" />
                                         </BarChart>
                                     </ResponsiveContainer>}
                             </div>
@@ -432,3 +464,4 @@ const DisasterForecasterPage = () => {
 };
 
 export default DisasterForecasterPage;
+

@@ -7,7 +7,8 @@ import {
   UploadModal, 
   FloatingImageView 
 } from "@/components/image-search"
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
+// Removed ProtectedRoute for development
+// import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { useGoogleAuth } from "@/hooks/use-google-auth"
 import { fetchUserImages, searchImagesByText, searchImagesByImage, searchImagesMixed, UserImage } from "@/lib/image-service"
 import { uploadImagesAndSendToBackend, uploadToImgBB } from "@/lib/image-upload"
@@ -52,11 +53,11 @@ function ImageSearchPageContent() {
   // Load user images on component mount
   useEffect(() => {
     const loadUserImages = async () => {
-      if (!user?.id) return
+      // For development, use a default user ID or skip auth check
+      const userId = user?.userId || user?.id || "dev-user"
 
       try {
         setIsLoading(true)
-        const userId = user.userId || user.id
         const fetchedImages = await fetchUserImages(userId)
         const convertedImages = fetchedImages.map(convertUserImageToImageData)
         setUserImages(convertedImages)
@@ -91,32 +92,34 @@ function ImageSearchPageContent() {
       return
     }
 
-    if (!user?.id) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in to search images",
-        variant: "destructive"
-      })
-      return
-    }
+    // For development, use default user ID
+    const userId = user?.id || "dev-user"
+    // if (!user?.id) {
+    //   toast({
+    //     title: "Authentication Required",
+    //     description: "Please log in to search images",
+    //     variant: "destructive"
+    //   })
+    //   return
+    // }
 
     try {
       setIsSearching(true)
       setHasSearched(true)
       setShowAllResults(false)
-      const userId = user.userId || user.id
+      const searchUserId = user?.userId || user?.id || "dev-user"
       
       let searchResult;
       
       if (type === "text" && query.trim()) {
         // Text-only search
-        searchResult = await searchImagesByText(userId, query, 50)
+        searchResult = await searchImagesByText(searchUserId, query, 50)
       } else if (type === "image" && currentSearchImageUrl) {
         // Image-only search
-        searchResult = await searchImagesByImage(userId, currentSearchImageUrl, 50)
+        searchResult = await searchImagesByImage(searchUserId, currentSearchImageUrl, 50)
       } else if (type === "mixed" && query.trim() && currentSearchImageUrl) {
         // Mixed search (text + image)
-        searchResult = await searchImagesMixed(userId, query, currentSearchImageUrl, 0.6, 0.4, 50)
+        searchResult = await searchImagesMixed(searchUserId, query, currentSearchImageUrl, 0.6, 0.4, 50)
       } else {
         throw new Error("Invalid search parameters")
       }
@@ -194,14 +197,16 @@ function ImageSearchPageContent() {
   }
 
   const handleImageUpload = async (files: FileList, title: string, description: string) => {
-    if (!user?.id) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in to upload images",
-        variant: "destructive"
-      })
-      return
-    }
+    // For development, use default user ID
+    const userId = user?.id || "dev-user"
+    // if (!user?.id) {
+    //   toast({
+    //     title: "Authentication Required",
+    //     description: "Please log in to upload images",
+    //     variant: "destructive"
+    //   })
+    //   return
+    // }
 
     try {
       setIsUploading(true)
@@ -212,7 +217,7 @@ function ImageSearchPageContent() {
       setHighlightedImages([])
       setHasSearched(false)
       
-      const userId = user.userId || user.id
+      const uploadUserId = user?.userId || user?.id || "dev-user"
       const fileArray = Array.from(files)
       
       toast({
@@ -222,7 +227,7 @@ function ImageSearchPageContent() {
 
       const result = await uploadImagesAndSendToBackend(
         fileArray, 
-        userId, 
+        uploadUserId, 
         title,
         description
       )
@@ -454,9 +459,6 @@ function ImageSearchPageContent() {
 }
 
 export default function ImageSearchPage() {
-  return (
-    <ProtectedRoute>
-      <ImageSearchPageContent />
-    </ProtectedRoute>
-  )
+  // Removed ProtectedRoute wrapper for development
+  return <ImageSearchPageContent />
 }

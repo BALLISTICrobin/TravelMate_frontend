@@ -15,14 +15,14 @@ function HomePageContent() {
   const searchParams = useSearchParams()
 
   useEffect(() => {
-    // Check if user was redirected here due to authentication requirement
-    if (searchParams.get('login') === 'required') {
-      toast({
-        title: "Login Required",
-        description: "Please sign in to access this feature.",
-        variant: "destructive"
-      })
-    }
+    // Removed login requirement check for development
+    // if (searchParams.get('login') === 'required') {
+    //   toast({
+    //     title: "Login Required",
+    //     description: "Please sign in to access this feature.",
+    //     variant: "destructive"
+    //   })
+    // }
   }, [searchParams, toast])
 
   return (
