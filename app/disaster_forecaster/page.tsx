@@ -5,9 +5,9 @@ import dynamic from 'next/dynamic';
 import axios from 'axios';
 import Papa from 'papaparse';
 import {
-    BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell,
+    BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell,
 } from 'recharts';
-import { FaCloudversify, FaExclamationTriangle, FaDollarSign, FaChartBar } from 'react-icons/fa';
+import { FaCloudversify, FaExclamationTriangle, FaDollarSign, FaChartBar, FaChartLine } from 'react-icons/fa';
 import { ArrowPathIcon } from '@heroicons/react/24/solid';
 import { useGoogleAuth } from "@/hooks/use-google-auth";
 import { useToast } from "@/components/ui/use-toast";
@@ -23,41 +23,101 @@ interface ApiResponse {
 interface ChartData {
     name: string; probability: number;
 }
-// **ACTION: Added 'Disaster Subtype' to the interface**
 interface DisasterData {
     Country: string; Region: string; Continent: string; Location: string;
-    'Disaster Type': string;
-    'Disaster Subtype': string; // <-- NEW
-    'Total Affected'?: string;
-    "Total Damages ('000 US$)": string;
-    Latitude: string; Longitude: string;
+    'Disaster Type': string; 'Disaster Subtype': string;
+    'Total Affected'?: string; "Total Damages ('000 US$)": string;
+    Latitude: string; Longitude: string; Year: string;
 }
-// **ACTION: Added 'disasterSubtype' to the interface**
 interface MapLocation {
-    position: [number, number]; popupText: string; disasterType: string; disasterSubtype: string; // <-- NEW
+    position: [number, number]; popupText: string; disasterType: string; disasterSubtype: string;
 }
 interface CountryStat {
     name: string; value: number;
+}
+interface TrendData {
+    year: string;
+    Flood: number;
+    Storm: number;
+    Landslide: number;
+    Wildfire: number;
 }
 
 const DISASTER_COLORS = {
     Flood: '#3b82f6', Storm: '#8b5cf6', Landslide: '#a16207', Wildfire: '#ef4444',
 };
 
+// --- Custom Chart Components ---
+const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+        return (
+            <div className="p-3 bg-slate-900/80 backdrop-blur-sm border border-slate-700 rounded-lg shadow-lg">
+                <p className="label text-base font-bold text-white mb-2">{`Year: ${label}`}</p>
+                {payload.map((pld: any) => (
+                    <p key={pld.dataKey} style={{ color: pld.color }} className="text-sm font-medium">
+                        {`${pld.name}: ${pld.value.toLocaleString()}`}
+                    </p>
+                ))}
+            </div>
+        );
+    }
+    return null;
+};
+
+const HistoricalTrendChart = ({ data }: { data: TrendData[] }) => (
+    <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+            <defs>
+                <linearGradient id="colorFlood" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Flood} stopOpacity={0.7}/><stop offset="95%" stopColor={DISASTER_COLORS.Flood} stopOpacity={0}/></linearGradient>
+                <linearGradient id="colorStorm" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Storm} stopOpacity={0.7}/><stop offset="95%" stopColor={DISASTER_COLORS.Storm} stopOpacity={0}/></linearGradient>
+                <linearGradient id="colorLandslide" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Landslide} stopOpacity={0.7}/><stop offset="95%" stopColor={DISASTER_COLORS.Landslide} stopOpacity={0}/></linearGradient>
+                <linearGradient id="colorWildfire" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Wildfire} stopOpacity={0.7}/><stop offset="95%" stopColor={DISASTER_COLORS.Wildfire} stopOpacity={0}/></linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="#475569" vertical={false} />
+            <XAxis 
+                dataKey="year" 
+                stroke="#94a3b8" 
+                tickLine={false} 
+                axisLine={false}
+                interval="preserveStartEnd"
+                tick={{ fontSize: 12 }}
+            />
+            <YAxis 
+                allowDecimals={false} 
+                stroke="#94a3b8" 
+                tickLine={false} 
+                axisLine={false}
+                tick={{ fontSize: 12 }}
+                width={30}
+            />
+            <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }} />
+            <Legend wrapperStyle={{ paddingTop: '20px' }} />
+            <Area type="monotone" dataKey="Flood" stroke={DISASTER_COLORS.Flood} fillOpacity={1} fill="url(#colorFlood)" strokeWidth={2} activeDot={{ r: 6, strokeWidth: 2, stroke: '#fff' }} />
+            <Area type="monotone" dataKey="Storm" stroke={DISASTER_COLORS.Storm} fillOpacity={1} fill="url(#colorStorm)" strokeWidth={2} activeDot={{ r: 6, strokeWidth: 2, stroke: '#fff' }} />
+            <Area type="monotone" dataKey="Landslide" stroke={DISASTER_COLORS.Landslide} fillOpacity={1} fill="url(#colorLandslide)" strokeWidth={2} activeDot={{ r: 6, strokeWidth: 2, stroke: '#fff' }} />
+            <Area type="monotone" dataKey="Wildfire" stroke={DISASTER_COLORS.Wildfire} fillOpacity={1} fill="url(#colorWildfire)" strokeWidth={2} activeDot={{ r: 6, strokeWidth: 2, stroke: '#fff' }} />
+        </AreaChart>
+    </ResponsiveContainer>
+);
+
 // --- Main Component ---
 const DisasterForecasterPage = () => {
-    // ... (State Management remains the same) ...
+    // --- State Management ---
     const [formData, setFormData] = useState<FormData>({ year: '2025', country: '', region: '', continent: '', month: '', day: '', });
     const [isLoading, setIsLoading] = useState(false);
     const [isDataLoading, setIsDataLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [results, setResults] = useState<ChartData[] | null>(null);
     const [mapLocations, setMapLocations] = useState<MapLocation[]>([]);
+
+    // Dropdown and analytics states
     const [locationData, setLocationData] = useState<Map<string, { region: string; continent: string }>>(new Map());
     const [countries, setCountries] = useState<string[]>([]);
     const [allDisasterData, setAllDisasterData] = useState<DisasterData[]>([]);
     const [countryRiskData, setCountryRiskData] = useState<CountryStat[]>([]);
     const [economicDamageData, setEconomicDamageData] = useState<CountryStat[]>([]);
+    const [historicalTrendData, setHistoricalTrendData] = useState<TrendData[]>([]);
+
     const { isSignedIn, user } = useGoogleAuth();
     const { toast } = useToast();
     const MapComponent = useMemo(() => dynamic(() => import('@/components/MapComponent'), {
@@ -65,9 +125,10 @@ const DisasterForecasterPage = () => {
         loading: () => <p className="text-center text-slate-400">Loading map...</p>
     }), []);
 
-    // ... (useEffect for data fetching and analytics remains the same) ...
+    // --- Data Fetching and Global Analytics ---
     useEffect(() => {
         const fetchAndProcessData = async () => {
+            setIsDataLoading(true);
             try {
                 const response = await fetch('/1970-2021_DISASTERS.xlsx - emdat data.csv');
                 const csvText = await response.text();
@@ -76,9 +137,10 @@ const DisasterForecasterPage = () => {
                     header: true,
                     skipEmptyLines: true,
                     complete: (result) => {
-                        const data = result.data.filter(row => row.Country);
+                        const data = result.data.filter(d => d.Country && d.Year);
                         setAllDisasterData(data);
 
+                        // Process for dropdowns
                         const countryMap = new Map<string, { region: string; continent: string }>();
                         const uniqueCountries = new Set<string>();
                         data.forEach(row => {
@@ -92,6 +154,7 @@ const DisasterForecasterPage = () => {
                         setLocationData(countryMap);
                         setCountries(Array.from(uniqueCountries).sort());
 
+                        // Global Analytics
                         calculateCountryRiskIndex(data);
                         calculateEconomicDamage(data);
 
@@ -110,9 +173,7 @@ const DisasterForecasterPage = () => {
             data.forEach(row => {
                 const country = row.Country;
                 const impact = parseInt(row['Total Affected']?.replace(/,/g, '') || '0', 10) || 0;
-                if (!riskMap.has(country)) {
-                    riskMap.set(country, { frequency: 0, impact: 0 });
-                }
+                if (!riskMap.has(country)) { riskMap.set(country, { frequency: 0, impact: 0 }); }
                 const current = riskMap.get(country)!;
                 current.frequency += 1;
                 current.impact += impact;
@@ -130,8 +191,7 @@ const DisasterForecasterPage = () => {
                 const country = row.Country;
                 const damage = parseInt(row["Total Damages ('000 US$)"]?.replace(/,/g, '') || '0', 10) || 0;
                 if (damage > 0) {
-                    const currentDamage = damageMap.get(country) || 0;
-                    damageMap.set(country, currentDamage + damage);
+                    damageMap.set(country, (damageMap.get(country) || 0) + damage);
                 }
             });
             const topDamages = Array.from(damageMap.entries()).map(([name, value]) => ({
@@ -144,7 +204,37 @@ const DisasterForecasterPage = () => {
         fetchAndProcessData();
     }, []);
 
-    // ... (handleInputChange and handleCountryChange remain the same) ...
+    // --- Hook to Calculate Historical Trends ---
+    useEffect(() => {
+        if (!formData.country || allDisasterData.length === 0) {
+            setHistoricalTrendData([]);
+            return;
+        }
+
+        const countryData = allDisasterData.filter(d => d.Country === formData.country);
+        const yearlyCounts: { [year: string]: { Flood: number; Storm: number; Landslide: number; Wildfire: number; } } = {};
+        const disasterTypes = ['Flood', 'Storm', 'Landslide', 'Wildfire'];
+
+        countryData.forEach(row => {
+            const year = row.Year;
+            const type = row['Disaster Type'];
+            if (!yearlyCounts[year]) {
+                yearlyCounts[year] = { Flood: 0, Storm: 0, Landslide: 0, Wildfire: 0 };
+            }
+            if (disasterTypes.includes(type)) {
+                yearlyCounts[year][type as keyof typeof yearlyCounts[string]]++;
+            }
+        });
+
+        const trendData: TrendData[] = Object.keys(yearlyCounts).sort().map(year => ({
+            year,
+            ...yearlyCounts[year]
+        }));
+
+        setHistoricalTrendData(trendData);
+    }, [formData.country, allDisasterData]);
+
+    // --- Event Handlers ---
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
@@ -153,20 +243,22 @@ const DisasterForecasterPage = () => {
     const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const country = e.target.value;
         const relatedData = locationData.get(country);
-        setFormData(prev => ({
-            ...prev, country, region: relatedData?.region || '', continent: relatedData?.continent || '',
-        }));
+        setFormData(prev => ({ ...prev, country, region: relatedData?.region || '', continent: relatedData?.continent || '' }));
         setResults(null);
         setMapLocations([]);
     };
 
-    // --- handleSubmit is updated to pass disaster subtype to the map ---
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        // ... (Auth checks remain the same) ...
-        if (!isSignedIn || !user) { /* ... */ return; }
+        if (!isSignedIn || !user) {
+            toast({ title: "Authentication Required", description: "Please sign in to use the forecaster.", variant: "destructive" });
+            return;
+        }
         const authToken = localStorage.getItem("authToken");
-        if (!authToken) { /* ... */ return; }
+        if (!authToken) {
+            toast({ title: "Authentication Error", description: "Your session is invalid. Please sign in again.", variant: "destructive" });
+            return;
+        }
 
         setIsLoading(true);
         setError(null);
@@ -176,7 +268,7 @@ const DisasterForecasterPage = () => {
         try {
             const backendUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/disaster/predict`;
             const response = await axios.post<ApiResponse>(backendUrl, formData, {
-                headers: { 'Authorization': `Bearer ${authToken}` },
+                headers: { 'Authorization': `Bearer ${authToken}`, 'Content-Type': 'application/json' },
             });
             const apiResponse = response.data;
             const chartData = Object.entries(apiResponse).map(([name, value]) => ({
@@ -184,19 +276,16 @@ const DisasterForecasterPage = () => {
             }));
             setResults(chartData);
 
-            // **ACTION: Pass 'Disaster Subtype' when preparing map data**
             const locations = allDisasterData
                 .filter(row => row.Country === formData.country && row.Latitude && row.Longitude)
                 .map(row => ({
                     position: [parseFloat(row.Latitude), parseFloat(row.Longitude)] as [number, number],
-                    popupText: row.Location || 'Location details unavailable',
-                    disasterType: row['Disaster Type'] || 'Unknown',
-                    disasterSubtype: row['Disaster Subtype'] || 'Not specified' // <-- NEW
+                    popupText: row.Location || 'N/A',
+                    disasterType: row['Disaster Type'] || 'N/A',
+                    disasterSubtype: row['Disaster Subtype'] || 'Not specified'
                 }))
                 .filter(loc => !isNaN(loc.position[0]) && !isNaN(loc.position[1]));
-
             setMapLocations(locations);
-
         } catch (err) {
             let errorMessage = 'Failed to fetch disaster forecast. Please try again.';
             if (axios.isAxiosError(err) && err.response) {
@@ -208,7 +297,7 @@ const DisasterForecasterPage = () => {
         }
     };
 
-    // ... (The JSX for the rest of the page remains the same) ...
+    // --- Render Logic ---
     return (
         <div className="min-h-screen bg-slate-900 text-white p-4 sm:p-6 lg:p-8">
             <div className="max-w-7xl mx-auto">
@@ -226,7 +315,7 @@ const DisasterForecasterPage = () => {
                             <div>
                                 <label htmlFor="country" className="block text-sm font-medium text-slate-300 mb-2">Country</label>
                                 <select id="country" name="country" value={formData.country} onChange={handleCountryChange} required disabled={isDataLoading} className="w-full bg-slate-900/70 border border-slate-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-cyan-500 transition-colors disabled:opacity-50">
-                                    <option value="">{isDataLoading ? "Loading..." : "Select a Country"}</option>
+                                    <option value="">{isDataLoading ? "Loading Data..." : "Select a Country"}</option>
                                     {countries.map(c => <option key={c} value={c}>{c}</option>)}
                                 </select>
                             </div>
@@ -249,41 +338,54 @@ const DisasterForecasterPage = () => {
                             </button>
                         </form>
                     </div>
+
                     <div className="lg:col-span-3">
                         {isLoading && <div className="h-full flex items-center justify-center text-center p-8 bg-slate-800/50 rounded-2xl"><ArrowPathIcon className="h-8 w-8 mx-auto animate-spin" /><p className="ml-4">Forecasting...</p></div>}
                         {error && <div className="text-center p-8 bg-red-900/30 rounded-lg"><p>{error}</p></div>}
+
+                        {!isLoading && !results && !error && (
+                            <div className="h-full flex flex-col items-center justify-center text-center p-8 bg-slate-800/50 rounded-2xl">
+                                <FaChartBar className="h-16 w-16 text-slate-500 mb-4" />
+                                <h3 className="text-2xl font-bold text-slate-300">Your Analytics Await</h3>
+                                <p className="text-slate-400 mt-2">Select a country and get a forecast to see detailed analytics.</p>
+                            </div>
+                        )}
+
+                        {formData.country && !results && !isLoading && (
+                            <div className="space-y-8">
+                                {historicalTrendData.length > 0 ? (
+                                    <div className="bg-slate-800/50 rounded-2xl p-6">
+                                        <h3 className="text-xl font-bold text-center mb-4 flex items-center justify-center"><FaChartLine className="mr-2" /> Historical Trends for {formData.country}</h3>
+                                        <div className="w-full h-80">
+                                            <HistoricalTrendChart data={historicalTrendData} />
+                                        </div>
+                                    </div>
+                                ) : <div className="text-center p-8 bg-slate-800/50 rounded-2xl"><p>No historical trend data available for {formData.country}.</p></div>}
+                            </div>
+                        )}
+
                         {results && (
                             <div className="space-y-8">
                                 <div className="bg-slate-800/50 rounded-2xl p-6">
                                     <h3 className="text-xl font-bold text-center mb-4">Forecast for {formData.country}</h3>
-                                    <div className="w-full h-80">
-                                        <ResponsiveContainer>
-                                            <BarChart data={results}>
-                                                <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
-                                                <XAxis dataKey="name" stroke="#94a3b8" /> <YAxis unit="%" stroke="#94a3b8" />
-                                                <Tooltip contentStyle={{ backgroundColor: '#1e293b' }} />
-                                                <Bar dataKey="probability">
-                                                    {results.map((entry) => <Cell key={entry.name} fill={DISASTER_COLORS[entry.name as keyof typeof DISASTER_COLORS]} />)}
-                                                </Bar>
-                                            </BarChart>
-                                        </ResponsiveContainer>
-                                    </div>
+                                    <div className="w-full h-80"><ResponsiveContainer><BarChart data={results}><CartesianGrid strokeDasharray="3 3" stroke="#475569" /><XAxis dataKey="name" stroke="#94a3b8" /> <YAxis unit="%" stroke="#94a3b8" /><Tooltip contentStyle={{ backgroundColor: '#1e293b' }} /><Bar dataKey="probability">{results.map((entry) => <Cell key={entry.name} fill={DISASTER_COLORS[entry.name as keyof typeof DISASTER_COLORS]} />)}</Bar></BarChart></ResponsiveContainer></div>
                                 </div>
+                                {historicalTrendData.length > 0 && (
+                                    <div className="bg-slate-800/50 rounded-2xl p-6">
+                                        <h3 className="text-xl font-bold text-center mb-4 flex items-center justify-center"><FaChartLine className="mr-2" /> Historical Trends for {formData.country}</h3>
+                                        <div className="w-full h-80">
+                                            <HistoricalTrendChart data={historicalTrendData} />
+                                        </div>
+                                    </div>
+                                )}
                                 {mapLocations.length > 0 && (
                                     <div className="bg-slate-800/50 rounded-2xl p-6">
-                                        <h3 className="text-xl font-bold text-center mb-4">Historical Disaster Locations</h3>
+                                        <h3 className="text-xl font-bold text-center mb-4">Historical Locations</h3>
                                         <div className="h-[400px] w-full rounded-lg overflow-hidden border-2 border-slate-700">
                                             <MapComponent locations={mapLocations} />
                                         </div>
                                     </div>
                                 )}
-                            </div>
-                        )}
-                        {!isLoading && !results && !error && (
-                            <div className="h-full flex flex-col items-center justify-center text-center p-8 bg-slate-800/50 rounded-2xl">
-                                <FaChartBar className="h-16 w-16 text-slate-500 mb-4" />
-                                <h3 className="text-2xl font-bold text-slate-300">Your Forecast Awaits</h3>
-                                <p className="text-slate-400 mt-2">Fill out the form to see the predicted risk probabilities and a map of historical events.</p>
                             </div>
                         )}
                     </div>
@@ -295,7 +397,7 @@ const DisasterForecasterPage = () => {
                         <div className="bg-slate-800/50 rounded-2xl p-8">
                             <h3 className="text-xl font-semibold mb-4 flex items-center"><FaExclamationTriangle className="mr-2 text-amber-400" />Top 10 Countries by Risk Index</h3>
                             <div className="w-full h-96">
-                                {isDataLoading ? <p>Calculating...</p> :
+                                {isDataLoading ? <p className="text-center">Calculating...</p> :
                                     <ResponsiveContainer>
                                         <BarChart data={countryRiskData} layout="vertical" margin={{ left: 30 }}>
                                             <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
@@ -310,7 +412,7 @@ const DisasterForecasterPage = () => {
                         <div className="bg-slate-800/50 rounded-2xl p-8">
                             <h3 className="text-xl font-semibold mb-4 flex items-center"><FaDollarSign className="mr-2 text-emerald-400" />Top 10 Countries by Economic Damage</h3>
                             <div className="w-full h-96">
-                                {isDataLoading ? <p>Calculating...</p> :
+                                {isDataLoading ? <p className="text-center">Calculating...</p> :
                                     <ResponsiveContainer>
                                         <BarChart data={economicDamageData} layout="vertical" margin={{ left: 30 }}>
                                             <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
@@ -330,4 +432,3 @@ const DisasterForecasterPage = () => {
 };
 
 export default DisasterForecasterPage;
-
