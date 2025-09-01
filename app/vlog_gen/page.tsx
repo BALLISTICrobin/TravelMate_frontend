@@ -59,27 +59,27 @@ export default function MediaUploadPage() {
   }
 
   const handleUpload = async () => {
-    if (!isSignedIn || !user) {
-      toast({
-        title: "Authentication Required",
-        description: "Please sign in to upload your media.",
-        variant: "destructive",
-      })
-      return
-    }
+    // Removed auth check for development
+    // if (!isSignedIn || !user) {
+    //   toast({
+    //     title: "Authentication Required",
+    //     description: "Please sign in to upload your media.",
+    //     variant: "destructive",
+    //   })
+    //   return
+    // }
 
-    // Hypothetical: Retrieve the auth token after login.
-    // You'll need to implement the logic to store this token upon login,
-    // likely within your `useGoogleAuth` hook.
-    const authToken = localStorage.getItem("authToken")
-    if (!authToken) {
-      toast({
-        title: "Authentication Error",
-        description: "Your session is invalid. Please sign in again.",
-        variant: "destructive",
-      })
-      return
-    }
+    // For development, use a dummy auth token or skip auth
+    const authToken = localStorage.getItem("authToken") || "dev-token"
+    // For development, skip auth token validation
+    // if (!authToken) {
+    //   toast({
+    //     title: "Authentication Error",
+    //     description: "Your session is invalid. Please sign in again.",
+    //     variant: "destructive",
+    //   })
+    //   return
+    // }
 
     if (generatedVideoUrl) {
       URL.revokeObjectURL(generatedVideoUrl)
@@ -97,9 +97,11 @@ export default function MediaUploadPage() {
       formData.append("files", uploadableFile.file)
     })
 
-    // Add user's unique ID to the form data
-    formData.append("userId", user.id)
-    formData.append("userEmail", user.email)
+    // Add user's unique ID to the form data (use fallback for development)
+    const userId = user?.id || user?.userId || "dev-user"
+    const userEmail = user?.email || "dev@example.com"
+    formData.append("userId", userId)
+    formData.append("userEmail", userEmail)
     // Add prompt text if it exists
     if (promptText) {
       formData.append("prompt", promptText)
@@ -107,9 +109,9 @@ export default function MediaUploadPage() {
 
     try {
       // The backend URL is read from environment variables for better configuration.
-      const backendUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/media/upload`;
+      const backendUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/media/upload`;
 
-      if (!process.env.NEXT_PUBLIC_BACKEND_URL) {
+      if (!process.env.NEXT_PUBLIC_API_URL) {
         throw new Error("Backend URL is not configured. Please check your .env.local file.");
       }
       

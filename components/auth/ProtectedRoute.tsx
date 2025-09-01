@@ -10,6 +10,13 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
+  // For development, bypass authentication checks
+  const isDevMode = process.env.NODE_ENV === 'development'
+  
+  if (isDevMode) {
+    return <>{children}</>
+  }
+
   const { user, isLoading } = useGoogleAuth()
   const router = useRouter()
   const [isAuthenticated, setIsAuthenticated] = useState(false)

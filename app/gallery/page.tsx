@@ -6,7 +6,10 @@ import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight, Download, Share2, Heart, ZoomIn } from "lucide-react"
 import { ReactFlipbookViewer } from "@/components/react-flipbook-viewer"
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
+import { fetchUserImages, UserImage } from "@/lib/image-service"
+import { Footer } from "@/components/footer"
+// Removed ProtectedRoute for development
+// import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 
 const galleryItems = [
   {
@@ -284,9 +287,6 @@ function GalleryPageContent() {
 }
 
 export default function GalleryPage() {
-  return (
-    <ProtectedRoute>
-      <GalleryPageContent />
-    </ProtectedRoute>
-  )
+  // Removed ProtectedRoute wrapper for development
+  return <GalleryPageContent />
 }

@@ -13,7 +13,8 @@ import { ReactFlipbookViewer } from "@/components/react-flipbook-viewer"
 import { PhotobookCard } from "@/components/photobook-card"
 import { addLocalPhotobook } from "@/lib/photobook-api"
 import { Footer } from "@/components/footer"
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
+// Removed ProtectedRoute for development
+// import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 
 interface Day {
   id: string
@@ -439,10 +440,7 @@ function CreatePhotobookPageContent() {
 }
 
 export default function CreatePhotobookPage() {
-  return (
-    <ProtectedRoute>
-      <CreatePhotobookPageContent />
-    </ProtectedRoute>
-  )
+  // Removed ProtectedRoute wrapper for development
+  return <CreatePhotobookPageContent />
 }
 
