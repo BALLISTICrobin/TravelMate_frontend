@@ -25,7 +25,8 @@ const initialSuggestions = [
   "Beach vacation in Maldives",
   "City break in Barcelona",
   "Road trip across Australia",
-  "Safari experience in Kenya"
+  "Safari experience in Kenya",
+  "Show demo itinerary"
 ]
 
 // Utility to generate unique IDs
@@ -110,6 +111,47 @@ function ChatPageInner() {
     setIsTyping(true)
 
     try {
+      // Check for demo command
+      if (messageToSend.toLowerCase().includes("demo") || messageToSend.toLowerCase() === "show demo") {
+        // Add loading message
+        const loadingMessage: ChatMessage = {
+          id: generateMessageId(),
+          type: "assistant",
+          content: "Loading demo itinerary...",
+          timestamp: new Date(),
+          isLoading: true,
+        }
+        setMessages(prev => [...prev, loadingMessage])
+
+        // Simulate loading delay
+        await new Promise(resolve => setTimeout(resolve, 1000))
+
+        // Load demo data from Back_res.txt
+        const demoResponse = await fetch('/Back_res.txt')
+        const demoText = await demoResponse.text()
+        const demoData = JSON.parse(demoText)
+
+        // Remove loading message and add demo result
+        setMessages(prev => {
+          const filtered = prev.filter(msg => !msg.isLoading)
+          const responseMessage: ChatMessage = {
+            id: generateMessageId(),
+            type: "assistant",
+            content: "Here's a demo itinerary for Switzerland! This shows how trip planning results will be displayed.",
+            timestamp: new Date(),
+            itinerary: demoData.itinerary,
+            suggestions: [
+              "Plan my own trip",
+              "Modify this itinerary", 
+              "Add more activities",
+              "Plan another trip"
+            ],
+          }
+          return [...filtered, responseMessage]
+        })
+        return
+      }
+
       // Add loading message
       const loadingMessage: ChatMessage = {
         id: generateMessageId(),
@@ -135,9 +177,9 @@ function ChatPageInner() {
           type: "assistant",
           content: response.message || "",
           timestamp: response.timestamp ? new Date(response.timestamp) : new Date(),
-          // Only show itinerary if intent is TRAVEL_PLANNING and itinerary is present
-          itinerary: response.intent === "TRAVEL_PLANNING" && response.itinerary ? response.itinerary : undefined,
-          suggestions: response.intent === "TRAVEL_PLANNING" ? [
+          // Only show itinerary if intent is trip_planning and itinerary is present
+          itinerary: response.intent === "trip_planning" && response.itinerary ? response.itinerary : undefined,
+          suggestions: response.intent === "trip_planning" ? [
             "Modify this itinerary",
             "Add more activities", 
             "Find cheaper options",

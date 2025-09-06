@@ -59,10 +59,11 @@ export interface TravelChatRequest {
 
 export interface TravelChatResponse {
   message: string;
+  Requirement_options?: string[];
+  intent: string;
   sessionId: string;
   timestamp: string;
-  itinerary?: TravelItinerary;
-  intent?: string;
+  itinerary?: NewTravelItinerary;
 }
 
 export interface TravelItinerary {
@@ -96,6 +97,78 @@ export interface TravelItem {
   imageUrl: string;
   duration: string;
   bookingLink?: string;
+}
+
+// ==================== New Backend Response Types ====================
+
+export interface NewTravelItinerary {
+  overview: {
+    start_location: string;
+    destination_location: string;
+    summary: string;
+    duration_days: number;
+    people_count: number;
+    start_date: string;
+    end_date: string;
+    image_urls: string[];
+    Estimated_overall_cost: number;
+  };
+  Cities: City[];
+}
+
+export interface City {
+  travel: {
+    from: string;
+    to: string;
+    estimate_time: number;
+    estimate_price: number;
+    option: string;
+  };
+  Accomodation: {
+    name: string;
+    description: string;
+    address: string;
+    geocode: {
+      latitude: number;
+      longitude: number;
+    };
+    rating: number;
+    review_count: number;
+    phone: string;
+    amenities: string[];
+    price: {
+      amount: number;
+      currency: string;
+    };
+    guests: number;
+    image_urls: string[];
+    booking_url: string;
+  };
+  days: NewItineraryDay[];
+}
+
+export interface NewItineraryDay {
+  title: string;
+  date: string;
+  description: string;
+  day_number: string;
+  activities: Activity[];
+}
+
+export interface Activity {
+  tag: string;
+  title: string;
+  description: string;
+  minimum_duration: string;
+  booking_url: string;
+  address: string;
+  NumberOfReview: number;
+  Ratings: number;
+  geocode: {
+    latitude: number;
+    longitude: number;
+  };
+  image_urls: string[];
 }
 
 // ==================== Image Management Types ====================
@@ -209,7 +282,7 @@ export interface ChatMessage {
   content: string;
   timestamp: Date;
   suggestions?: string[];
-  itinerary?: ItineraryResponse;
+  itinerary?: ItineraryResponse | NewTravelItinerary;
   isLoading?: boolean;
 }
 

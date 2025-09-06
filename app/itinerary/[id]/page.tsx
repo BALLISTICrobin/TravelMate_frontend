@@ -6,15 +6,30 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Calendar, Users, MapPin } from "lucide-react"
-import { ItineraryResponse } from "@/lib/types"
+import { ItineraryResponse, NewTravelItinerary, Activity } from "@/lib/types"
 import { ItineraryDisplay } from "@/components/itinerary-display"
+import { EnhancedItineraryDisplay } from "@/components/enhanced-itinerary-display"
+import { AccommodationDetail } from "@/components/accommodation-detail"
+import { ActivityDetail } from "@/components/activity-detail"
+import { EnhancedTripMap } from "@/components/enhanced-trip-map"
 import { RouteMap } from "@/components/route-map"
+
+type DetailView = 'itinerary' | 'accommodation' | 'activity'
+
+interface DetailState {
+  view: DetailView
+  data?: any
+  cityIndex?: number
+}
 
 export default function ItineraryDetailPage() {
   const params = useParams()
   const router = useRouter()
-  const [itinerary, setItinerary] = useState<ItineraryResponse | null>(null)
+  const [itinerary, setItinerary] = useState<ItineraryResponse | NewTravelItinerary | null>(null)
   const [loading, setLoading] = useState(true)
+  const [detailState, setDetailState] = useState<DetailState>({ view: 'itinerary' })
+  const [selectedCity, setSelectedCity] = useState<number | undefined>(undefined)
+  const [selectedLocation, setSelectedLocation] = useState<any>(undefined)
 
   useEffect(() => {
     // Get itinerary data from sessionStorage
@@ -58,7 +73,53 @@ export default function ItineraryDetailPage() {
     )
   }
 
-  const { overview } = itinerary
+  // Check if it's the new format
+  const isNewFormat = 'Cities' in itinerary
+  let overview: any
+
+  if (isNewFormat) {
+    overview = (itinerary as NewTravelItinerary).overview
+  } else {
+    overview = (itinerary as ItineraryResponse).overview
+  }
+
+  const handleAccommodationSelect = (accommodation: any, cityIndex: number) => {
+    setDetailState({ 
+      view: 'accommodation', 
+      data: accommodation, 
+      cityIndex 
+    })
+    setSelectedLocation({
+      latitude: accommodation.geocode.latitude,
+      longitude: accommodation.geocode.longitude,
+      name: accommodation.name
+    })
+  }
+
+  const handleActivitySelect = (activity: Activity, cityIndex: number) => {
+    setDetailState({ 
+      view: 'activity', 
+      data: activity, 
+      cityIndex 
+    })
+    if (activity.geocode) {
+      setSelectedLocation({
+        latitude: activity.geocode.latitude,
+        longitude: activity.geocode.longitude,
+        name: activity.title
+      })
+    }
+  }
+
+  const handleCitySelect = (cityIndex: number) => {
+    setSelectedCity(cityIndex)
+    setSelectedLocation(undefined)
+  }
+
+  const handleBackToItinerary = () => {
+    setDetailState({ view: 'itinerary' })
+    setSelectedLocation(undefined)
+  }
 
   return (
     <div className="h-screen flex flex-col bg-gray-50">
@@ -77,7 +138,7 @@ export default function ItineraryDetailPage() {
             </Button>
             <div className="border-l border-gray-300 pl-4">
               <h1 className="text-xl font-semibold text-gray-900">
-                {overview.destination} Trip
+                {overview.destination || overview.destination_location || 'Trip Itinerary'}
               </h1>
               <div className="flex items-center space-x-4 text-sm text-gray-600 mt-1">
                 <div className="flex items-center space-x-1">
@@ -102,8 +163,37 @@ export default function ItineraryDetailPage() {
         {/* Left Column - Itinerary */}
         <div className="w-1/2 bg-white border-r border-gray-200 overflow-y-auto">
           <div className="p-6">
-            {/* Full Itinerary (keep internal overview, hide embedded map) */}
-            <ItineraryDisplay itinerary={itinerary} showOverview={true} showEmbeddedMap={false} />
+            {/* Dynamic Content Based on Detail State */}
+            {detailState.view === 'itinerary' && (
+              <>
+                {isNewFormat ? (
+                  <EnhancedItineraryDisplay 
+                    itinerary={itinerary as NewTravelItinerary}
+                    onCitySelect={handleCitySelect}
+                    onAccommodationSelect={handleAccommodationSelect}
+                    onActivitySelect={handleActivitySelect}
+                  />
+                ) : (
+                  <ItineraryDisplay itinerary={itinerary as ItineraryResponse} showOverview={true} showEmbeddedMap={false} />
+                )}
+              </>
+            )}
+            
+            {detailState.view === 'accommodation' && detailState.data && (
+              <AccommodationDetail
+                accommodation={detailState.data}
+                cityName={isNewFormat ? (itinerary as NewTravelItinerary).Cities[detailState.cityIndex || 0]?.travel.to : 'City'}
+                onBack={handleBackToItinerary}
+              />
+            )}
+            
+            {detailState.view === 'activity' && detailState.data && (
+              <ActivityDetail
+                activity={detailState.data}
+                cityName={isNewFormat ? (itinerary as NewTravelItinerary).Cities[detailState.cityIndex || 0]?.travel.to : 'City'}
+                onBack={handleBackToItinerary}
+              />
+            )}
           </div>
         </div>
 
@@ -120,7 +210,16 @@ export default function ItineraryDetailPage() {
               </p>
             </div>
             <div className="flex-1 min-h-[560px]">
-              <RouteMap itinerary={itinerary} />
+              {isNewFormat ? (
+                <EnhancedTripMap 
+                  itinerary={itinerary as NewTravelItinerary}
+                  selectedCity={selectedCity}
+                  selectedLocation={selectedLocation}
+                  onLocationSelect={setSelectedLocation}
+                />
+              ) : (
+                <RouteMap itinerary={itinerary as ItineraryResponse} />
+              )}
             </div>
           </div>
         </div>

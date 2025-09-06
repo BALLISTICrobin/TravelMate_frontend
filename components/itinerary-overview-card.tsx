@@ -6,10 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { CalendarDays, MapPin, Users, Eye } from "lucide-react"
-import { ItineraryResponse } from "@/lib/types"
+import { ItineraryResponse, NewTravelItinerary } from "@/lib/types"
 
 interface ItineraryOverviewCardProps {
-  itinerary: ItineraryResponse
+  itinerary: ItineraryResponse | NewTravelItinerary
   messageId?: string
 }
 
@@ -25,14 +25,44 @@ export function ItineraryOverviewCard({ itinerary, messageId }: ItineraryOvervie
     router.push(`/itinerary/${itineraryId}`)
   }
 
-  const { overview } = itinerary
+  // Handle both old and new itinerary formats
+  const isNewFormat = 'Cities' in itinerary
+  
+  let overview: any
+  let destinations: string
+  
+  if (isNewFormat) {
+    const newItinerary = itinerary as NewTravelItinerary
+    overview = newItinerary.overview
+    // Get destinations from Cities
+    destinations = newItinerary.Cities
+      .slice(0, 3)
+      .map(city => city.travel.to)
+      .filter(Boolean)
+      .join(' → ')
+    if (newItinerary.Cities.length > 3) {
+      destinations += '...'
+    }
+  } else {
+    const oldItinerary = itinerary as ItineraryResponse
+    overview = oldItinerary.overview
+    // Get destinations from days
+    destinations = oldItinerary.days
+      .slice(0, 3)
+      .map(day => (day.title ? day.title.split(' ').pop() : null))
+      .filter(Boolean)
+      .join(' → ')
+    if (oldItinerary.days.length > 3) {
+      destinations += '...'
+    }
+  }
 
   return (
     <Card className="w-full max-w-md border-l-4 border-l-teal-500">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg font-semibold text-gray-900">
-            {overview.destination}
+            {overview.destination || overview.destination_location || 'Trip Itinerary'}
           </CardTitle>
           <Badge variant="secondary" className="bg-teal-50 text-teal-700">
             {overview.duration_days} days
@@ -61,23 +91,18 @@ export function ItineraryOverviewCard({ itinerary, messageId }: ItineraryOvervie
           <div className="flex items-center gap-1 text-sm text-gray-600">
             <MapPin className="w-4 h-4" />
             <span className="line-clamp-1">
-              {itinerary.days
-                .slice(0, 3)
-                .map(day => (day.title ? day.title.split(' ').pop() : null))
-                .filter(Boolean)
-                .join(' → ')}
-              {itinerary.days.length > 3 && '...'}
+              {destinations || 'Multiple destinations'}
             </span>
           </div>
 
           {/* Photo Preview */}
           {overview.image_urls && overview.image_urls.length > 0 && (
             <div className="flex gap-1 overflow-hidden rounded-md">
-              {overview.image_urls.slice(0, 3).map((url, index) => (
+              {overview.image_urls.slice(0, 3).map((url: string, index: number) => (
                 <img
                   key={index}
                   src={url}
-                  alt={`${overview.destination} preview`}
+                  alt={`${overview.destination || overview.destination_location || 'Trip'} preview`}
                   className="w-16 h-12 object-cover rounded-sm"
                 />
               ))}
@@ -86,6 +111,14 @@ export function ItineraryOverviewCard({ itinerary, messageId }: ItineraryOvervie
                   +{overview.image_urls.length - 3}
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Budget Info for New Format */}
+          {isNewFormat && (overview as any).Estimated_overall_cost && (
+            <div className="flex items-center gap-1 text-sm text-gray-600">
+              <span className="font-medium">Budget:</span>
+              <span>${(overview as any).Estimated_overall_cost}</span>
             </div>
           )}
 

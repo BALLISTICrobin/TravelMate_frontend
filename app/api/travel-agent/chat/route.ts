@@ -30,11 +30,11 @@ export async function POST(req: NextRequest) {
 
   // Attempt backend fetch
   try {
-    console.log('Fetching from backend:', `${EXTERNAL_BASE}/api/travel-agent/chat`);
-    const res = await fetch(`${EXTERNAL_BASE}/api/travel-agent/chat`, {
+    console.log('Fetching from backend:', `${EXTERNAL_BASE}/api/conversational-agent/travel`);
+    const res = await fetch(`${EXTERNAL_BASE}/api/conversational-agent/travel`, {
       method: 'POST',
       headers,
-      body: JSON.stringify(body),
+      body: JSON.stringify({ query: body.message }),
       cache: 'no-store'
     });
 
