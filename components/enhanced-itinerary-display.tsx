@@ -86,67 +86,70 @@ export function EnhancedItineraryDisplay({
 
   return (
     <div className="space-y-6">
-      {/* Trip Overview Card - Matching Screenshot Design */}
-      <Card className="overflow-hidden bg-gradient-to-br from-blue-50 via-cyan-50 to-teal-50 border-0 shadow-lg">
+      {/* Trip Overview Card - Matching Screenshot Design - Contained Layout */}
+      <Card className="overflow-hidden bg-gradient-to-br from-blue-50 via-cyan-50 to-teal-50 border-0 shadow-lg max-w-full">
         <CardHeader className="pb-4">
           <div className="flex items-center space-x-2 mb-2">
             <MapPin className="w-5 h-5 text-teal-600" />
             <h2 className="text-lg font-semibold text-gray-900">Trip Overview</h2>
           </div>
         </CardHeader>
-        <CardContent>
-          {/* Image Grid - Matching Screenshot Layout */}
-          <div className="grid grid-cols-4 gap-2 mb-4 h-64">
-            {/* Main large image - takes 2x2 grid */}
-            <div className="col-span-2 row-span-2">
+        
+        {/* Image Grid Section - First 3 Images Only - Contained within card */}
+        <div className="px-4 pb-4 overflow-hidden">
+          <div className="flex gap-2 h-64 w-full max-w-full">
+            {/* Large left image - takes up ~60% of space */}
+            <div className="flex-[3] min-w-0 overflow-hidden">
               <img
                 src={itinerary.overview.image_urls[0] || "/placeholder.jpg"}
                 alt="Main destination"
                 className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
                 onClick={() => setFullscreenImage(itinerary.overview.image_urls[0])}
+                style={{ maxWidth: '100%', maxHeight: '100%' }}
               />
             </div>
-            {/* Top right image */}
-            <div className="col-span-2">
-              <img
-                src={itinerary.overview.image_urls[1] || "/placeholder.jpg"}
-                alt="Destination 2"
-                className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
-                onClick={() => setFullscreenImage(itinerary.overview.image_urls[1])}
-              />
-            </div>
-            {/* Bottom right - two smaller images */}
-            <div className="col-span-1">
-              <img
-                src={itinerary.overview.image_urls[2] || "/placeholder.jpg"}
-                alt="Destination 3"
-                className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
-                onClick={() => setFullscreenImage(itinerary.overview.image_urls[2])}
-              />
-            </div>
-            <div className="col-span-1 relative">
-              <img
-                src={itinerary.overview.image_urls[3] || "/placeholder.jpg"}
-                alt="Destination 4"
-                className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
-                onClick={() => setFullscreenImage(itinerary.overview.image_urls[3])}
-              />
-              {/* Show +N more overlay if there are more images */}
-              {itinerary.overview.image_urls.length > 4 && (
-                <div 
-                  className="absolute inset-0 bg-black bg-opacity-50 rounded-lg flex items-center justify-center cursor-pointer hover:bg-opacity-60 transition-opacity"
-                  onClick={() => setFullscreenImage(itinerary.overview.image_urls[4])}
-                >
-                  <span className="text-white font-semibold text-lg">
-                    +{itinerary.overview.image_urls.length - 4} more
-                  </span>
-                </div>
-              )}
+            
+            {/* Right side - 2 stacked images */}
+            <div className="flex-[2] flex flex-col gap-2 min-w-0 overflow-hidden">
+              {/* Top right image */}
+              <div className="flex-1 overflow-hidden">
+                <img
+                  src={itinerary.overview.image_urls[1] || "/placeholder.jpg"}
+                  alt="Destination 2"
+                  className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                  onClick={() => setFullscreenImage(itinerary.overview.image_urls[1])}
+                  style={{ maxWidth: '100%', maxHeight: '100%' }}
+                />
+              </div>
+              
+              {/* Bottom right image with overlay if more images exist */}
+              <div className="flex-1 relative overflow-hidden">
+                <img
+                  src={itinerary.overview.image_urls[2] || "/placeholder.jpg"}
+                  alt="Destination 3"
+                  className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                  onClick={() => setFullscreenImage(itinerary.overview.image_urls[2])}
+                  style={{ maxWidth: '100%', maxHeight: '100%' }}
+                />
+                {/* Show +N more overlay if there are more images */}
+                {itinerary.overview.image_urls.length > 3 && (
+                  <div 
+                    className="absolute inset-0 bg-black bg-opacity-50 rounded-lg flex items-center justify-center cursor-pointer hover:bg-opacity-60 transition-opacity"
+                    onClick={() => setFullscreenImage(itinerary.overview.image_urls[3])}
+                  >
+                    <span className="text-white font-semibold text-lg">
+                      +{itinerary.overview.image_urls.length - 3} more
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
+        </div>
 
-          {/* Trip Details */}
-          <div className="bg-white/80 backdrop-blur-sm rounded-lg p-4 space-y-3">
+        {/* Trip Details Section */}
+        <CardContent className="pt-0">
+          <div className="bg-white rounded-lg p-4 space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <MapPin className="w-4 h-4 text-teal-600" />

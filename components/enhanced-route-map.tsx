@@ -141,7 +141,97 @@ export function EnhancedRouteMap({ itinerary, selectedCity, selectedLocation }: 
         segmentLayerIdsRef.current = []
         segmentSourceIdsRef.current = []
 
-        // Add numbered markers for each location in order
+        // Add activity/accommodation markers if viewing specific location
+        if (selectedCity !== undefined && isNewFormat) {
+          const newItinerary = itinerary as NewTravelItinerary
+          const city = newItinerary.Cities[selectedCity]
+          
+          if (city) {
+            // Add accommodation marker with hotel icon
+            if (city.Accomodation?.geocode) {
+              const hotelEl = document.createElement('div')
+              hotelEl.style.cssText = [
+                'width:40px',
+                'height:40px',
+                'border-radius:8px',
+                'background:#059669', // Green for hotels
+                'border:3px solid #fff',
+                'color:#fff',
+                'font-weight:700',
+                'font-size:20px',
+                'display:flex',
+                'align-items:center',
+                'justify-content:center',
+                'box-shadow:0 4px 12px rgba(0,0,0,0.3)',
+                'cursor:pointer'
+              ].join(';')
+              hotelEl.innerHTML = '🏨'
+
+              const hotelMarker = new maplibregl.Marker({ element: hotelEl })
+                .setLngLat([city.Accomodation.geocode.longitude, city.Accomodation.geocode.latitude])
+                .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(`
+                  <div style="padding: 8px; font-size: 14px;">
+                    <strong>🏨 ${city.Accomodation.name}</strong><br>
+                    <span style="color: #666; font-size: 12px;">
+                      ${city.Accomodation.address || 'Accommodation'}
+                    </span><br>
+                    <span style="color: #059669; font-size: 12px;">
+                      📍 ${city.Accomodation.geocode.latitude.toFixed(4)}, ${city.Accomodation.geocode.longitude.toFixed(4)}
+                    </span>
+                  </div>
+                `))
+                .addTo(mapInstance)
+              markersRef.current.push(hotelMarker)
+            }
+
+            // Add activity markers with different icons
+            city.days.forEach(day => {
+              day.activities.forEach(activity => {
+                if (activity.geocode) {
+                  const activityEl = document.createElement('div')
+                  const isAttraction = activity.tag === 'attraction'
+                  const isActivity = activity.tag === 'activity'
+                  
+                  activityEl.style.cssText = [
+                    'width:36px',
+                    'height:36px',
+                    'border-radius:50%',
+                    isAttraction ? 'background:#dc2626' : isActivity ? 'background:#7c3aed' : 'background:#ea580c', // Red for attractions, Purple for activities, Orange for others
+                    'border:3px solid #fff',
+                    'color:#fff',
+                    'font-weight:700',
+                    'font-size:16px',
+                    'display:flex',
+                    'align-items:center',
+                    'justify-content:center',
+                    'box-shadow:0 4px 12px rgba(0,0,0,0.3)',
+                    'cursor:pointer'
+                  ].join(';')
+                  
+                  activityEl.innerHTML = isAttraction ? '🎯' : isActivity ? '🎪' : '📍'
+
+                  const activityMarker = new maplibregl.Marker({ element: activityEl })
+                    .setLngLat([activity.geocode.longitude, activity.geocode.latitude])
+                    .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(`
+                      <div style="padding: 8px; font-size: 14px;">
+                        <strong>${isAttraction ? '🎯' : isActivity ? '🎪' : '📍'} ${activity.title}</strong><br>
+                        <span style="color: #666; font-size: 12px;">
+                          ${activity.tag ? activity.tag.charAt(0).toUpperCase() + activity.tag.slice(1) : 'Location'}
+                        </span><br>
+                        <span style="color: #059669; font-size: 12px;">
+                          📍 ${activity.geocode.latitude.toFixed(4)}, ${activity.geocode.longitude.toFixed(4)}
+                        </span>
+                      </div>
+                    `))
+                    .addTo(mapInstance)
+                  markersRef.current.push(activityMarker)
+                }
+              })
+            })
+          }
+        }
+
+        // Add numbered markers for each main route location
         coordinates.forEach((loc, index) => {
           const el = document.createElement('div')
           el.style.cssText = [

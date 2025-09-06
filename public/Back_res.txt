@@ -10,7 +10,7 @@
   "timestamp": "2024-07-04T17:19:39.365Z",
   "itinerary": {
     "overview": {
-      "start_location": "America",
+      "start_location": "USA",
       "destination_location": "Switzerland",
       "summary": "A 4-day trip to Switzerland visiting Zurich, Lucerne, Interlaken, and Bern.",
       "duration_days": 4,
@@ -34,7 +34,7 @@
     "Cities": [
       {
         "travel": {
-          "from": "America",
+          "from": "USA",
           "to": "Zurich",
           "estimate_time": 8,
           "estimate_price": 800,

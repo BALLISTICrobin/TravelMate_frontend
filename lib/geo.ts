@@ -6,16 +6,23 @@ const cache = new Map<string, GeoPoint>();
 
 export async function geocodePlace(query: string, signal?: AbortSignal): Promise<GeoPoint | null> {
   if (!query) return null;
-  const key = query.toLowerCase();
+  
+  // Normalize common location names
+  let normalizedQuery = query.toLowerCase().trim();
+  if (normalizedQuery === 'usa' || normalizedQuery === 'america' || normalizedQuery === 'united states') {
+    normalizedQuery = 'United States of America';
+  }
+  
+  const key = normalizedQuery;
   if (cache.has(key)) {
-    console.log('Geocode cache hit for:', query);
+    console.log('Geocode cache hit for:', query, '->', normalizedQuery);
     return cache.get(key)!;
   }
 
-  console.log('Geocoding:', query);
+  console.log('Geocoding:', query, '->', normalizedQuery);
   try {
     const url = new URL('https://api.geoapify.com/v1/geocode/search');
-    url.searchParams.set('text', query);
+    url.searchParams.set('text', normalizedQuery);
     url.searchParams.set('format', 'json');
     url.searchParams.set('limit', '1');
     url.searchParams.set('apiKey', GEOAPIFY_KEY);
@@ -28,17 +35,17 @@ export async function geocodePlace(query: string, signal?: AbortSignal): Promise
     }
     
     const data = (await res.json()) as { results?: Array<{ lon: number; lat: number }> };
-    console.log('Geocode response for', query, ':', data);
+    console.log('Geocode response for', normalizedQuery, ':', data);
     
     const first = data.results?.[0];
     if (!first) {
-      console.warn('No geocode results for:', query);
+      console.warn('No geocode results for:', normalizedQuery);
       return null;
     }
     
     const point = { lng: first.lon, lat: first.lat };
     cache.set(key, point);
-    console.log('Geocoded', query, 'to:', point);
+    console.log('Geocoded', normalizedQuery, 'to:', point);
     return point;
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
