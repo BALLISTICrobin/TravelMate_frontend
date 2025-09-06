@@ -69,6 +69,12 @@ export function EnhancedItineraryDisplay({
   onActivitySelect 
 }: EnhancedItineraryDisplayProps) {
   const [selectedTab, setSelectedTab] = useState(itinerary.Cities[0]?.travel.to || "0")
+  const [fullscreenImage, setFullscreenImage] = useState<string | null>(null)
+
+  // Debug logging
+  console.log('Enhanced Itinerary Display - itinerary:', itinerary)
+  console.log('Cities count:', itinerary.Cities?.length)
+  console.log('Overview:', itinerary.overview)
 
   const handleTabChange = (value: string) => {
     setSelectedTab(value)
@@ -90,34 +96,52 @@ export function EnhancedItineraryDisplay({
         </CardHeader>
         <CardContent>
           {/* Image Grid - Matching Screenshot Layout */}
-          <div className="grid grid-cols-2 gap-2 mb-4 h-64">
-            {/* Main large image */}
-            <div className="row-span-2">
+          <div className="grid grid-cols-4 gap-2 mb-4 h-64">
+            {/* Main large image - takes 2x2 grid */}
+            <div className="col-span-2 row-span-2">
               <img
                 src={itinerary.overview.image_urls[0] || "/placeholder.jpg"}
                 alt="Main destination"
-                className="w-full h-full object-cover rounded-lg"
+                className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                onClick={() => setFullscreenImage(itinerary.overview.image_urls[0])}
               />
             </div>
-            {/* Two smaller images on the right */}
-            <div className="grid grid-rows-2 gap-2 h-full">
+            {/* Top right image */}
+            <div className="col-span-2">
               <img
                 src={itinerary.overview.image_urls[1] || "/placeholder.jpg"}
                 alt="Destination 2"
-                className="w-full h-full object-cover rounded-lg"
+                className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                onClick={() => setFullscreenImage(itinerary.overview.image_urls[1])}
               />
-              <div className="grid grid-cols-2 gap-2">
-                <img
-                  src={itinerary.overview.image_urls[0] || "/placeholder.jpg"}
-                  alt="Destination 3"
-                  className="w-full h-full object-cover rounded-lg"
-                />
-                <img
-                  src={itinerary.overview.image_urls[1] || "/placeholder.jpg"}
-                  alt="Destination 4"
-                  className="w-full h-full object-cover rounded-lg"
-                />
-              </div>
+            </div>
+            {/* Bottom right - two smaller images */}
+            <div className="col-span-1">
+              <img
+                src={itinerary.overview.image_urls[2] || "/placeholder.jpg"}
+                alt="Destination 3"
+                className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                onClick={() => setFullscreenImage(itinerary.overview.image_urls[2])}
+              />
+            </div>
+            <div className="col-span-1 relative">
+              <img
+                src={itinerary.overview.image_urls[3] || "/placeholder.jpg"}
+                alt="Destination 4"
+                className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                onClick={() => setFullscreenImage(itinerary.overview.image_urls[3])}
+              />
+              {/* Show +N more overlay if there are more images */}
+              {itinerary.overview.image_urls.length > 4 && (
+                <div 
+                  className="absolute inset-0 bg-black bg-opacity-50 rounded-lg flex items-center justify-center cursor-pointer hover:bg-opacity-60 transition-opacity"
+                  onClick={() => setFullscreenImage(itinerary.overview.image_urls[4])}
+                >
+                  <span className="text-white font-semibold text-lg">
+                    +{itinerary.overview.image_urls.length - 4} more
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -153,7 +177,7 @@ export function EnhancedItineraryDisplay({
 
       {/* City Tabs */}
       <Tabs value={selectedTab} onValueChange={handleTabChange} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-3">
+        <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${itinerary.Cities.length}, 1fr)` }}>
           {itinerary.Cities.map((city, index) => (
             <TabsTrigger key={index} value={city.travel.to} className="text-sm">
               {city.travel.to}
@@ -323,6 +347,31 @@ export function EnhancedItineraryDisplay({
           </TabsContent>
         ))}
       </Tabs>
+
+      {/* Fullscreen Image Modal */}
+      {fullscreenImage && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-4"
+          onClick={() => setFullscreenImage(null)}
+        >
+          <div className="relative max-w-screen-lg max-h-screen">
+            <img
+              src={fullscreenImage}
+              alt="Fullscreen view"
+              className="max-w-full max-h-full object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+            <button
+              onClick={() => setFullscreenImage(null)}
+              className="absolute top-4 right-4 text-white bg-black bg-opacity-50 rounded-full p-2 hover:bg-opacity-70 transition-opacity"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

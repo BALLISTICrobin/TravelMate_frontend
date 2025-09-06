@@ -11,8 +11,7 @@ import { ItineraryDisplay } from "@/components/itinerary-display"
 import { EnhancedItineraryDisplay } from "@/components/enhanced-itinerary-display"
 import { AccommodationDetail } from "@/components/accommodation-detail"
 import { ActivityDetail } from "@/components/activity-detail"
-import { EnhancedTripMap } from "@/components/enhanced-trip-map"
-import { RouteMap } from "@/components/route-map"
+import { EnhancedRouteMap } from "@/components/enhanced-route-map"
 
 type DetailView = 'itinerary' | 'accommodation' | 'activity'
 
@@ -92,8 +91,9 @@ export default function ItineraryDetailPage() {
     setSelectedLocation({
       latitude: accommodation.geocode.latitude,
       longitude: accommodation.geocode.longitude,
-      name: accommodation.name
-    })
+      name: accommodation.name,
+      type: 'accommodation'
+    } as any)
   }
 
   const handleActivitySelect = (activity: Activity, cityIndex: number) => {
@@ -106,8 +106,9 @@ export default function ItineraryDetailPage() {
       setSelectedLocation({
         latitude: activity.geocode.latitude,
         longitude: activity.geocode.longitude,
-        name: activity.title
-      })
+        name: activity.title,
+        type: 'activity'
+      } as any)
     }
   }
 
@@ -210,16 +211,11 @@ export default function ItineraryDetailPage() {
               </p>
             </div>
             <div className="flex-1 min-h-[560px]">
-              {isNewFormat ? (
-                <EnhancedTripMap 
-                  itinerary={itinerary as NewTravelItinerary}
-                  selectedCity={selectedCity}
-                  selectedLocation={selectedLocation}
-                  onLocationSelect={setSelectedLocation}
-                />
-              ) : (
-                <RouteMap itinerary={itinerary as ItineraryResponse} />
-              )}
+              <EnhancedRouteMap 
+                itinerary={itinerary}
+                selectedCity={selectedCity}
+                selectedLocation={selectedLocation}
+              />
             </div>
           </div>
         </div>

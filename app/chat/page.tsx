@@ -127,7 +127,13 @@ function ChatPageInner() {
         await new Promise(resolve => setTimeout(resolve, 1000))
 
         // Load demo data from Back_res.txt
-        const demoResponse = await fetch('/Back_res.txt')
+        const demoResponse = await fetch('/Back_res.txt?' + Date.now(), {
+          cache: 'no-cache',
+          headers: {
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache'
+          }
+        }) // Add cache busting
         const demoText = await demoResponse.text()
         const demoData = JSON.parse(demoText)
 

@@ -11,6 +11,20 @@ const nextConfig = {
   },
   // Configure output to reduce permission issues
   output: 'standalone',
+  // Disable static file caching for development
+  headers: async () => {
+    return [
+      {
+        source: '/Back_res.txt',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-cache, no-store, must-revalidate',
+          },
+        ],
+      },
+    ]
+  },
 }
 
 export default nextConfig

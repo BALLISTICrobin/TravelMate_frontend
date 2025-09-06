@@ -1,5 +1,5 @@
 {
-  "message": "Okay, I have created a 2-day trip to Switzerland from London for you and your travel partner. The trip starts on July 9, 2025, and ends on July 11, 2025. You will be visiting Lucerne and Interlaken.",
+  "message": "Okay, I have created a 4-day trip to Switzerland from America for you. The trip starts on July 9, 2025, and ends on July 13, 2025. You will be visiting Zurich, Lucerne, Interlaken, and Bern.",
   "Requirement_options": [
     "low budget",
     "medium budget",
@@ -10,27 +10,156 @@
   "timestamp": "2024-07-04T17:19:39.365Z",
   "itinerary": {
     "overview": {
-      "start_location": "London",
-      "destination_location": "Multiple Cities",
-      "summary": "A 2-day trip to Switzerland visiting Lucerne and Interlaken.",
-      "duration_days": 2,
-      "people_count": 2,
+      "start_location": "America",
+      "destination_location": "Switzerland",
+      "summary": "A 4-day trip to Switzerland visiting Zurich, Lucerne, Interlaken, and Bern.",
+      "duration_days": 4,
+      "people_count": 1,
       "start_date": "2025-07-09",
-      "end_date": "2025-07-11",
+      "end_date": "2025-07-13",
       "image_urls": [
-        "https://www.myswitzerland.com/-/media/images/destinations/luzern-vierwaldstaettersee/pilatus/pilatus-imwinter_2070x1164.jpg?mw=960&q=80",
-        "https://www.myswitzerland.com/-/media/images/destinations/interlaken/jungfrauregion/jungfrauregion-winter-klein.jpg?mw=960&q=80"
+        "https://i.ibb.co/mCpWYktB/photobook-back-cover.jpg",
+        "https://i.ibb.co/qLv24J72/photobook-front-cover.jpg",
+        "https://i.ibb.co/84d01BxR/laura-college-K-Na5g-Cmh38-unsplash-jpg.jpg",
+        "https://i.ibb.co/k22ZRxSB/hans-jurgen-mager-Fbdr6g-XJBVY-unsplash-jpg.jpg",
+        "https://i.ibb.co/WNc1TzjV/edgar-n-KC772-R-qog-unsplash-jpg.jpg",
+        "https://i.ibb.co/fzSBjRQQ/victoria-shes-UC0-HZd-Uit-WY-unsplash-jpg.jpg",
+        "https://media-cdn.tripadvisor.com/media/photo-o/1b/69/e4/7b/familiy-suite.jpg",
+        "https://media-cdn.tripadvisor.com/media/photo-o/08/b8/0b/5a/lake-luzern.jpg",
+        "https://media-cdn.tripadvisor.com/media/photo-o/16/06/fc/95/pilatus-aussblick.jpg",
+        "https://media-cdn.tripadvisor.com/media/photo-o/10/36/a7/a0/harder-kulm.jpg"
       ],
-      "Estimated_overall_cost": 1500
+      "Estimated_overall_cost": 2500
     },
     "Cities": [
       {
         "travel": {
-          "from": "London",
-          "to": "Lucerne",
-          "estimate_time": 6,
-          "estimate_price": 150,
+          "from": "America",
+          "to": "Zurich",
+          "estimate_time": 8,
+          "estimate_price": 800,
           "option": "flight"
+        },
+        "Accomodation": {
+          "name": "Baur au Lac",
+          "description": "Luxury hotel in a peaceful garden setting near Lake Zurich and the financial district. Offers elegant rooms, fine dining, a spa, and attentive service. Convenient for exploring the city and enjoying lakeside views.",
+          "address": "Talstrasse 1, Zurich 8001 Switzerland",
+          "geocode": {
+            "latitude": 47.367,
+            "longitude": 8.539
+          },
+          "rating": 4.5,
+          "review_count": 790,
+          "phone": "+41 44 220 50 20",
+          "amenities": [
+            "Room service",
+            "Restaurant",
+            "Pets Allowed",
+            "Wheelchair access",
+            "Internet",
+            "Free Internet",
+            "Bar/Lounge",
+            "Wifi",
+            "Free Wifi",
+            "Suites",
+            "Dry Cleaning",
+            "Meeting rooms",
+            "Non-smoking rooms",
+            "Laundry Service",
+            "Banquet Room",
+            "Air conditioning",
+            "Family Rooms",
+            "Multilingual Staff",
+            "Accessible rooms",
+            "Minibar"
+          ],
+          "price": {
+            "amount": 800,
+            "currency": "USD"
+          },
+          "guests": 2,
+          "image_urls": [
+            "https://media-cdn.tripadvisor.com/media/photo-o/1b/69/e4/7b/familiy-suite.jpg",
+            "https://media-cdn.tripadvisor.com/media/photo-o/0c/f4/96/e9/bolero-restaurante.jpg",
+            "https://media-cdn.tripadvisor.com/media/photo-o/1a/3f/c3/75/cascada-hotel.jpg"
+          ],
+          "booking_url": "https://www.tripadvisor.com/Hotel_Review-g188113-d195458-Reviews-Baur_au_Lac-Zurich.html"
+        },
+        "days": [
+          {
+            "title": "Arrival in Zurich and Old Town Exploration",
+            "date": "2025-07-09",
+            "description": "Arrive in Zurich, check into the hotel, and explore the charming Old Town.",
+            "day_number": "Day 1",
+            "activities": [
+              {
+                "tag": "attraction",
+                "title": "Lake Zurich",
+                "description": "Lake Zurich offers a peaceful and relaxing environment with beautiful views, perfect for a summer evening. It is camera-friendly and recommended for visitors seeking a tranquil experience.",
+                "minimum_duration": "1-2 hours",
+                "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d285099-Reviews-Lake_Zurich-Zurich.html",
+                "address": "Zurich Switzerland",
+                "NumberOfReview": 6123,
+                "Ratings": 4.5,
+                "geocode": {
+                  "latitude": 47.3769,
+                  "longitude": 8.5417
+                },
+                "image_urls": [
+                  "https://media-cdn.tripadvisor.com/media/photo-o/0b/4f/65/c8/photo1jpg.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/97/caption.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/96/caption.jpg"
+                ]
+              },
+              {
+                "tag": "attraction",
+                "title": "Old Town",
+                "description": "Old Town features cobblestone streets, shops, and many fountains, offering a fun walking experience. Visitors can easily get lost in the neighborhoods, but it adds to the charm.",
+                "minimum_duration": "1-2 hours",
+                "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196025-Reviews-Old_Town-Zurich.html",
+                "address": "Zurich Switzerland",
+                "NumberOfReview": 6399,
+                "Ratings": 4.5,
+                "geocode": {
+                  "latitude": 47.3769,
+                  "longitude": 8.5417
+                },
+                "image_urls": [
+                  "https://media-cdn.tripadvisor.com/media/photo-o/08/b8/0b/5a/lake-luzern.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/7a/caption.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/74/caption.jpg"
+                ]
+              },
+              {
+                "tag": "attraction",
+                "title": "Uetliberg",
+                "description": "Uetliberg offers spectacular views over the city and hiking possibilities. Note that train services may involve replacement buses, such as Route EV1 and EV2, until October 2025.",
+                "minimum_duration": "1-2 hours",
+                "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196024-Reviews-Uetliberg-Zurich.html",
+                "address": "Zurich Switzerland",
+                "NumberOfReview": 2574,
+                "Ratings": 4.5,
+                "geocode": {
+                  "latitude": 47.3769,
+                  "longitude": 8.5417
+                },
+                "image_urls": [
+                  "https://media-cdn.tripadvisor.com/media/photo-o/16/06/fc/95/pilatus-aussblick.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f6/caption.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f5/caption.jpg"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "travel": {
+          "from": "Zurich",
+          "to": "Lucerne",
+          "estimate_time": 1,
+          "estimate_price": 30,
+          "option": "train"
         },
         "Accomodation": {
           "name": "Cascada Boutique Hotel",
@@ -80,9 +209,9 @@
         "days": [
           {
             "title": "Arrival in Lucerne and Old Town Exploration",
-            "date": "2025-07-09",
+            "date": "2025-07-10",
             "description": "Arrive in Lucerne, check into the hotel, and explore the charming Old Town.",
-            "day_number": "Day 1",
+            "day_number": "Day 2",
             "activities": [
               {
                 "tag": "attraction",
@@ -139,6 +268,44 @@
                   "https://media-cdn.tripadvisor.com/media/photo-o/16/06/fc/95/pilatus-aussblick.jpg",
                   "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f6/caption.jpg",
                   "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f5/caption.jpg"
+                ]
+              },
+              {
+                "tag": "attraction",
+                "title": "Chapel Bridge",
+                "description": "The Chapel Bridge is a covered wooden footbridge spanning the river Reuss diagonally in the city of Lucerne in central Switzerland. Named after the nearby St. Peter's Chapel, the bridge is unique in containing a number of interior paintings dating back to the 17th century, although many of them were destroyed along with a larger part of the centuries-old bridge in a 1993 fire.",
+                "minimum_duration": "1-2 hours",
+                "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188064-d195605-Reviews-Chapel_Bridge-Lucerne.html",
+                "address": "Kapellbrucke, Lucerne Switzerland",
+                "NumberOfReview": 6451,
+                "Ratings": 4.5,
+                "geocode": {
+                  "latitude": 47.0514,
+                  "longitude": 8.3074
+                },
+                "image_urls": [
+                  "https://media-cdn.tripadvisor.com/media/photo-o/0b/4f/65/c8/photo1jpg.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/97/caption.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/96/caption.jpg"
+                ]
+              },
+              {
+                "tag": "attraction",
+                "title": "Lion Monument",
+                "description": "The Lion Monument, or the Lion of Lucerne, is a rock relief in Lucerne, Switzerland, designed by Bertel Thorvaldsen and hewn in 1820–21 by Lukas Ahorn. It commemorates the Swiss Guards who were massacred in 1792 during the French Revolution, when revolutionaries stormed the Tuileries Palace in Paris.",
+                "minimum_duration": "1-2 hours",
+                "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188064-d195611-Reviews-Lion_Monument-Lucerne.html",
+                "address": "Denkmalstrasse 4, Lucerne 6002 Switzerland",
+                "NumberOfReview": 4619,
+                "Ratings": 4.5,
+                "geocode": {
+                  "latitude": 47.058,
+                  "longitude": 8.311
+                },
+                "image_urls": [
+                  "https://media-cdn.tripadvisor.com/media/photo-o/08/b8/0b/5a/lake-luzern.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/7a/caption.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/74/caption.jpg"
                 ]
               }
             ]
@@ -197,9 +364,9 @@
         "days": [
           {
             "title": "Adventure in Interlaken",
-            "date": "2025-07-10",
+            "date": "2025-07-11",
             "description": "Travel to Interlaken and experience the adventure capital of Switzerland.",
-            "day_number": "Day 2",
+            "day_number": "Day 3",
             "activities": [
               {
                 "tag": "activity",
@@ -211,8 +378,8 @@
                 "NumberOfReview": 1590,
                 "Ratings": 5.0,
                 "geocode": {
-                  "latitude": 0.0,
-                  "longitude": 0.0
+                  "latitude": 46.6885,
+                  "longitude": 7.8635
                 },
                 "image_urls": [
                   "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/0a/8f/8b/f2.jpg",
@@ -256,6 +423,146 @@
                   "https://media-cdn.tripadvisor.com/media/photo-o/20/fe/8a/0a/outdoorch.jpg",
                   "https://media-cdn.tripadvisor.com/media/photo-o/02/1c/97/96/canyoning-ticino-expedition.jpg",
                   "https://media-cdn.tripadvisor.com/media/photo-o/2f/8a/c6/8d/scenic-e-bike-tour-interlaken.jpg"
+                ]
+              },
+              {
+                "tag": "attraction",
+                "title": "Jungfraujoch",
+                "description": "Jungfraujoch is a saddle in the Bernese Alps, connecting the two four-thousander peaks Jungfrau and Mönch, at an elevation of 3,466 metres above sea level. It is the site of the highest railway station in Europe.",
+                "minimum_duration": "3-4 hours",
+                "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188081-d592306-Reviews-Jungfraujoch-Interlaken_Bernese_Oberland_Canton_of_Bern.html",
+                "address": "Jungfraujoch Switzerland",
+                "NumberOfReview": 4185,
+                "Ratings": 4.5,
+                "geocode": {
+                  "latitude": 46.547,
+                  "longitude": 7.979
+                },
+                "image_urls": [
+                  "https://media-cdn.tripadvisor.com/media/photo-o/10/36/a7/a0/harder-kulm.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/12/b1/d9/3b/harder-kulm.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/12/b1/d9/35/harder-kulm.jpg"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "travel": {
+          "from": "Interlaken",
+          "to": "Bern",
+          "estimate_time": 1,
+          "estimate_price": 30,
+          "option": "train"
+        },
+        "Accomodation": {
+          "name": "Bellevue Palace Bern",
+          "description": "Centrally located in Bern's old town near shops, dining, and historic sites. Offers spacious rooms, some with balconies, rooftop bar with city views, parking discounts, and in-room amenities like coffee machines.",
+          "address": "Kochergasse 3-5, Bern 3011 Switzerland",
+          "geocode": {
+            "latitude": 46.947,
+            "longitude": 7.447
+          },
+          "rating": 4.5,
+          "review_count": 1422,
+          "phone": "+41 31 320 45 45",
+          "amenities": [
+            "Room service",
+            "Restaurant",
+            "Pets Allowed",
+            "Wheelchair access",
+            "Internet",
+            "Free Internet",
+            "Bar/Lounge",
+            "Wifi",
+            "Free Wifi",
+            "Suites",
+            "Dry Cleaning",
+            "Meeting rooms",
+            "Non-smoking rooms",
+            "Laundry Service",
+            "Banquet Room",
+            "Air conditioning",
+            "Family Rooms",
+            "Multilingual Staff",
+            "Accessible rooms",
+            "Minibar"
+          ],
+          "price": {
+            "amount": 400,
+            "currency": "USD"
+          },
+          "guests": 2,
+          "image_urls": [
+            "https://media-cdn.tripadvisor.com/media/photo-o/1b/69/e4/7b/familiy-suite.jpg",
+            "https://media-cdn.tripadvisor.com/media/photo-o/0c/f4/96/e9/bolero-restaurante.jpg",
+            "https://media-cdn.tripadvisor.com/media/photo-o/1a/3f/c3/75/cascada-hotel.jpg"
+          ],
+          "booking_url": "https://www.tripadvisor.com/Hotel_Review-g188052-d229313-Reviews-Bellevue_Palace_Bern-Bern_Bern_Mittelland_District_Canton_of_Bern.html"
+        },
+        "days": [
+          {
+            "title": "Sightseeing in Bern",
+            "date": "2025-07-12",
+            "description": "Travel to Bern and explore the capital's historic sites.",
+            "day_number": "Day 4",
+            "activities": [
+              {
+                "tag": "attraction",
+                "title": "Old City",
+                "description": "The whole of the city of Bern is just incredible. Every street is a delight with amazing buildings and a huge number of lovely fountains. Each one is different and has a story to tell. The cobbled streets are lovely to just walk around and enjoy finding what you can see.",
+                "minimum_duration": "1-2 hours",
+                "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188052-d645737-Reviews-Old_City-Bern_Bern_Mittelland_District_Canton_of_Bern.html",
+                "address": "Bern Switzerland",
+                "NumberOfReview": 4927,
+                "Ratings": 5.0,
+                "geocode": {
+                  "latitude": 46.947,
+                  "longitude": 7.447
+                },
+                "image_urls": [
+                  "https://media-cdn.tripadvisor.com/media/photo-o/0b/4f/65/c8/photo1jpg.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/97/caption.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/96/caption.jpg"
+                ]
+              },
+              {
+                "tag": "attraction",
+                "title": "Rosengarten",
+                "description": "The Rosengarten has a beautiful view of Bern. The gardens are a little underwhelming, pretty, but nothing spectacular. There is also a restaurant at the top, which was good, again, nothing amazing. It's a nice place to go on a beautiful day, but not a must see in Bern.",
+                "minimum_duration": "1-2 hours",
+                "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188052-d314751-Reviews-Rosengarten-Bern_Bern_Mittelland_District_Canton_of_Bern.html",
+                "address": "Bern Switzerland",
+                "NumberOfReview": 1725,
+                "Ratings": 4.5,
+                "geocode": {
+                  "latitude": 46.947,
+                  "longitude": 7.447
+                },
+                "image_urls": [
+                  "https://media-cdn.tripadvisor.com/media/photo-o/08/b8/0b/5a/lake-luzern.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/7a/caption.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/74/caption.jpg"
+                ]
+              },
+              {
+                "tag": "attraction",
+                "title": "Zytglogge",
+                "description": "Zytglogge tower is a captivating blend of medieval engineering and astronomical brilliance right in the middle of the old town of Bern. This tower is fairly old as it was built in the 13th century. We were mesmerized by the intricate astronomical clock, which comes alive every hour with its whimsical mechanical figures. A must see, if you exploring Bern, especially for history lovers.",
+                "minimum_duration": "1-2 hours",
+                "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188052-d195610-Reviews-Zytglogge-Bern_Bern_Mittelland_District_Canton_of_Bern.html",
+                "address": "Bern Switzerland",
+                "NumberOfReview": 1655,
+                "Ratings": 4.0,
+                "geocode": {
+                  "latitude": 46.947,
+                  "longitude": 7.447
+                },
+                "image_urls": [
+                  "https://media-cdn.tripadvisor.com/media/photo-o/16/06/fc/95/pilatus-aussblick.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f6/caption.jpg",
+                  "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f5/caption.jpg"
                 ]
               }
             ]
