@@ -13,7 +13,14 @@ interface GoogleUser {
   family_name: string
   // Backend fields (added after authentication)
   token?: string
-  userId?: string
+  userId?: number  // Changed to number to match database
+  // Additional database fields
+  first_name?: string
+  last_name?: string
+  profile_picture?: string
+  created_at?: string
+  updated_at?: string
+  google_id?: string
 }
 
 interface UseGoogleAuthReturn {

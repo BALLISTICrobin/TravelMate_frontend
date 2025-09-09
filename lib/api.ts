@@ -14,9 +14,31 @@ import {
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081';
 const INTERNAL_API_BASE = '/api';
 
+// Timeout Configuration
+const DEFAULT_TIMEOUT_MS = 600000; // 10 minutes
+
 interface ApiRequestConfig {
   useAuth?: boolean;
   useInternal?: boolean;
+  timeoutMs?: number;
+}
+
+// Helper function to fetch with timeout
+async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs: number = DEFAULT_TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  const finalOptions: RequestInit = {
+    ...options,
+    signal: controller.signal,
+  };
+
+  try {
+    const response = await fetch(url, finalOptions);
+    return response;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 class ApiClient {
@@ -58,14 +80,15 @@ class ApiClient {
   ): Promise<T> {
     const url = this.getUrl(endpoint, config);
     const headers = this.getHeaders(config);
+    const timeoutMs = config.timeoutMs || DEFAULT_TIMEOUT_MS;
 
-    const response = await fetch(url, {
+    const response = await fetchWithTimeout(url, {
       ...options,
       headers: {
         ...headers,
         ...options.headers,
       },
-    });
+    }, timeoutMs);
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -173,14 +196,14 @@ export class TripAIService {
       // Use internal route for travel agent chat
       const url = typeof window !== 'undefined' ? '/api/travel-agent/chat' : `${API_BASE_URL}/api/travel-agent/chat`;
       
-      const response = await fetch(url, {
+      const response = await fetchWithTimeout(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           ...this.api.getHeaders({ useAuth: true }),
         },
         body: JSON.stringify(request),
-      });
+      }, DEFAULT_TIMEOUT_MS); // 10 minutes timeout
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -189,6 +212,9 @@ export class TripAIService {
       return await response.json();
     } catch (error) {
       console.error('Error in chat:', error);
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new Error('Request timed out. The travel planning service is taking longer than expected. Please try again.');
+      }
       throw new Error('Failed to chat with travel agent. Please try again.');
     }
   }

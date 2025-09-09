@@ -1,0 +1,193 @@
+Detailed Backend API Endpoints for Frontend Integration
+Base URL
+http://localhost:8081/api/chat
+1. Create New Session
+Endpoint
+POST /sessions
+Request Headers
+json{
+  "Content-Type": "application/json",
+  "Accept": "*/*"
+}
+Request Body
+json{
+  "userId": 1,
+  "sessionId": "session_123"
+}
+Success Response (200)
+json{
+  "id": 2,
+  "sessionId": "session_123",
+  "userId": 1,
+  "createdAt": "2025-09-09T22:19:27.038685",
+  "messageCount": 0
+}
+
+
+2. Send Message
+Endpoint
+POST /messages
+Request Headers
+json{
+  "Content-Type": "application/json",
+  "Accept": "*/*"
+}
+Request Body
+json{
+  "sessionId": "session_123",
+  "userId": 1,
+  "message": "Plan a 1-day trip to London from bangladesh low budget solo"
+}
+
+Success Response (200)
+
+{
+  "id": 26,
+  "conversationId": 2,
+  "sessionId": "session_123",
+  "messageType": "assistant",
+  "rawData": "{\"response\":{\"Requirement_options\":[\"1 day\",\"London\",\"Low Budget\",\"1 person\"],\"intent\":\"trip_planning\",\"itinerary\":{\"Cities\":[{\"Accomodation\":{\"address\":\"Bath Road, Heathrow Airport, London, UK\",\"amenities\":[\"Free Wi-Fi\",\"Restaurant\",\"Bar\"],\"booking_url\":\"https://www.booking.com/hotel/gb/ibislondonheathrowairport.en-gb.html\",\"description\":\"Budget-friendly hotel near Heathrow Airport\",\"geocode\":{\"latitude\":51.47,\"longitude\":-0.4543},\"guests\":1,\"image_urls\":[\"https://www.ahstatic.com/photos/0794_ho_00_p_1024x768.jpg\",\"https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/d5/6c/cb/ibis-london-heathrow.jpg?w=900&h=500&s=1\"],\"name\":\"Ibis London Heathrow Airport\",\"phone\":\"+44 20 8759 4888\",\"price\":{\"amount\":70,\"currency\":\"USD\"},\"rating\":7.4,\"review_count\":1000},\"days\":[{\"activities\":[{\"NumberOfReview\":5000,\"Ratings\":4.5,\"address\":\"Thorpe Park Resort, Staines Road, Chertsey, Surrey KT16 8PN, UK\",\"booking_url\":\"https://www.thorpepark.com/\",\"description\":\"Theme park with thrilling rides.\",\"geocode\":{\"latitude\":51.4054,\"longitude\":-0.5195},\"image_urls\":[\"https://missionthemepark.home.blog/wp-content/uploads/2020/11/124172199_1093203001123814_3129288588582114507_n.jpg?w=1400\",\"https://i0.wp.com/www.themepark247.com/wp-content/uploads/2020/05/Thorpe-Park-Guide.jpg?fit=1000%2C460&ssl=1\"],\"minimum_duration\":\"4 hours\",\"tag\":\"activity\",\"title\":\"Thorpe Park\"},{\"NumberOfReview\":2500,\"Ratings\":4.4,\"address\":\"Brooklands Road, Weybridge, Surrey KT13 0QN, UK\",\"booking_url\":\"https://www.brooklandsmuseum.com/\",\"description\":\"Museum of motor transport and aviation.\",\"geocode\":{\"latitude\":51.3575,\"longitude\":-0.4746},\"image_urls\":[\"https://upload.wikimedia.org/wikipedia/commons/d/d9/The_Club_House_Brooklands_-_geograph.org.uk_-_473347.jpg\",\"https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2f/5f/7b/94/discover-the-original.jpg?w=1200&h=-1&s=1\"],\"minimum_duration\":\"3 hours\",\"tag\":\"museum\",\"title\":\"Brooklands Museum\"},{\"NumberOfReview\":7000,\"Ratings\":4.7,\"address\":\"Royal Botanic Gardens, Kew, Richmond, Surrey TW9 3AB, UK\",\"booking_url\":\"https://www.kew.org/\",\"description\":\"Royal Botanic Gardens.\",\"geocode\":{\"latitude\":51.4844,\"longitude\":-0.2948},\"image_urls\":[\"https://upload.wikimedia.org/wikipedia/commons/d/d1/Kew_Gardens_Palm_House%2C_London_-_July_2009.jpg\",\"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Kew_Gardens_Temperate_House_from_the_Pagoda_-_geograph.org.uk_-_227173.jpg/500px-Kew_Gardens_Temperate_House_from_the_Pagoda_-_geograph.org.uk_-_227173.jpg\"],\"minimum_duration\":\"4 hours\",\"tag\":\"garden\",\"title\":\"Kew Gardens\"}],\"date\":\"2024-11-10\",\"day_number\":\"Day 1\",\"description\":\"Arrive in London, check into your hotel, and explore attractions near Heathrow.\",\"title\":\"Arrival and Heathrow Exploration\"}],\"travel\":{\"estimate_price\":298,\"estimate_time\":12,\"from\":\"Dhaka, Bangladesh\",\"option\":\"flight\",\"to\":\"London, UK\"}}],\"overview\":{\"Estimated_overall_cost\":450,\"destination_location\":\"London\",\"duration_days\":1,\"end_date\":\"2024-11-10\",\"image_urls\":[\"https://upload.wikimedia.org/wikipedia/commons/d/d5/Heathrow_airport_control_tower.jpg\",\"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/London_Heathrow_Airport_Terminal_5_aerial_view.jpg/800px-London_Heathrow_Airport_Terminal_5_aerial_view.jpg\"],\"people_count\":1,\"start_date\":\"2024-11-10\",\"start_location\":\"Dhaka, Bangladesh\",\"summary\":\"A quick 1-day trip to London from Bangladesh, focusing on attractions near Heathrow.\"}},\"message\":\"Here's your 1-day trip plan to London from Bangladesh! Due to the short duration and travel time, the itinerary focuses on attractions near Heathrow Airport. This includes options like Thorpe Park, Brooklands Museum, and Kew Gardens. Remember to book your flight and hotel in advance to secure the best prices. Have a great trip!\",\"sessionId\":\"session_20250909_230242\",\"timestamp\":\"2024-11-09T16:43:22Z\"}}",
+  "timestamp": "2025-09-09T23:03:17.7211485"
+}
+
+
+
+
+
+
+
+
+curl -X 'POST' \
+  'http://localhost:8081/api/chat/messages' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "sessionId": "session_123",
+  "userId": 1,
+  "message": "How are you ?"
+}'
+
+200	
+Response body
+Download
+{
+  "id": 18,
+  "conversationId": 2,
+  "sessionId": "session_123",
+  "messageType": "assistant",
+  "rawData": "{\"response\":{\"Requirement_options\":[],\"intent\":\"general_conversation\",\"itinerary\":{},\"message\":\"I'm doing great! How about you? Before creating your itinerary, I need some information.  Where are you planning to go, what is your start location, how many days, group size, and budget range?\",\"sessionId\":\"session_20250909_165531\",\"timestamp\":\"2024-01-24T02:30:00Z\"}}",
+  "timestamp": "2025-09-09T22:55:34.5658236"
+}
+
+
+
+
+
+3.Curl  GET
+/api/chat/users/{userId}/conversations
+Get user conversations
+
+curl -X 'GET' \
+  'http://localhost:8081/api/chat/users/1/conversations' \
+  -H 'accept: */*'
+Request URL
+http://localhost:8081/api/chat/users/1/conversations
+Server response
+Code	Details
+200	
+Response body
+Download
+[
+  {
+    "id": 3,
+    "sessionId": "session_124",
+    "userId": 1,
+    "createdAt": "2025-09-09T22:26:33.271306",
+    "messageCount": 0
+  },
+  {
+    "id": 2,
+    "sessionId": "session_123",
+    "userId": 1,
+    "createdAt": "2025-09-09T22:19:27.038685",
+    "messageCount": 6
+  }
+]
+
+
+
+4.Curl
+
+curl -X 'GET' \
+  'http://localhost:8081/api/chat/users/1/sessions/session_123/messages' \
+  -H 'accept: */*'
+Request URL
+http://localhost:8081/api/chat/users/1/sessions/session_123/messages
+Server response
+Code	Details
+200	
+Response body
+Download
+[
+  {
+    "id": 11,
+    "conversationId": 2,
+    "sessionId": "session_123",
+    "messageType": "user",
+    "rawData": "{\"message\": \"Plan a 1-day trip to Paris from bangladesh low budget solo\", \"timestamp\": \"2025-09-09T22:20:52.587599700\"}",
+    "timestamp": "2025-09-09T22:20:52.617037"
+  },
+  {
+    "id": 12,
+    "conversationId": 2,
+    "sessionId": "session_123",
+    "messageType": "assistant",
+    "rawData": "{\"response\": {\"intent\": \"trip_planning\", \"message\": \"Here is your 1-day solo trip plan to Paris from Dhaka on a low budget. The estimated cost is around $658, including flights and accommodation. You'll visit the Eiffel Tower, Louvre Museum, and Sacré-Cœur Basilica, all accessible via public transport. Enjoy your trip!\", \"itinerary\": {\"Cities\": [{\"days\": [{\"date\": \"2025-09-10\", \"title\": \"Day 1: Parisian Adventure\", \"activities\": [{\"tag\": \"landmark\", \"title\": \"Eiffel Tower\", \"Ratings\": 4.5, \"address\": \"Champ de Mars, 5 Avenue Anatole France, 75007 Paris, France\", \"geocode\": {\"latitude\": 48.8584, \"longitude\": 2.2945}, \"image_urls\": [\"https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/330px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg\", \"https://www.aparisguide.com/eiffeltower/eiffel-tower003.jpg\"], \"booking_url\": \"https://www.toureiffel.paris/en\", \"description\": \"Visit the iconic Eiffel Tower and enjoy panoramic views of Paris. Consider pre-booking tickets to avoid long queues.\", \"NumberOfReview\": 100000, \"minimum_duration\": \"3 hours\"}, {\"tag\": \"museum\", \"title\": \"Louvre Museum\", \"Ratings\": 4.6, \"address\": \"Rue de Rivoli, 75001 Paris, France\", \"geocode\": {\"latitude\": 48.8606, \"longitude\": 2.3376}, \"image_urls\": [\"https://api-www.louvre.fr/sites/default/files/2021-01/cour-napoleon-et-pyramide_1.jpg\"], \"booking_url\": \"https://www.louvre.fr/en\", \"description\": \"Explore the world-renowned Louvre Museum and see masterpieces like the Mona Lisa. Free entry on certain days or evenings; check the schedule in advance.\", \"NumberOfReview\": 80000, \"minimum_duration\": \"3 hours\"}, {\"tag\": \"religious\", \"title\": \"Sacré-Cœur Basilica\", \"Ratings\": 4.7, \"address\": \"35 Rue du Chevalier de la Barre, 75018 Paris, France\", \"geocode\": {\"latitude\": 48.8867, \"longitude\": 2.3431}, \"image_urls\": [\"https://upload.wikimedia.org/wikipedia/commons/c/c5/Le_sacre_coeur.jpg\"], \"booking_url\": \"https://www.sacre-coeur-montmartre.com/english/\", \"description\": \"Visit the Sacré-Cœur Basilica in Montmartre and enjoy stunning views of the city. Entry to the basilica is free.\", \"NumberOfReview\": 50000, \"minimum_duration\": \"2 hours\"}], \"day_number\": \"Day 1\", \"description\": \"Explore iconic landmarks and enjoy the Parisian atmosphere.\"}], \"travel\": {\"to\": \"Paris, France\", \"from\": \"Dhaka, Bangladesh\", \"option\": \"flight\", \"estimate_time\": 12, \"estimate_price\": 642}, \"Accomodation\": {\"name\": \"The People Belleville\", \"phone\": \"+33 1 83 94 63 10\", \"price\": {\"amount\": 16, \"currency\": \"USD\"}, \"guests\": 1, \"rating\": 4.0, \"address\": \"61 Rue de Belleville, 75019 Paris, France\", \"geocode\": {\"latitude\": 48.8738, \"longitude\": 2.3731}, \"amenities\": [\"Free Wi-Fi\", \"Shared kitchen\", \"Lounge\", \"Breakfast available\"], \"image_urls\": [\"https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/a3/45/7a/the-people-paris-belleville.jpg?w=700&h=-1&s=1\"], \"booking_url\": \"https://www.tripadvisor.com/Hotel_Review-g187147-d19977861-Reviews-The_People_Paris_Belleville-Paris_Ile_de_France.html\", \"description\": \"A budget-friendly hostel in Belleville, Paris.\", \"review_count\": 500}}], \"overview\": {\"summary\": \"A 1-day solo trip to Paris from Dhaka on a low budget, focusing on iconic landmarks and free activities.\", \"end_date\": \"2025-09-10\", \"image_urls\": [\"https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/330px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg\", \"https://api-www.louvre.fr/sites/default/files/2021-01/cour-napoleon-et-pyramide_1.jpg\", \"https://upload.wikimedia.org/wikipedia/commons/c/c5/Le_sacre_coeur.jpg\"], \"start_date\": \"2025-09-10\", \"people_count\": 1, \"duration_days\": 1, \"start_location\": \"Dhaka\", \"destination_location\": \"Paris\", \"Estimated_overall_cost\": 658}}, \"sessionId\": \"session_20250909_162125\", \"timestamp\": \"2024-07-08T12:00:00Z\", \"Requirement_options\": [\"1-day trip\", \"Paris\", \"Low budget\", \"Solo traveler\"]}}",
+    "timestamp": "2025-09-09T22:21:51.525029"
+  },
+  {
+    "id": 13,
+    "conversationId": 2,
+    "sessionId": "session_123",
+    "messageType": "user",
+    "rawData": "{\"message\": \"Whats the weather now in texas arlington?\", \"timestamp\": \"2025-09-09T22:24:21.902859400\"}",
+    "timestamp": "2025-09-09T22:24:21.911226"
+  },
+  {
+    "id": 14,
+    "conversationId": 2,
+    "sessionId": "session_123",
+    "messageType": "assistant",
+    "rawData": "{\"error\": true, \"message\": \"Server error: 502 Bad Gateway on POST request for \\\"https://travel-planner-agent-j9f3.onrender.com/travel\\\": [no body]\", \"timestamp\": 1757435094163, \"statusCode\": 502}",
+    "timestamp": "2025-09-09T22:24:54.327091"
+  },
+  {
+    "id": 15,
+    "conversationId": 2,
+    "sessionId": "session_123",
+    "messageType": "user",
+    "rawData": "{\"message\": \"How are you ?\", \"timestamp\": \"2025-09-09T22:25:22.243393600\"}",
+    "timestamp": "2025-09-09T22:25:22.243394"
+  },
+  {
+    "id": 16,
+    "conversationId": 2,
+    "sessionId": "session_123",
+    "messageType": "assistant",
+    "rawData": "{\"response\": {\"intent\": \"general_conversation\", \"message\": \"I'm doing great! How about you? Where are you planning to go?\", \"itinerary\": {}, \"sessionId\": \"session_20250909_162522\", \"timestamp\": \"2024-01-27T17:31:52Z\", \"Requirement_options\": []}}",
+    "timestamp": "2025-09-09T22:25:24.520097"
+  }
+]
+
+
+5. Curl
+
+curl -X 'DELETE' \
+  'http://localhost:8081/api/chat/users/1/sessions/session_124' \
+  -H 'accept: */*'
+Request URL
+http://localhost:8081/api/chat/users/1/sessions/session_124
+Server response
+Code	Details
+200	
+Response headers
