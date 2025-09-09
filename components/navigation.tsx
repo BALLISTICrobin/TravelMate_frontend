@@ -22,7 +22,7 @@ export function Navigation() {
     { href: "/image-search", label: "Image Search", icon: Camera },
     { href: "/crime-heatmap", label: "Crime Heatmap", icon: Map },
     { href: "/disaster_forecaster", label: "Disaster Risk", icon: CloudDrizzle },
-    { href: "/vlog_gen", label: "Upload Media" },
+    { href: "/vlog_gen", label: "Vlog Generator", icon: Camera },
   ]
 
   return (

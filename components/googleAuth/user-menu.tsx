@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { User, Settings, LogOut, MapPin, Heart, BookOpen } from "lucide-react"
+import { User, Settings, LogOut, MapPin, Heart, BookOpen, Video } from "lucide-react"
 import { useGoogleAuth } from "@/hooks/use-google-auth"
 
 export function UserMenu() {
@@ -87,6 +87,17 @@ export function UserMenu() {
           <span className="text-sm">My Photobooks</span>
         </DropdownMenuItem>
         
+        <DropdownMenuItem 
+          className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors"
+          onClick={() => {
+            router.push('/view_vlog')
+            setIsOpen(false)
+          }}
+        >
+          <Video className="mr-3 h-4 w-4 text-gray-500" />
+          <span className="text-sm">Your Vlogs</span>
+        </DropdownMenuItem>
+
         <DropdownMenuItem className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors">
           <Heart className="mr-3 h-4 w-4 text-gray-500" />
           <span className="text-sm">Saved Places</span>
@@ -101,7 +112,7 @@ export function UserMenu() {
         
         <DropdownMenuItem 
           className="cursor-pointer rounded-lg p-3 hover:bg-red-50 focus:bg-red-50 text-red-600 focus:text-red-600 transition-colors"
-          onClick={signOut}
+          onClick={() => signOut()}
         >
           <LogOut className="mr-3 h-4 w-4" />
           <span className="text-sm">Sign Out</span>
