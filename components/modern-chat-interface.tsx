@@ -68,6 +68,27 @@ export function ModernChatInterface() {
   const inputRef = useRef<HTMLInputElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  // Check for return session ID from URL params
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search)
+      const sessionParam = urlParams.get('session')
+      if (sessionParam) {
+        // Remove the session param from URL
+        window.history.replaceState({}, '', '/chat')
+        // Load the specific session
+        loadSession(sessionParam)
+      }
+    }
+  }, [])
+
+  // Store active session ID in sessionStorage
+  useEffect(() => {
+    if (activeSessionId) {
+      sessionStorage.setItem('activeSessionId', activeSessionId)
+    }
+  }, [activeSessionId])
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }
@@ -154,11 +175,11 @@ export function ModernChatInterface() {
   }
 
   const sendMessage = async (messageText?: string) => {
-  const baseText = messageText || inputValue.trim()
-  // Prepend attached image URL if present and not already in text
-  const text = attachedImageUrl ? `${attachedImageUrl} ${baseText}`.trim() : baseText
+    const baseText = messageText || inputValue.trim()
+    // Prepend attached image URL if present and not already in text
+    const text = attachedImageUrl ? `${attachedImageUrl} ${baseText}`.trim() : baseText
     if (!text) return
-  if (isUploadingImage) return
+    if (isUploadingImage) return
 
     // Create session if none exists
     let sessionId = activeSessionId
@@ -184,7 +205,7 @@ export function ModernChatInterface() {
 
     setMessages(prev => [...prev, userMessage])
     setInputValue("")
-  setAttachedImageUrl(null)
+    setAttachedImageUrl(null)
     setIsLoading(true)
 
     try {
@@ -269,9 +290,9 @@ export function ModernChatInterface() {
   const showEmptyState = !hasActiveSession || messages.length === 0
 
   return (
-    <div className="h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 flex overflow-hidden">
+    <div className="h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 flex overflow-hidden pt-16">
       {/* Desktop Sidebar - Always visible on desktop */}
-      <div className="hidden lg:block w-80 flex-shrink-0">
+      <div className="hidden lg:flex w-80 flex-shrink-0 h-full">
         <ChatSidebar
           isOpen={true}
           onToggle={() => {}} // No toggle needed for desktop
@@ -292,9 +313,9 @@ export function ModernChatInterface() {
       />
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col overflow-hidden h-full">
         {/* Fixed Header */}
-        <div className="bg-white/80 backdrop-blur-sm border-b border-purple-200/50 p-4 flex items-center justify-between flex-shrink-0">
+        <div className="bg-white/80 backdrop-blur-sm border-b border-purple-200/50 p-4 flex items-center justify-between flex-shrink-0 z-30">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
@@ -466,7 +487,7 @@ export function ModernChatInterface() {
           ) : (
             /* Active Chat Layout */
             <>
-              {/* Messages Area - Scrollable */}
+              {/* Messages Area - Scrollable only here */}
               <div className="flex-1 overflow-y-auto">
                 <div className="max-w-4xl mx-auto">
                   <AnimatePresence>
@@ -487,7 +508,7 @@ export function ModernChatInterface() {
               </div>
 
               {/* Fixed Input Area */}
-              <div className="border-t border-purple-200/50 bg-white/80 backdrop-blur-sm p-4 flex-shrink-0">
+              <div className="border-t border-purple-200/50 bg-white/80 backdrop-blur-sm p-4 flex-shrink-0 z-30">
                 <div className="max-w-4xl mx-auto">
                   <div className="relative">
                     {/* Hidden file input */}

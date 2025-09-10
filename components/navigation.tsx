@@ -18,11 +18,11 @@ export function Navigation() {
   const navItems = [
     { href: "/", label: "Home", icon: null },
     { href: "/chat", label: "Plan Trip", icon: Calendar },
-    { href: "/photobook", label: "Create Photobook", icon: Camera },
-    { href: "/image-search", label: "Image Search", icon: Camera },
-    { href: "/crime-heatmap", label: "Crime Heatmap", icon: Map },
+    { href: "/photobook", label: "Photobook", icon: Camera },
+    { href: "/image-search", label: "I Search", icon: Camera },
+    { href: "/crime-heatmap", label: "Crime Zone", icon: Map },
     { href: "/disaster_forecaster", label: "Disaster Risk", icon: CloudDrizzle },
-    { href: "/vlog_gen", label: "Upload Media" },
+    { href: "/vlog_gen", label: "Vlog" , icon: Camera },
   ]
 
   return (

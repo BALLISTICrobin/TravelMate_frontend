@@ -153,43 +153,47 @@ export function ChatSidebar({
         variants={sidebarVariants}
         animate={isOpen ? "open" : "closed"}
         className={cn(
-          "fixed left-0 top-0 h-full w-80 bg-white/95 backdrop-blur-xl border-r border-purple-200/50 z-50 lg:relative lg:translate-x-0",
+          "fixed left-0 w-80 bg-white/95 backdrop-blur-xl border-r border-purple-200/50 z-50",
+          // Mobile: full height from top, Desktop: account for navbar
+          "top-0 h-full lg:top-16 lg:h-[calc(100vh-4rem)]",
+          // Desktop: relative positioning, full height with flex column
+          "lg:relative lg:z-10 lg:left-auto lg:translate-x-0 lg:flex lg:flex-col lg:top-0 lg:h-full",
           "shadow-xl lg:shadow-none",
           className
         )}
       >
-        <div className="flex flex-col h-full">
-          {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-purple-200/50">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
-                <MessageSquare className="w-4 h-4 text-white" />
-              </div>
-              <h2 className="text-lg font-semibold text-gray-900">Chat Sessions</h2>
+        {/* Fixed Header Section */}
+        <div className="flex items-center justify-between p-6 border-b border-purple-200/50 flex-shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+              <MessageSquare className="w-4 h-4 text-white" />
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onToggle}
-              className="lg:hidden"
-            >
-              <X className="w-4 h-4" />
-            </Button>
+            <h2 className="text-lg font-semibold text-gray-900">Chat Sessions</h2>
           </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onToggle}
+            className="lg:hidden"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
 
-          {/* New Session Button */}
-          <div className="p-4">
-            <Button
-              onClick={onNewSession}
-              className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white shadow-lg hover:shadow-xl transition-all duration-300"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              New Chat
-            </Button>
-          </div>
+        {/* Fixed New Session Button */}
+        <div className="p-4 flex-shrink-0">
+          <Button
+            onClick={onNewSession}
+            className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            New Chat
+          </Button>
+        </div>
 
-          {/* Sessions List */}
-          <ScrollArea className="flex-1 px-4">
+        {/* Scrollable Sessions List - this is the only scrollable part */}
+        <div className="flex-1 overflow-hidden">
+          <ScrollArea className="h-full px-4">
             <div className="space-y-2">
               {loading ? (
                 // Loading skeleton
@@ -269,13 +273,13 @@ export function ChatSidebar({
               )}
             </div>
           </ScrollArea>
+        </div>
 
-          {/* Footer */}
-          <div className="p-4 border-t border-purple-200/50">
-            <p className="text-xs text-gray-400 text-center">
-              TravelMate AI Chat
-            </p>
-          </div>
+        {/* Fixed Footer */}
+        <div className="p-4 border-t border-purple-200/50 flex-shrink-0">
+          <p className="text-xs text-gray-400 text-center">
+            TravelMate AI Chat
+          </p>
         </div>
       </motion.div>
 

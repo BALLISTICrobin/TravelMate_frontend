@@ -1,0 +1,269 @@
+1. Photobook configuration 
+Responses
+Curl
+
+curl -X 'POST' \
+  'http://localhost:8081/api/photobook/config' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "enable_blur_detection": false,
+  "enable_similarity_removal": false,
+  "enable_saliency_crop": true
+}'
+Request URL
+http://localhost:8081/api/photobook/config
+Server response
+Code	Details
+200	
+Response body
+Download
+{
+  "status": "success",
+  "message": "Configuration updated successfully",
+  "current_config": {
+    "enable_blur_detection": false,
+    "enable_similarity_removal": false,
+    "enable_saliency_crop": true
+  }
+}
+
+
+
+2. Get current photobook configuration
+Curl
+
+curl -X 'GET' \
+  'http://localhost:8081/api/photobook/config' \
+  -H 'accept: */*'
+Request URL
+http://localhost:8081/api/photobook/config
+Server response
+Code	Details
+200	
+Response body
+Download
+{
+  "status": "success",
+  "message": "Current configuration retrieved",
+  "current_config": {
+    "enable_blur_detection": false,
+    "enable_similarity_removal": false,
+    "enable_saliency_crop": true
+  }
+}
+
+3. Generate photobook
+Responses
+Curl
+
+curl -X 'POST' \
+  'http://localhost:8081/api/photobook/process' \
+  -H 'accept: */*' \
+  -H 'X-User-ID: 1' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "days": {
+    "day1": {
+      "description": "An amazing trip to amazon jungle",
+      "image_urls": [
+        "https://i.ibb.co/zWZfG3vm/day1-cluster-1-single.jpg",
+        "https://i.ibb.co/WjWmXT9/day2-cluster-1-single.jpg"
+      ]
+    }
+  }
+}'
+Request URL
+http://localhost:8081/api/photobook/process
+Server response
+Code	Details
+200	
+Response body
+Download
+{
+  "status": "success",
+  "message": "Successfully processed 1 days with covers",
+  "results": {
+    "Front Cover": "https://i.ibb.co/spWfV2Bw/photobook-front-cover.jpg",
+    "days": [
+      {
+        "name": "day1",
+        "page_urls": [
+          "https://i.ibb.co/5xFR8pTB/day1-description.jpg",
+          "https://i.ibb.co/Hf3bBjqh/day1-cluster-0-single.jpg",
+          "https://i.ibb.co/KcWmDZLZ/day1-cluster-1-single.jpg",
+          "https://i.ibb.co/7NvrZkSd/blank-page.jpg"
+        ]
+      }
+    ],
+    "Back_cover": "https://i.ibb.co/QFZ0B7fs/photobook-back-cover.jpg"
+  }
+}
+
+
+4. get user photobooks 
+Responses
+Curl
+
+curl -X 'GET' \
+  'http://localhost:8081/api/photobook/user' \
+  -H 'accept: */*' \
+  -H 'X-User-ID: 1'
+Request URL
+http://localhost:8081/api/photobook/user
+Server response
+Code	Details
+200	
+Response body
+Download
+[
+  {
+    "id": 2,
+    "userId": "1",
+    "frontCoverUrl": "https://i.ibb.co/Fkr01YNM/photobook-front-cover.jpg",
+    "backCoverUrl": "https://i.ibb.co/TdSJhvw/photobook-back-cover.jpg",
+    "createdAt": "2025-09-10T15:00:58.400456",
+    "updatedAt": "2025-09-10T15:00:58.400456",
+    "days": [
+      {
+        "id": 2,
+        "name": "day1",
+        "description": null,
+        "createdAt": "2025-09-10T15:00:59.081061",
+        "pages": [
+          {
+            "id": 5,
+            "pageUrl": "https://i.ibb.co/B57BL1y2/day1-description.jpg",
+            "pageOrder": 1,
+            "createdAt": "2025-09-10T15:00:59.380946"
+          },
+          {
+            "id": 6,
+            "pageUrl": "https://i.ibb.co/p6RYC0Dm/day1-cluster-0-single.jpg",
+            "pageOrder": 2,
+            "createdAt": "2025-09-10T15:00:59.685357"
+          },
+          {
+            "id": 7,
+            "pageUrl": "https://i.ibb.co/35HKzrXH/day1-cluster-1-single.jpg",
+            "pageOrder": 3,
+            "createdAt": "2025-09-10T15:01:00.273066"
+          },
+          {
+            "id": 8,
+            "pageUrl": "https://i.ibb.co/JwRcPPpY/blank-page.jpg",
+            "pageOrder": 4,
+            "createdAt": "2025-09-10T15:01:00.872748"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 1,
+    "userId": "1",
+    "frontCoverUrl": "https://i.ibb.co/spWfV2Bw/photobook-front-cover.jpg",
+    "backCoverUrl": "https://i.ibb.co/QFZ0B7fs/photobook-back-cover.jpg",
+    "createdAt": "2025-09-10T14:52:04.263243",
+    "updatedAt": "2025-09-10T14:52:04.263243",
+    "days": [
+      {
+        "id": 1,
+        "name": "day1",
+        "description": null,
+        "createdAt": "2025-09-10T14:52:05.12083",
+        "pages": [
+          {
+            "id": 1,
+            "pageUrl": "https://i.ibb.co/5xFR8pTB/day1-description.jpg",
+            "pageOrder": 1,
+            "createdAt": "2025-09-10T14:52:05.442259"
+          },
+          {
+            "id": 2,
+            "pageUrl": "https://i.ibb.co/Hf3bBjqh/day1-cluster-0-single.jpg",
+            "pageOrder": 2,
+            "createdAt": "2025-09-10T14:52:05.781689"
+          },
+          {
+            "id": 3,
+            "pageUrl": "https://i.ibb.co/KcWmDZLZ/day1-cluster-1-single.jpg",
+            "pageOrder": 3,
+            "createdAt": "2025-09-10T14:52:06.078644"
+          },
+          {
+            "id": 4,
+            "pageUrl": "https://i.ibb.co/7NvrZkSd/blank-page.jpg",
+            "pageOrder": 4,
+            "createdAt": "2025-09-10T14:52:06.402891"
+          }
+        ]
+      }
+    ]
+  }
+] 
+
+
+
+
+5. Get  specific photobook by id
+Responses
+Curl
+
+curl -X 'GET' \
+  'http://localhost:8081/api/photobook/1' \
+  -H 'accept: */*' \
+  -H 'X-User-ID: 1'
+Request URL
+http://localhost:8081/api/photobook/1
+Server response
+Code	Details
+200	
+Response body
+Download
+{
+  "id": 1,
+  "userId": "1",
+  "frontCoverUrl": "https://i.ibb.co/spWfV2Bw/photobook-front-cover.jpg",
+  "backCoverUrl": "https://i.ibb.co/QFZ0B7fs/photobook-back-cover.jpg",
+  "createdAt": "2025-09-10T14:52:04.263243",
+  "updatedAt": "2025-09-10T14:52:04.263243",
+  "days": [
+    {
+      "id": 1,
+      "name": "day1",
+      "description": null,
+      "createdAt": "2025-09-10T14:52:05.12083",
+      "pages": [
+        {
+          "id": 1,
+          "pageUrl": "https://i.ibb.co/5xFR8pTB/day1-description.jpg",
+          "pageOrder": 1,
+          "createdAt": "2025-09-10T14:52:05.442259"
+        },
+        {
+          "id": 2,
+          "pageUrl": "https://i.ibb.co/Hf3bBjqh/day1-cluster-0-single.jpg",
+          "pageOrder": 2,
+          "createdAt": "2025-09-10T14:52:05.781689"
+        },
+        {
+          "id": 3,
+          "pageUrl": "https://i.ibb.co/KcWmDZLZ/day1-cluster-1-single.jpg",
+          "pageOrder": 3,
+          "createdAt": "2025-09-10T14:52:06.078644"
+        },
+        {
+          "id": 4,
+          "pageUrl": "https://i.ibb.co/7NvrZkSd/blank-page.jpg",
+          "pageOrder": 4,
+          "createdAt": "2025-09-10T14:52:06.402891"
+        }
+      ]
+    }
+  ]
+}
+
+
+
+

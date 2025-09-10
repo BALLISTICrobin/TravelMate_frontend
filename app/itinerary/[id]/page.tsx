@@ -131,7 +131,16 @@ export default function ItineraryDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => router.push('/chat')}
+              onClick={() => {
+                // Check if we should return to a specific session
+                const returnToSessionId = sessionStorage.getItem('returnToSessionId')
+                if (returnToSessionId) {
+                  sessionStorage.removeItem('returnToSessionId')
+                  router.push(`/chat?session=${returnToSessionId}`)
+                } else {
+                  router.push('/chat')
+                }
+              }}
               className="text-gray-600 hover:text-gray-900"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />

@@ -4,47 +4,10 @@ import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { BookOpen, Sparkles, Camera, Heart } from "lucide-react"
+import { BookOpen, Sparkles, Camera, Heart, Loader2, Plus, TrendingUp, Calendar, Image } from "lucide-react"
 import PhotobookCard from "@/components/photobook-card"
-import { getLocalPhotobooks, PhotobookData } from "@/lib/photobook-api"
+import { getLocalPhotobooks, PhotobookData, getUserPhotobooks, convertBackendPhotobook, BackendPhotobook } from "@/lib/photobook-api"
 import { ReactFlipbookViewer } from "@/components/react-flipbook-viewer"
-
-// Mock data for demonstration - replace with actual data from your API/state
-const mockPhotobooks = [
-  {
-    id: "pb_001",
-    title: "European Adventure 2024",
-    subtitle: "7 Days Through Paris, Rome & Barcelona",
-    coverImage: "https://i.ibb.co/x8LTGWnY/andy-holmes-D6-Tq-Ia-t-WRY-unsplash.jpg",
-    totalDays: 7,
-    totalPhotos: 156,
-    createdAt: "2024-08-10",
-    status: "ready" as const,
-    tags: ["Europe", "Culture", "Adventure"]
-  },
-  {
-    id: "pb_002", 
-    title: "Mountain Escape",
-    subtitle: "3 Days in the Swiss Alps",
-    coverImage: "https://i.ibb.co/Mkts0K1s/fernando-alvarez-rodriguez-M7-Gdd-Pq-Jowg-unsplash.jpg",
-    totalDays: 3,
-    totalPhotos: 89,
-    createdAt: "2024-08-05",
-    status: "ready" as const,
-    tags: ["Mountains", "Nature", "Hiking"]
-  },
-  {
-    id: "pb_003",
-    title: "Beach Paradise",
-    subtitle: "5 Days in Maldives",
-    coverImage: "https://i.ibb.co/sJdcz9z7/hans-jurgen-mager-Fbdr6g-XJBVY-unsplash.jpg",
-    totalDays: 5,
-    totalPhotos: 234,
-    createdAt: "2024-07-28",
-    status: "ready" as const,
-    tags: ["Beach", "Tropical", "Relaxation"]
-  }
-]
 
 type PBItem = {
   id: string
@@ -60,16 +23,78 @@ type PBItem = {
 
 export default function PhotobookOverview() {
   const router = useRouter()
-  const [photobooks, setPhotobooks] = useState<PBItem[]>(mockPhotobooks)
+  const [photobooks, setPhotobooks] = useState<PBItem[]>([])
   const [localPhotobooks, setLocalPhotobooks] = useState<PhotobookData[]>([])
   const [showFlipbook, setShowFlipbook] = useState(false)
   const [currentLocalResults, setCurrentLocalResults] = useState<{ [key: string]: string[] } | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [stats, setStats] = useState({
+    totalPhotobooks: 0,
+    totalDays: 0,
+    totalPhotos: 0,
+    latestDate: ''
+  })
 
   useEffect(() => {
-    // Merge local photobooks (if any) with mocks; place local first
+    loadPhotobooks()
+  }, [])
+
+  const loadPhotobooks = async () => {
     try {
+      setIsLoading(true)
+      setError(null)
+      
+      // Fetch photobooks from backend
+      const backendPhotobooks = await getUserPhotobooks('1') // Use default user for demo
+      
+      // Convert backend format to frontend format
+      const convertedPhotobooks = backendPhotobooks.map(convertBackendPhotobook)
+      
+      // Get local photobooks (if any)
       const local = getLocalPhotobooks()
-      if (local.length) {
+      
+      // Combine both sources, prioritizing backend data
+      const allPhotobooks = [...convertedPhotobooks, ...local]
+      
+      // Convert to PBItem format and set state
+      const photobookItems = allPhotobooks.map(pb => ({
+        id: pb.id,
+        title: pb.title,
+        subtitle: pb.subtitle,
+        coverImage: pb.coverImage,
+        totalDays: pb.totalDays,
+        totalPhotos: pb.totalPhotos,
+        createdAt: pb.createdAt,
+        status: pb.status as 'ready' | 'processing' | 'draft',
+        tags: pb.tags || []
+      }))
+      
+      setPhotobooks(photobookItems)
+      setLocalPhotobooks(allPhotobooks)
+      
+      // Calculate statistics
+      const totalPhotobooks = photobookItems.length
+      const totalDays = photobookItems.reduce((sum, pb) => sum + pb.totalDays, 0)
+      const totalPhotos = photobookItems.reduce((sum, pb) => sum + pb.totalPhotos, 0)
+      const latestDate = photobookItems.length > 0 
+        ? new Date(Math.max(...photobookItems.map(pb => new Date(pb.createdAt).getTime()))).toLocaleDateString()
+        : ''
+      
+      setStats({
+        totalPhotobooks,
+        totalDays,
+        totalPhotos,
+        latestDate
+      })
+      
+    } catch (error) {
+      console.error('Failed to load photobooks:', error)
+      setError('Failed to load photobooks. Please try again.')
+      
+      // Fallback to local photobooks only
+      const local = getLocalPhotobooks()
+      if (local.length > 0) {
         setLocalPhotobooks(local)
         const mapped = local.map(p => ({
           id: p.id,
@@ -79,13 +104,15 @@ export default function PhotobookOverview() {
           totalDays: p.totalDays,
           totalPhotos: p.totalPhotos,
           createdAt: p.createdAt,
-          status: (p.status === 'ready' ? 'ready' : 'ready') as 'ready',
+          status: p.status as 'ready',
           tags: p.tags || []
         }))
-        setPhotobooks([...mapped, ...mockPhotobooks])
+        setPhotobooks(mapped)
       }
-    } catch (_) { /* ignore */ }
-  }, [])
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   const handleViewPhotobook = (photobookId: string) => {
     // If this is a locally saved photobook, open inline viewer
@@ -127,87 +154,122 @@ export default function PhotobookOverview() {
           </Button>
         </div>
 
-        {/* Enhanced Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <Card className="group border-0 shadow-lg bg-gradient-to-br from-blue-500 via-blue-600 to-cyan-600 text-white hover:shadow-xl transition-all duration-500 hover:scale-105 overflow-hidden relative">
-            <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-            <CardContent className="p-8 text-center relative z-10">
-              <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-4">
-                <BookOpen className="w-8 h-8 mx-auto" />
-              </div>
-              <div className="text-4xl font-bold mb-2 group-hover:scale-110 transition-transform duration-300">{photobooks.length}</div>
-              <div className="text-blue-100 text-lg font-medium">Total Photobooks</div>
-            </CardContent>
-          </Card>
-          
-          <Card className="group border-0 shadow-lg bg-gradient-to-br from-purple-500 via-purple-600 to-pink-600 text-white hover:shadow-xl transition-all duration-500 hover:scale-105 overflow-hidden relative">
-            <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-            <CardContent className="p-8 text-center relative z-10">
-              <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-4">
-                <Camera className="w-8 h-8 mx-auto" />
-              </div>
-              <div className="text-4xl font-bold mb-2 group-hover:scale-110 transition-transform duration-300">
-                {photobooks.reduce((sum, pb) => sum + pb.totalPhotos, 0)}
-              </div>
-              <div className="text-purple-100 text-lg font-medium">Photos Processed</div>
-            </CardContent>
-          </Card>
-          
-          <Card className="group border-0 shadow-lg bg-gradient-to-br from-pink-500 via-rose-500 to-orange-500 text-white hover:shadow-xl transition-all duration-500 hover:scale-105 overflow-hidden relative">
-            <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-            <CardContent className="p-8 text-center relative z-10">
-              <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-4">
-                <Heart className="w-8 h-8 mx-auto" />
-              </div>
-              <div className="text-4xl font-bold mb-2 group-hover:scale-110 transition-transform duration-300">
-                {photobooks.reduce((sum, pb) => sum + pb.totalDays, 0)}
-              </div>
-              <div className="text-pink-100 text-lg font-medium">Days of Memories</div>
-            </CardContent>
-          </Card>
-        </div>
-
-  {/* Photobooks Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {photobooks.map((photobook) => (
-            <PhotobookCard
-              key={photobook.id}
-              id={photobook.id}
-              title={photobook.title}
-              subtitle={photobook.subtitle}
-              coverImage={photobook.coverImage}
-              totalDays={photobook.totalDays}
-              totalPhotos={photobook.totalPhotos}
-              createdAt={photobook.createdAt}
-              status={photobook.status}
-              tags={photobook.tags}
-              onView={handleViewPhotobook}
-              onShare={(id) => console.log('Share photobook:', id)}
-              onLike={(id) => console.log('Like photobook:', id)}
-              showActions={true}
-            />
-          ))}
-        </div>
-
-        {/* Empty State (show when no photobooks) */}
-        {photobooks.length === 0 && (
-          <Card className="text-center py-16 border-dashed border-2 border-gray-300 bg-gray-50/50">
-            <CardContent>
-              <BookOpen className="w-20 h-20 text-gray-400 mx-auto mb-6" />
-              <h3 className="text-2xl font-semibold text-gray-700 mb-3">No Photobooks Yet</h3>
-              <p className="text-gray-500 mb-8 max-w-md mx-auto">
-                Start creating beautiful AI-powered photobooks from your travel memories
-              </p>
+        {/* Error State */}
+        {error && (
+          <div className="text-center mb-8">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
+              {error}
               <Button 
-                onClick={handleCreateNew}
-                size="lg"
-                className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                onClick={loadPhotobooks} 
+                variant="outline" 
+                size="sm" 
+                className="ml-4"
               >
-                <Sparkles className="w-5 h-5 mr-2" />
-                Create Your First Photobook
+                Try Again
               </Button>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
+        )}
+
+        {/* Loading State */}
+        {isLoading ? (
+          <div className="text-center py-16">
+            <Loader2 className="w-12 h-12 animate-spin text-blue-500 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-gray-700 mb-2">Loading your photobooks...</h3>
+            <p className="text-gray-500">Please wait while we fetch your memories</p>
+          </div>
+        ) : (
+          <>
+            {/* Enhanced Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+              <Card className="group border-0 shadow-lg bg-gradient-to-br from-blue-500 via-blue-600 to-cyan-600 text-white hover:shadow-xl transition-all duration-500 hover:scale-105 overflow-hidden relative">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <CardContent className="p-6 text-center relative z-10">
+                  <div className="bg-white/20 rounded-2xl p-3 w-fit mx-auto mb-3">
+                    <BookOpen className="w-6 h-6 mx-auto" />
+                  </div>
+                  <div className="text-2xl font-bold mb-1 group-hover:scale-110 transition-transform duration-300">{stats.totalPhotobooks}</div>
+                  <div className="text-blue-100 text-sm font-medium">Photobooks</div>
+                </CardContent>
+              </Card>
+              
+              <Card className="group border-0 shadow-lg bg-gradient-to-br from-purple-500 via-purple-600 to-pink-600 text-white hover:shadow-xl transition-all duration-500 hover:scale-105 overflow-hidden relative">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <CardContent className="p-6 text-center relative z-10">
+                  <div className="bg-white/20 rounded-2xl p-3 w-fit mx-auto mb-3">
+                    <Image className="w-6 h-6 mx-auto" />
+                  </div>
+                  <div className="text-2xl font-bold mb-1 group-hover:scale-110 transition-transform duration-300">{stats.totalPhotos}</div>
+                  <div className="text-purple-100 text-sm font-medium">Photos</div>
+                </CardContent>
+              </Card>
+              
+              <Card className="group border-0 shadow-lg bg-gradient-to-br from-emerald-500 via-green-600 to-teal-600 text-white hover:shadow-xl transition-all duration-500 hover:scale-105 overflow-hidden relative">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <CardContent className="p-6 text-center relative z-10">
+                  <div className="bg-white/20 rounded-2xl p-3 w-fit mx-auto mb-3">
+                    <Calendar className="w-6 h-6 mx-auto" />
+                  </div>
+                  <div className="text-2xl font-bold mb-1 group-hover:scale-110 transition-transform duration-300">{stats.totalDays}</div>
+                  <div className="text-emerald-100 text-sm font-medium">Days</div>
+                </CardContent>
+              </Card>
+
+              <Card className="group border-0 shadow-lg bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-500 text-white hover:shadow-xl transition-all duration-500 hover:scale-105 overflow-hidden relative">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <CardContent className="p-6 text-center relative z-10">
+                  <div className="bg-white/20 rounded-2xl p-3 w-fit mx-auto mb-3">
+                    <TrendingUp className="w-6 h-6 mx-auto" />
+                  </div>
+                  <div className="text-xs font-bold mb-1 group-hover:scale-110 transition-transform duration-300">{stats.latestDate}</div>
+                  <div className="text-orange-100 text-sm font-medium">Latest</div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Empty State */}
+            {photobooks.length === 0 && !isLoading ? (
+              <div className="text-center py-16">
+                <div className="bg-gray-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
+                  <BookOpen className="w-12 h-12 text-gray-400" />
+                </div>
+                <h3 className="text-2xl font-semibold text-gray-700 mb-4">No photobooks yet</h3>
+                <p className="text-gray-500 mb-8 max-w-md mx-auto">
+                  Start creating your first photobook by uploading your travel photos and let our AI do the magic!
+                </p>
+                <Button
+                  onClick={handleCreateNew}
+                  size="lg"
+                  className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-4"
+                >
+                  <Plus className="w-5 h-5 mr-2" />
+                  Create Your First Photobook
+                </Button>
+              </div>
+            ) : (
+              /* Photobooks Grid */
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {photobooks.map((photobook) => (
+                  <PhotobookCard
+                    key={photobook.id}
+                    id={photobook.id}
+                    title={photobook.title}
+                    subtitle={photobook.subtitle}
+                    coverImage={photobook.coverImage}
+                    totalDays={photobook.totalDays}
+                    totalPhotos={photobook.totalPhotos}
+                    createdAt={photobook.createdAt}
+                    status={photobook.status}
+                    tags={photobook.tags}
+                    onView={handleViewPhotobook}
+                    onShare={(id) => console.log('Share photobook:', id)}
+                    onLike={(id) => console.log('Like photobook:', id)}
+                    showActions={true}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
 
         {/* Inline viewer for local photobooks */}

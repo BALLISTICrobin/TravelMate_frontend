@@ -20,6 +20,12 @@ export function ItineraryOverviewCard({ itinerary, messageId }: ItineraryOvervie
     // Store itinerary data in sessionStorage for the detail page
     sessionStorage.setItem('currentItinerary', JSON.stringify(itinerary))
     
+    // Store current session ID so we can return to it
+    const currentSessionId = sessionStorage.getItem('activeSessionId')
+    if (currentSessionId) {
+      sessionStorage.setItem('returnToSessionId', currentSessionId)
+    }
+    
     // Navigate to itinerary detail page
     const itineraryId = messageId || Date.now().toString()
     router.push(`/itinerary/${itineraryId}`)
