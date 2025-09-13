@@ -263,7 +263,8 @@ const DisasterForecasterPage = () => {
         setMapLocations([]);
 
         try {
-            const backendUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/disaster/predict`;
+            const backendUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/disaster/predict`;
+
             const response = await axios.post<ApiResponse>(backendUrl, formData, {
                 headers: { 'Authorization': `Bearer ${authToken}`, 'Content-Type': 'application/json' },
             });

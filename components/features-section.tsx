@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Zap, Brain, Shield, Smartphone, Globe, Clock, Sparkles, Camera, Map, Users } from "lucide-react"
+import { Zap, Brain, Shield, Globe, Clock, Sparkles, Camera, Map, Users, Video, CloudDrizzle } from "lucide-react"
 
 const features = [
   {
@@ -74,6 +74,22 @@ const features = [
     gradient: "from-teal-500 to-cyan-500",
     bgGradient: "from-teal-50 to-cyan-50",
     category: "Live Updates"
+  },
+  {
+    icon: <Video className="w-8 h-8" />,
+    title: "AI Vlog Generator",
+    description: "Automatically create stunning travel vlogs from your photos and videos, complete with AI-powered music that matches the mood.",
+    gradient: "from-red-500 to-orange-500",
+    bgGradient: "from-red-50 to-orange-50",
+    category: "Creative"
+  },
+  {
+    icon: <CloudDrizzle className="w-8 h-8" />,
+    title: "Disaster Risk Forecast",
+    description: "Plan safer trips by analyzing historical disaster data (1970-2021) to predict potential risks for your destination.",
+    gradient: "from-sky-500 to-blue-500",
+    bgGradient: "from-sky-50 to-blue-50",
+    category: "Safety"
   },
 ]
 
