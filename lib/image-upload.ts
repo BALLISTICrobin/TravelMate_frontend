@@ -9,21 +9,11 @@ interface UploadResponse {
 // Upload image to ImgBB via our API route
 export async function uploadToImgBB(file: File): Promise<UploadResponse> {
   try {
-    // Get user token for authentication
-    const user = JSON.parse(localStorage.getItem('tripai_user') || '{}')
-    
-    if (!user.token) {
-      throw new Error('No authentication token found')
-    }
-
     const formData = new FormData()
     formData.append('image', file)
 
     const response = await fetch('/api/upload-image', {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${user.token}`
-      },
       body: formData
     })
 
@@ -103,33 +93,15 @@ export async function uploadImagesAndSendToBackend(
       }
     }
 
-    // Then send URLs to backend
-    const user = JSON.parse(localStorage.getItem('tripai_user') || '{}')
+    // Then send URLs to backend using the new uploadImages function
+    const { uploadImages } = await import('./image-service')
     
-    if (!user.token) {
-      throw new Error('No authentication token found')
-    }
-
-    const response = await fetch('/api/images', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${user.token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        userId,
-        urls: uploadResults.successful,
-        title: title || 'Uploaded Images',
-        description: description || 'Images uploaded via image search'
-      })
-    })
-
-    if (!response.ok) {
-      const errorData = await response.json()
-      throw new Error(errorData.error || 'Backend upload failed')
-    }
-
-    const backendResult = await response.json()
+    const backendResult = await uploadImages(
+      userId,
+      uploadResults.successful,
+      title || 'Uploaded Images',
+      description || 'Images uploaded via image search'
+    )
     
     return {
       success: true,

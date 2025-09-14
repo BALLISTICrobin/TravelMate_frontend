@@ -8,7 +8,7 @@ const CHAT_BASE_URL = 'http://localhost:8081/api/chat';
 export interface ChatSession {
   id: number;
   sessionId: string;
-  userId: number;
+  userId: string | number; // Support both Google ID (string) and database ID (number)
   createdAt: string;
   messageCount: number;
 }
@@ -23,13 +23,13 @@ export interface ChatMessage {
 }
 
 export interface CreateSessionRequest {
-  userId: number;
+  userId: string | number; // Support both Google ID (string) and database ID (number)
   sessionId: string;
 }
 
 export interface SendMessageRequest {
   sessionId: string;
-  userId: number;
+  userId: string | number; // Support both Google ID (string) and database ID (number)
   message: string;
 }
 
@@ -48,10 +48,10 @@ export class ChatAPIService {
   private static baseUrl = CHAT_BASE_URL;
 
   /**
-   * Get current user ID from localStorage or return default
+   * Get current user ID from localStorage or return default for backwards compatibility
    */
-  private static getCurrentUserId(): number {
-    if (typeof window === 'undefined') return 1; // Default for SSR
+  private static getCurrentUserId(): string | number {
+    if (typeof window === 'undefined') return 'anonymous'; // Default for SSR
     
     try {
       // First try to get from authenticated user data
@@ -60,12 +60,10 @@ export class ChatAPIService {
         const user = JSON.parse(storedUser);
         // Use backend user ID if available (from database)
         if (user.userId) return parseInt(user.userId);
-        // Fallback to Google ID (but we need to map this to database ID)
+        // Use Google ID as string if no database ID available
         if (user.id) {
-          // For now, use a simple mapping - in production, you'd call a backend endpoint
-          // to get the database user ID for this Google ID
-          console.log('Using Google ID as fallback:', user.id);
-          return 1; // Default to user ID 1 for testing
+          console.log('Using Google ID:', user.id);
+          return user.id; // Return Google ID as string for backend lookup
         }
       }
       
@@ -76,6 +74,7 @@ export class ChatAPIService {
         try {
           const tokenPayload = JSON.parse(atob(authToken.split('.')[1]));
           if (tokenPayload.userId) return parseInt(tokenPayload.userId);
+          if (tokenPayload.sub) return tokenPayload.sub; // Google ID from JWT
         } catch (e) {
           console.warn('Could not parse auth token:', e);
         }
@@ -83,13 +82,13 @@ export class ChatAPIService {
     } catch (error) {
       console.error('Error getting user ID:', error);
     }
-    return 1; // Default fallback
+    return 'anonymous'; // Return anonymous instead of fallback ID
   }
 
   /**
    * Create a new chat session
    */
-  static async createSession(sessionId: string, userId?: number): Promise<ChatSession> {
+  static async createSession(sessionId: string, userId?: string | number): Promise<ChatSession> {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => {
@@ -147,7 +146,7 @@ export class ChatAPIService {
   /**
    * Send a message to a session
    */
-  static async sendMessage(sessionId: string, message: string, userId?: number): Promise<ChatMessage> {
+  static async sendMessage(sessionId: string, message: string, userId?: string | number): Promise<ChatMessage> {
     try {
       // Check if user is requesting demo itinerary
       const normalizedMessage = message.toLowerCase().trim();
@@ -288,7 +287,7 @@ export class ChatAPIService {
   /**
    * Get all conversations for a user
    */
-  static async getUserConversations(userId?: number): Promise<ChatSession[]> {
+  static async getUserConversations(userId?: string | number): Promise<ChatSession[]> {
     try {
       const uid = userId || this.getCurrentUserId();
       
@@ -324,7 +323,7 @@ export class ChatAPIService {
   /**
    * Get messages for a specific session
    */
-  static async getSessionMessages(sessionId: string, userId?: number): Promise<ChatMessage[]> {
+  static async getSessionMessages(sessionId: string, userId?: string | number): Promise<ChatMessage[]> {
     try {
       const uid = userId || this.getCurrentUserId();
       
@@ -359,7 +358,7 @@ export class ChatAPIService {
   /**
    * Delete a session
    */
-  static async deleteSession(sessionId: string, userId?: number): Promise<void> {
+  static async deleteSession(sessionId: string, userId?: string | number): Promise<void> {
     const uid = userId || this.getCurrentUserId();
     const response = await fetch(`${this.baseUrl}/users/${uid}/sessions/${sessionId}`, {
       method: 'DELETE',
@@ -429,9 +428,13 @@ export class ChatAPIService {
   }
 
   /**
-   * Generate a unique session ID
+   * Generate a unique session ID using crypto.randomUUID for better uniqueness
    */
   static generateSessionId(): string {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+      return `session_${crypto.randomUUID()}`;
+    }
+    // Fallback for environments without crypto.randomUUID
     return `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }
 

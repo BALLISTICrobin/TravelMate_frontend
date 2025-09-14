@@ -63,6 +63,9 @@ export function ModernChatInterface() {
   const [backendStatus, setBackendStatus] = useState<'online' | 'offline' | 'unknown'>('unknown')
   const [attachedImageUrl, setAttachedImageUrl] = useState<string | null>(null)
   const [isUploadingImage, setIsUploadingImage] = useState(false)
+  const [sidebarRefreshTrigger, setSidebarRefreshTrigger] = useState(0)
+  const [typingText, setTypingText] = useState("")
+  const [currentTypingIndex, setCurrentTypingIndex] = useState(0)
   
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -137,6 +140,51 @@ export function ModernChatInterface() {
     return () => clearInterval(interval);
   }, [])
 
+  // Typing animation effect
+  useEffect(() => {
+    const placeholderTexts = [
+      "Ask me anything about travel...",
+      "Plan your perfect trip...",
+      "Discover amazing destinations...",
+      "Get travel recommendations...",
+      "Find the best hotels and flights..."
+    ]
+    
+    let currentTextIndex = 0
+    let currentCharIndex = 0
+    let isDeleting = false
+    
+    const typeText = () => {
+      const currentText = placeholderTexts[currentTextIndex]
+      const cursor = "|"
+      
+      if (!isDeleting) {
+        setTypingText(currentText.substring(0, currentCharIndex + 1) + cursor)
+        currentCharIndex++
+        
+        if (currentCharIndex === currentText.length) {
+          setTimeout(() => {
+            isDeleting = true
+            typeText()
+          }, 2000) // Pause at end
+          return
+        }
+      } else {
+        setTypingText(currentText.substring(0, currentCharIndex - 1) + cursor)
+        currentCharIndex--
+        
+        if (currentCharIndex === 0) {
+          isDeleting = false
+          currentTextIndex = (currentTextIndex + 1) % placeholderTexts.length
+        }
+      }
+      
+      setTimeout(typeText, isDeleting ? 50 : 100)
+    }
+    
+    typeText()
+  }, [])
+
   const createNewSession = async () => {
     try {
       const sessionId = ChatAPIService.generateSessionId()
@@ -144,6 +192,7 @@ export function ModernChatInterface() {
       setActiveSessionId(sessionId)
       setMessages([welcomeMessage])
       setHasActiveSession(true)
+      setSidebarRefreshTrigger(prev => prev + 1) // Trigger sidebar refresh
       if (window.innerWidth < 1024) {
         setSidebarOpen(false)
       }
@@ -189,6 +238,7 @@ export function ModernChatInterface() {
         await ChatAPIService.createSession(sessionId)
         setActiveSessionId(sessionId)
         setHasActiveSession(true)
+        setSidebarRefreshTrigger(prev => prev + 1) // Trigger sidebar refresh
       } catch (error) {
         console.error('Failed to create session:', error)
         return
@@ -290,7 +340,7 @@ export function ModernChatInterface() {
   const showEmptyState = !hasActiveSession || messages.length === 0
 
   return (
-    <div className="h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 flex overflow-hidden pt-16">
+    <div className="h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 flex overflow-hidden">
       {/* Desktop Sidebar - Always visible on desktop */}
       <div className="hidden lg:flex w-80 flex-shrink-0 h-full">
         <ChatSidebar
@@ -299,6 +349,7 @@ export function ModernChatInterface() {
           activeSessionId={activeSessionId}
           onSessionSelect={loadSession}
           onNewSession={createNewSession}
+          refreshTrigger={sidebarRefreshTrigger}
         />
       </div>
 
@@ -310,33 +361,43 @@ export function ModernChatInterface() {
         onSessionSelect={loadSession}
         onNewSession={createNewSession}
         className="lg:hidden"
+        refreshTrigger={sidebarRefreshTrigger}
       />
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col overflow-hidden h-full">
         {/* Fixed Header */}
-        <div className="bg-white/80 backdrop-blur-sm border-b border-purple-200/50 p-4 flex items-center justify-between flex-shrink-0 z-30">
+        <div className="bg-gradient-to-r from-white/90 via-purple-50/80 to-blue-50/80 backdrop-blur-sm border-b border-purple-200/50 p-4 flex items-center justify-between flex-shrink-0 z-30 shadow-sm">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden"
+              className="lg:hidden hover:bg-purple-100 rounded-xl"
             >
               <Menu className="w-5 h-5" />
             </Button>
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
+              <motion.div 
+                className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-blue-500 flex items-center justify-center shadow-lg"
+                whileHover={{ scale: 1.05, rotate: 5 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Sparkles className="w-5 h-5 text-white" />
+              </motion.div>
               <div>
-                <h1 className="text-lg font-semibold text-gray-900">TravelMate AI</h1>
+                <h1 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">TravelMate AI</h1>
                 <div className="flex items-center gap-2">
-                  <p className="text-xs text-gray-500">Your AI travel companion</p>
-                  <div className={`w-2 h-2 rounded-full ${
-                    backendStatus === 'online' ? 'bg-green-500' : 
-                    backendStatus === 'offline' ? 'bg-red-500' : 'bg-yellow-500'
-                  }`} title={`Backend ${backendStatus}`} />
+                  <p className="text-sm text-gray-600 font-medium">Your AI travel companion</p>
+                  <motion.div 
+                    className={`w-3 h-3 rounded-full ${
+                      backendStatus === 'online' ? 'bg-green-500' : 
+                      backendStatus === 'offline' ? 'bg-red-500' : 'bg-yellow-500'
+                    } shadow-sm`} 
+                    title={`Backend ${backendStatus}`}
+                    animate={{ scale: [1, 1.2, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  />
                 </div>
               </div>
             </div>
@@ -344,29 +405,39 @@ export function ModernChatInterface() {
 
           {/* Header Actions */}
           <div className="flex items-center gap-3">
-            <Button
-              onClick={createNewSession}
-              size="sm"
-              className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white hidden sm:flex"
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
             >
-              <Plus className="w-4 h-4 mr-2" />
-              New Chat
-            </Button>
+              <Button
+                onClick={createNewSession}
+                size="sm"
+                className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white hidden sm:flex shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                New Chat
+              </Button>
+            </motion.div>
             
             {/* User Info */}
             {user && (
-              <div className="flex items-center gap-2">
-                <Avatar className="w-8 h-8">
+              <motion.div 
+                className="flex items-center gap-2"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                <Avatar className="w-10 h-10 ring-2 ring-purple-200 shadow-md">
                   <AvatarImage src={user.picture || user.profile_picture} alt={user.name} />
-                  <AvatarFallback>
-                    <UserIcon className="w-4 h-4" />
+                  <AvatarFallback className="bg-gradient-to-br from-purple-400 to-blue-400 text-white">
+                    <UserIcon className="w-5 h-5" />
                   </AvatarFallback>
                 </Avatar>
                 <div className="hidden md:block">
-                  <p className="text-sm font-medium text-gray-900">{user.name}</p>
-                  <p className="text-xs text-gray-500">{user.email}</p>
+                  <p className="text-sm font-semibold text-gray-900">{user.name}</p>
+                  <p className="text-xs text-gray-600">{user.email}</p>
                 </div>
-              </div>
+              </motion.div>
             )}
           </div>
         </div>
@@ -382,35 +453,31 @@ export function ModernChatInterface() {
                   animate={{ opacity: 1, y: 0 }}
                   className="text-center max-w-2xl mx-auto"
                 >
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center mx-auto mb-6">
-                    <Sparkles className="w-8 h-8 text-white" />
-                  </div>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                  <motion.div
+                    className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-blue-500 flex items-center justify-center mx-auto mb-6 shadow-xl"
+                    initial={{ scale: 0, rotate: -180 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ duration: 0.6, type: "spring", bounce: 0.3 }}
+                  >
+                    <Sparkles className="w-10 h-10 text-white" />
+                  </motion.div>
+                  <motion.h2 
+                    className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-4"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                  >
                     Welcome to TravelMate AI
-                  </h2>
-                  <p className="text-gray-600 mb-8 leading-relaxed">
+                  </motion.h2>
+                  <motion.p 
+                    className="text-gray-600 mb-8 leading-relaxed text-lg"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                  >
                     Your intelligent travel companion is here to help you plan amazing trips, 
                     discover new destinations, and answer all your travel questions.
-                  </p>
-                  
-                  {backendStatus === 'offline' && (
-                    <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                        <p className="text-sm font-medium text-yellow-800">Backend Offline</p>
-                      </div>
-                      <p className="text-xs text-yellow-700 mb-3">
-                        The backend server is not responding. Please ensure it's running on 
-                        <code className="bg-yellow-100 px-1 rounded mx-1">http://localhost:8081</code>
-                      </p>
-                      <div className="text-xs text-yellow-600 bg-yellow-100 p-2 rounded">
-                        <p className="font-medium mb-1">To start the backend:</p>
-                        <p>1. Navigate to your backend project directory</p>
-                        <p>2. Run your Spring Boot application</p>
-                        <p>3. Ensure it's accessible at port 8081</p>
-                      </div>
-                    </div>
-                  )}
+                  </motion.p>
                   
                   {/* Example Prompts */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
@@ -433,54 +500,109 @@ export function ModernChatInterface() {
                     ))}
                   </div>
 
-                  {/* Input Box for Empty State */}
-                  <div className="relative max-w-xl mx-auto">
-                    {/* Hidden file input */}
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleFileChange}
-                    />
-                    <Input
-                      ref={inputRef}
-                      placeholder="Ask me anything about travel..."
-                      value={inputValue}
-                      onChange={(e) => setInputValue(e.target.value)}
-                      onKeyPress={handleKeyPress}
-                      className="pl-12 pr-12 h-12 rounded-full border-purple-200 focus:border-purple-400 focus:ring-purple-200"
-                    />
-                    {/* Attach button */}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleAttachClick}
-                      disabled={isUploadingImage}
-                      className="absolute left-1 top-1 h-10 w-10 rounded-full text-purple-600 hover:text-purple-700"
-                      title="Attach image"
-                    >
-                      <Paperclip className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      onClick={() => sendMessage()}
-                      disabled={(!inputValue.trim() && !attachedImageUrl) || isLoading || isUploadingImage}
-                      size="sm"
-                      className="absolute right-1 top-1 h-10 w-10 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600"
-                    >
-                      <Send className="w-4 h-4" />
-                    </Button>
-                    {attachedImageUrl && (
-                      <div className="mt-2 flex items-center gap-2 bg-purple-50 border border-purple-200 text-purple-700 rounded-full px-3 py-1 w-fit mx-auto">
-                        <img src={attachedImageUrl} alt="attachment" className="w-6 h-6 rounded object-cover" />
-                        <span className="text-xs max-w-[200px] truncate">Image attached</span>
-                        <button onClick={removeAttachment} className="text-purple-600 hover:text-purple-800" aria-label="Remove attachment">
-                          <X className="w-3 h-3" />
-                        </button>
+                  {/* Enhanced Input Box for Empty State */}
+                  <motion.div 
+                    className="relative max-w-4xl mx-auto"
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ 
+                      opacity: 1, 
+                      y: [0, -5, 0]
+                    }}
+                    transition={{ 
+                      opacity: { duration: 0.5, delay: 0.6 },
+                      y: {
+                        duration: 4,
+                        repeat: Infinity,
+                        ease: "easeInOut"
+                      }
+                    }}
+                  >
+                    <div className="relative">
+                      {/* Animated border effect */}
+                      <motion.div 
+                        className="absolute inset-0 bg-gradient-to-r from-purple-500 via-pink-500 to-blue-500 rounded-2xl p-1 shadow-2xl"
+                        animate={{
+                          boxShadow: [
+                            "0 20px 25px -5px rgba(168, 85, 247, 0.4), 0 10px 10px -5px rgba(168, 85, 247, 0.1)",
+                            "0 20px 25px -5px rgba(236, 72, 153, 0.4), 0 10px 10px -5px rgba(236, 72, 153, 0.1)",
+                            "0 20px 25px -5px rgba(59, 130, 246, 0.4), 0 10px 10px -5px rgba(59, 130, 246, 0.1)",
+                            "0 20px 25px -5px rgba(168, 85, 247, 0.4), 0 10px 10px -5px rgba(168, 85, 247, 0.1)"
+                          ]
+                        }}
+                        transition={{
+                          duration: 3,
+                          repeat: Infinity,
+                          ease: "easeInOut"
+                        }}
+                      >
+                        <div className="h-full w-full bg-white rounded-2xl"></div>
+                      </motion.div>
+                      
+                      {/* Input container */}
+                      <div className="relative bg-white rounded-2xl p-2">
+                        {/* Hidden file input */}
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleFileChange}
+                        />
+                        <Input
+                          ref={inputRef}
+                          placeholder={typingText}
+                          value={inputValue}
+                          onChange={(e) => setInputValue(e.target.value)}
+                          onKeyPress={handleKeyPress}
+                          className="pl-16 pr-16 h-16 rounded-xl border-0 focus:ring-4 focus:ring-purple-200/50 bg-gray-50/50 hover:bg-white transition-all duration-300 text-lg placeholder:text-purple-400 placeholder:font-medium"
+                        />
+                        
+                        {/* Enhanced Attach button */}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleAttachClick}
+                          disabled={isUploadingImage}
+                          className="absolute left-3 top-3 h-12 w-12 rounded-xl text-purple-600 hover:text-purple-700 hover:bg-purple-100 transition-all duration-200"
+                          title="Attach image"
+                        >
+                          <Paperclip className="w-6 h-6" />
+                        </Button>
+                        
+                        {/* Enhanced Send button */}
+                        <motion.div
+                          className="absolute right-3 top-3"
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                        >
+                          <Button
+                            onClick={() => sendMessage()}
+                            disabled={(!inputValue.trim() && !attachedImageUrl) || isLoading || isUploadingImage}
+                            size="sm"
+                            className="h-12 w-12 rounded-xl bg-gradient-to-r from-purple-500 via-pink-500 to-blue-500 hover:from-purple-600 hover:via-pink-600 hover:to-blue-600 shadow-lg hover:shadow-xl transition-all duration-300"
+                          >
+                            <Send className="w-6 h-6" />
+                          </Button>
+                        </motion.div>
                       </div>
+                    </div>
+                    
+                    {attachedImageUrl && (
+                      <motion.div 
+                        className="mt-4 flex items-center gap-3 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200/60 text-purple-700 rounded-xl px-4 py-3 w-fit mx-auto shadow-md"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <img src={attachedImageUrl} alt="attachment" className="w-8 h-8 rounded object-cover" />
+                        <span className="text-sm max-w-[200px] truncate font-medium">Image attached</span>
+                        <button onClick={removeAttachment} className="text-purple-600 hover:text-purple-800 hover:bg-purple-100 rounded-lg p-1" aria-label="Remove attachment">
+                          <X className="w-4 h-4" />
+                        </button>
+                      </motion.div>
                     )}
-                  </div>
+                  </motion.div>
                 </motion.div>
               </div>
             </div>
@@ -508,9 +630,14 @@ export function ModernChatInterface() {
               </div>
 
               {/* Fixed Input Area */}
-              <div className="border-t border-purple-200/50 bg-white/80 backdrop-blur-sm p-4 flex-shrink-0 z-30">
+              <div className="border-t border-purple-200/50 bg-gradient-to-r from-white/90 via-purple-50/80 to-blue-50/80 backdrop-blur-sm p-6 flex-shrink-0 z-30">
                 <div className="max-w-4xl mx-auto">
-                  <div className="relative">
+                  <motion.div 
+                    className="relative"
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.3 }}
+                  >
                     {/* Hidden file input */}
                     <input
                       ref={fileInputRef}
@@ -526,7 +653,7 @@ export function ModernChatInterface() {
                       onChange={(e) => setInputValue(e.target.value)}
                       onKeyPress={handleKeyPress}
                       disabled={isLoading}
-                      className="pl-12 pr-12 h-12 rounded-xl border-purple-200 focus:border-purple-400 focus:ring-purple-200"
+                      className="pl-14 pr-14 h-14 rounded-2xl border-2 border-purple-200/60 focus:border-purple-400 focus:ring-4 focus:ring-purple-200/50 bg-white/90 shadow-lg text-base transition-all duration-300 hover:shadow-xl"
                     />
                     {/* Attach button */}
                     <Button
@@ -535,32 +662,42 @@ export function ModernChatInterface() {
                       size="sm"
                       onClick={handleAttachClick}
                       disabled={isUploadingImage}
-                      className="absolute left-1 top-1 h-10 w-10 rounded-lg text-purple-600 hover:text-purple-700"
+                      className="absolute left-2 top-2 h-10 w-10 rounded-xl text-purple-600 hover:text-purple-700 hover:bg-purple-100 transition-all duration-200"
                       title="Attach image"
                     >
-                      <Paperclip className="w-4 h-4" />
+                      <Paperclip className="w-5 h-5" />
                     </Button>
                     <Button
                       onClick={() => sendMessage()}
                       disabled={(!inputValue.trim() && !attachedImageUrl) || isLoading || isUploadingImage}
                       size="sm"
-                      className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600"
+                      className="absolute right-2 top-2 h-10 w-10 rounded-xl bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
                     >
-                      <ArrowUp className="w-4 h-4" />
+                      <ArrowUp className="w-5 h-5" />
                     </Button>
-                  </div>
+                  </motion.div>
                   {attachedImageUrl && (
-                    <div className="mt-2 flex items-center gap-3 bg-purple-50 border border-purple-200 text-purple-700 rounded-md px-3 py-2 w-fit">
-                      <img src={attachedImageUrl} alt="attachment" className="w-8 h-8 rounded object-cover" />
-                      <div className="text-xs max-w-[320px] truncate">{attachedImageUrl}</div>
-                      <Button variant="ghost" size="sm" onClick={removeAttachment} className="h-6 px-2">
-                        <X className="w-3 h-3" />
+                    <motion.div 
+                      className="mt-3 flex items-center gap-3 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200/60 text-purple-700 rounded-xl px-4 py-3 w-fit shadow-md"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <img src={attachedImageUrl} alt="attachment" className="w-10 h-10 rounded-lg object-cover shadow-sm" />
+                      <div className="text-sm max-w-[320px] truncate font-medium">{attachedImageUrl}</div>
+                      <Button variant="ghost" size="sm" onClick={removeAttachment} className="h-8 px-2 hover:bg-purple-100 rounded-lg">
+                        <X className="w-4 h-4" />
                       </Button>
-                    </div>
+                    </motion.div>
                   )}
-                  <p className="text-xs text-gray-500 mt-2 text-center">
-                    Press Enter to send, Shift+Enter for new line
-                  </p>
+                  <motion.p 
+                    className="text-sm text-gray-600 mt-3 text-center font-medium"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.2 }}
+                  >
+                    Press Enter to send • Shift+Enter for new line
+                  </motion.p>
                 </div>
               </div>
             </>
