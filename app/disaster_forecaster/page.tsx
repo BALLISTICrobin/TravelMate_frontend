@@ -1,53 +1,46 @@
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import axios from 'axios';
 import Papa from 'papaparse';
-import {
-    BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell,
-} from 'recharts';
+import { BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
 import { FaCloudversify, FaExclamationTriangle, FaDollarSign, FaChartBar, FaChartLine } from 'react-icons/fa';
-import { ArrowPathIcon } from '@heroicons/react/24/solid';
+import { ArrowPathIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/solid';
 import { useGoogleAuth } from "@/hooks/use-google-auth";
 import { useToast } from "@/components/ui/use-toast";
 import { LogIn } from "lucide-react";
+import useEmblaCarousel from 'embla-carousel-react';
+import Autoplay from 'embla-carousel-autoplay';
 
 // --- Type Definitions ---
-interface FormData {
-    year: string; country: string; region: string; continent: string; month: string; day: string;
-}
-interface ApiResponse {
-    Flood: string; Landslide: string; Storm: string; Wildfire: string;
-}
-interface ChartData {
-    name: string; probability: number;
-}
-interface DisasterData {
-    Country: string; Region: string; Continent: string; Location: string;
-    'Disaster Type': string; 'Disaster Subtype': string;
-    'Total Affected'?: string; "Total Damages ('000 US$)": string;
-    Latitude: string; Longitude: string; Year: string;
-}
-interface MapLocation {
-    position: [number, number]; popupText: string; disasterType: string; disasterSubtype: string;
-}
-interface CountryStat {
-    name: string; value: number;
-}
-interface TrendData {
-    year: string;
-    Flood: number;
-    Storm: number;
-    Landslide: number;
-    Wildfire: number;
+interface FormData { year: string; country: string; region: string; continent: string; month: string; day: string; }
+interface ApiResponse { Flood: string; Landslide: string; Storm: string; Wildfire: string; }
+interface ChartData { name: string; probability: number; }
+interface DisasterData { Country: string; Region: string; Continent: string; Location: string; 'Disaster Type': string; 'Disaster Subtype': string; 'Total Affected'?: string; "Total Damages ('000 US$)": string; Latitude: string; Longitude: string; Year: string; }
+interface MapLocation { position: [number, number]; popupText: string; disasterType: string; disasterSubtype: string; }
+interface CountryStat { name: string; value: number; }
+interface TrendData { year: string; Flood: number; Storm: number; Landslide: number; Wildfire: number; }
+
+// UPDATED: New type definition to match your JSON response
+interface Article {
+    article_id: string;
+    title: string;
+    link: string;
+    description: string | null;
+    pubDate: string;
+    image_url: string | null;
+    source_name: string;
+    sentimentAnalysis: {
+        label: 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL';
+        score: number;
+    } | null;
 }
 
-const DISASTER_COLORS = {
-    Flood: '#3b82f6', Storm: '#8b5cf6', Landslide: '#a16207', Wildfire: '#ef4444',
-};
 
-// --- Custom Chart Components ---
+const DISASTER_COLORS = { Flood: '#3b82f6', Storm: '#8b5cf6', Landslide: '#a16207', Wildfire: '#ef4444' };
+
+// --- Custom Chart Tooltip Component ---
 const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
         return (
@@ -64,6 +57,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
     return null;
 };
 
+// --- Historical Trend Chart Component ---
 const HistoricalTrendChart = ({ data }: { data: TrendData[] }) => (
     <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
@@ -74,22 +68,8 @@ const HistoricalTrendChart = ({ data }: { data: TrendData[] }) => (
                 <linearGradient id="colorWildfire" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={DISASTER_COLORS.Wildfire} stopOpacity={0.7} /><stop offset="95%" stopColor={DISASTER_COLORS.Wildfire} stopOpacity={0} /></linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-            <XAxis
-                dataKey="year"
-                stroke="#64748b"
-                tickLine={false}
-                axisLine={false}
-                interval="preserveStartEnd"
-                tick={{ fontSize: 12 }}
-            />
-            <YAxis
-                allowDecimals={false}
-                stroke="#64748b"
-                tickLine={false}
-                axisLine={false}
-                tick={{ fontSize: 12 }}
-                width={30}
-            />
+            <XAxis dataKey="year" stroke="#64748b" tickLine={false} axisLine={false} interval="preserveStartEnd" tick={{ fontSize: 12 }} />
+            <YAxis allowDecimals={false} stroke="#64748b" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} width={30} />
             <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }} />
             <Legend wrapperStyle={{ paddingTop: '20px' }} />
             <Area type="monotone" dataKey="Flood" stroke={DISASTER_COLORS.Flood} fillOpacity={1} fill="url(#colorFlood)" strokeWidth={2} activeDot={{ r: 6, strokeWidth: 2, stroke: '#fff' }} />
@@ -100,6 +80,233 @@ const HistoricalTrendChart = ({ data }: { data: TrendData[] }) => (
     </ResponsiveContainer>
 );
 
+// --- UPDATED News Card Component ---
+const NewsCard = ({ article }: { article: Article }) => {
+    const postDate = new Date(article.pubDate).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+    });
+
+    const sentimentColor = article.sentimentAnalysis ? {
+        POSITIVE: 'text-green-700 bg-green-100 border-green-200',
+        NEGATIVE: 'text-red-700 bg-red-100 border-red-200',
+        NEUTRAL: 'text-gray-700 bg-gray-100 border-gray-200',
+    }[article.sentimentAnalysis.label] : '';
+
+    return (
+        <div className="p-4 bg-white/80 backdrop-blur-sm border border-gray-200 rounded-2xl shadow-lg h-full flex flex-col">
+            {article.image_url && (
+                <img src={article.image_url} alt={article.title} className="w-full h-40 object-cover rounded-lg mb-3" />
+            )}
+            <div className="flex-grow">
+                <div className="flex justify-between items-center mb-1">
+                    <p className="text-xs font-semibold text-purple-600">{article.source_name}</p>
+                    {article.sentimentAnalysis && (
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${sentimentColor}`}>
+                            {article.sentimentAnalysis.label}
+                        </span>
+                    )}
+                </div>
+                <h3 className="font-bold text-gray-800 mb-2 leading-tight line-clamp-2">{article.title}</h3>
+                <p className="text-gray-600 text-sm line-clamp-3">{article.description}</p>
+            </div>
+            <div className="flex justify-between items-center mt-4 text-xs text-gray-400">
+                <span>{postDate}</span>
+                <a href={article.link} target="_blank" rel="noopener noreferrer" className="text-purple-600 hover:underline font-medium">Read More</a>
+            </div>
+        </div>
+    );
+};
+
+// --- NEW Sentiment Banner Component ---
+const SentimentBanner = ({ articles }: { articles: Article[] }) => {
+    const articlesWithSentiment = articles.filter(article => article.sentimentAnalysis);
+
+    if (articlesWithSentiment.length === 0) {
+        return (
+            <div className={`p-6 rounded-2xl mb-6 bg-gray-100 text-gray-800 border-gray-200 border`}>
+                <h4 className="text-xl font-bold text-center mb-1">
+                    😐 Neutral
+                </h4>
+                <p className="text-center text-sm mb-4">Sentiment analysis is not available for recent news.</p>
+            </div>
+        );
+    }
+
+    const sentimentCounts = articlesWithSentiment.reduce((acc, article) => {
+        if (article.sentimentAnalysis) {
+            const label = article.sentimentAnalysis.label;
+            acc[label] = (acc[label] || 0) + 1;
+        }
+        return acc;
+    }, {} as Record<'POSITIVE' | 'NEGATIVE' | 'NEUTRAL', number>);
+
+    const total = articlesWithSentiment.length;
+    const positivePercent = Math.round(((sentimentCounts.POSITIVE || 0) / total) * 100);
+    const negativePercent = Math.round(((sentimentCounts.NEGATIVE || 0) / total) * 100);
+    const neutralPercent = 100 - positivePercent - negativePercent;
+
+    let overallSentiment = 'Neutral';
+    let overallColor = 'bg-gray-100 text-gray-800 border-gray-200';
+    let overallIcon = '😐'; // Default icon
+    let overallText = "The general sentiment from recent news is neutral.";
+
+    if (positivePercent > negativePercent && positivePercent >= 40) {
+        overallSentiment = 'Positive Vibes';
+        overallColor = 'bg-green-50 text-green-800 border-green-200';
+        overallIcon = '😊';
+        //overallText = `The news from ${articlesWithSentiment[0]?.source_name.split(' ')[0]} has a generally positive outlook.`;
+    } else if (negativePercent > positivePercent && negativePercent >= 40) {
+        overallSentiment = 'Negative Vibes';
+        overallColor = 'bg-red-50 text-red-800 border-red-200';
+        overallIcon = '😟';
+        //overallText = `Recent news from ${articlesWithSentiment[0]?.source_name.split(' ')[0]} carries a negative sentiment.`;
+    }
+
+    return (
+        <div className={`p-6 rounded-2xl mb-6 ${overallColor} border`}>
+            <h4 className="text-xl font-bold text-center mb-1">
+                {overallIcon} {overallSentiment}
+            </h4>
+            <p className="text-center text-sm mb-4">{overallText}</p>
+            <div className="flex justify-around items-center text-center">
+                <div>
+                    <p className="text-3xl font-bold text-green-600">{positivePercent}%</p>
+                    <p className="text-xs font-medium">Positive</p>
+                </div>
+                <div>
+                    <p className="text-3xl font-bold text-gray-600">{neutralPercent}%</p>
+                    <p className="text-xs font-medium">Neutral</p>
+                </div>
+                <div>
+                    <p className="text-3xl font-bold text-red-600">{negativePercent}%</p>
+                    <p className="text-xs font-medium">Negative</p>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+
+// --- UPDATED News Carousel Component ---
+const NewsCarousel = ({ country }: { country: string }) => {
+    const [articles, setArticles] = useState<Article[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [Autoplay({ delay: 5000, stopOnInteraction: false })] as any);
+
+    const scrollPrev = useCallback(() => {
+        if (emblaApi) {
+            emblaApi.scrollPrev();
+            (emblaApi.plugins().autoplay as any).reset();
+        }
+    }, [emblaApi]);
+
+    const scrollNext = useCallback(() => {
+        if (emblaApi) {
+            emblaApi.scrollNext();
+            (emblaApi.plugins().autoplay as any).reset();
+        }
+    }, [emblaApi]);
+
+    useEffect(() => {
+        // Return early if no country is selected
+        if (!country) return;
+
+        const fetchNews = async () => {
+            setIsLoading(true);
+            // Reset articles for the new selection
+            setArticles([]);
+
+            try {
+                const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+                if (!backendUrl) {
+                    throw new Error("Backend URL is not configured.");
+                }
+
+                const url = `${backendUrl}/api/v1/news?country=${encodeURIComponent(country)}`;
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    const errorBody = await response.text();
+                    throw new Error(`Failed to fetch news. Status: ${response.status} - ${errorBody}`);
+                }
+
+                const items = await response.json();
+                console.log("Fetched news items:", items);
+
+                // --- Simplified and Corrected Data Transformation ---
+                // This maps the incoming data (with snake_case) to the frontend's Article interface.
+                const transformedArticles = items
+                    .map((item: any): Article | null => {
+                        // Guard against invalid items using the correct 'article_id' field.
+                        if (!item || !item.article_id) {
+                            return null;
+                        }
+
+                        return {
+                            article_id: item.article_id,
+                            title: item.title,
+                            link: item.link,
+                            description: item.description,
+                            pubDate: item.pubDate,
+                            image_url: item.image_url,
+                            source_name: item.source_id,
+                            // Directly use the sentiment object from the backend, defaulting to null.
+                            sentimentAnalysis: item.sentimentAnalysis || null,
+                        };
+                    })
+                    // Filter out any items that failed validation (returned as null).
+                    .filter((article: Article | null): article is Article => article !== null);
+
+                setArticles(transformedArticles);
+
+            } catch (error) {
+                // Log any errors that occur during the fetch process.
+                console.error("Failed to fetch and process news:", error);
+            } finally {
+                // Ensure the loading state is turned off, even if an error occurred.
+                setIsLoading(false);
+            }
+        };
+
+        fetchNews();
+    }, [country]); // This effect re-runs whenever the 'country' prop changes.
+
+    if (isLoading) {
+        return <div className="text-center p-8 text-gray-500">Fetching latest news...</div>;
+    }
+    if (articles.length === 0) {
+        return <div className="text-center p-8 text-gray-500">No recent news found for {country}.</div>;
+    }
+
+    return (
+        <div>
+            <SentimentBanner articles={articles} />
+            <div className="relative group">
+                <div className="overflow-hidden" ref={emblaRef}>
+                    <div className="flex">
+                        {/* Use the new `article_id` for a stable key */}
+                        {articles.map((article) => (
+                            <div className="flex-grow-0 flex-shrink-0 w-full md:w-1/2 lg:w-1/3 p-2" key={article.article_id || article.link}>
+                                <NewsCard article={article} />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <button
+                    className="absolute top-1/2 -translate-y-1/2 -left-4 z-10 p-2 bg-white/80 rounded-full shadow-lg hover:bg-white transition-opacity opacity-0 group-hover:opacity-100"
+                    onClick={scrollPrev}
+                ><ChevronLeftIcon className="h-6 w-6 text-gray-800" /></button>
+                <button
+                    className="absolute top-1/2 -translate-y-1/2 -right-4 z-10 p-2 bg-white/80 rounded-full shadow-lg hover:bg-white transition-opacity opacity-0 group-hover:opacity-100"
+                    onClick={scrollNext}
+                ><ChevronRightIcon className="h-6 w-6 text-gray-800" /></button>
+            </div>
+        </div>
+    );
+};
+
 // --- Main Component ---
 const DisasterForecasterPage = () => {
     // --- State Management ---
@@ -109,7 +316,6 @@ const DisasterForecasterPage = () => {
     const [error, setError] = useState<string | null>(null);
     const [results, setResults] = useState<ChartData[] | null>(null);
     const [mapLocations, setMapLocations] = useState<MapLocation[]>([]);
-
     const [locationData, setLocationData] = useState<Map<string, { region: string; continent: string }>>(new Map());
     const [countries, setCountries] = useState<string[]>([]);
     const [allDisasterData, setAllDisasterData] = useState<DisasterData[]>([]);
@@ -131,17 +337,15 @@ const DisasterForecasterPage = () => {
             try {
                 const response = await fetch('/1970-2021_DISASTERS.xlsx - emdat data.csv');
                 const csvText = await response.text();
-
                 Papa.parse<DisasterData>(csvText, {
                     header: true,
                     skipEmptyLines: true,
-                    complete: (result) => {
-                        const data = result.data.filter(d => d.Country && d.Year);
+                    complete: (result: Papa.ParseResult<DisasterData>) => {
+                        const data = result.data.filter((d: DisasterData) => d.Country && d.Year);
                         setAllDisasterData(data);
-
                         const countryMap = new Map<string, { region: string; continent: string }>();
                         const uniqueCountries = new Set<string>();
-                        data.forEach(row => {
+                        data.forEach((row: DisasterData) => {
                             if (row.Country && row.Region && row.Continent) {
                                 uniqueCountries.add(row.Country);
                                 if (!countryMap.has(row.Country)) {
@@ -151,10 +355,8 @@ const DisasterForecasterPage = () => {
                         });
                         setLocationData(countryMap);
                         setCountries(Array.from(uniqueCountries).sort());
-
                         calculateCountryRiskIndex(data);
                         calculateEconomicDamage(data);
-
                         setIsDataLoading(false);
                     },
                 });
@@ -164,7 +366,6 @@ const DisasterForecasterPage = () => {
                 setIsDataLoading(false);
             }
         };
-
         const calculateCountryRiskIndex = (data: DisasterData[]) => {
             const riskMap = new Map<string, { frequency: number; impact: number }>();
             data.forEach(row => {
@@ -181,7 +382,6 @@ const DisasterForecasterPage = () => {
             })).sort((a, b) => b.value - a.value).slice(0, 10);
             setCountryRiskData(riskScores);
         };
-
         const calculateEconomicDamage = (data: DisasterData[]) => {
             const damageMap = new Map<string, number>();
             data.forEach(row => {
@@ -197,7 +397,6 @@ const DisasterForecasterPage = () => {
             })).sort((a, b) => b.value - a.value).slice(0, 10);
             setEconomicDamageData(topDamages);
         };
-
         fetchAndProcessData();
     }, []);
 
@@ -207,11 +406,9 @@ const DisasterForecasterPage = () => {
             setHistoricalTrendData([]);
             return;
         }
-
         const countryData = allDisasterData.filter(d => d.Country === formData.country);
         const yearlyCounts: { [year: string]: { Flood: number; Storm: number; Landslide: number; Wildfire: number; } } = {};
         const disasterTypes = ['Flood', 'Storm', 'Landslide', 'Wildfire'];
-
         countryData.forEach(row => {
             const year = row.Year;
             const type = row['Disaster Type'];
@@ -222,12 +419,10 @@ const DisasterForecasterPage = () => {
                 yearlyCounts[year][type as keyof typeof yearlyCounts[string]]++;
             }
         });
-
         const trendData: TrendData[] = Object.keys(yearlyCounts).sort().map(year => ({
             year,
             ...yearlyCounts[year]
         }));
-
         setHistoricalTrendData(trendData);
     }, [formData.country, allDisasterData]);
 
@@ -256,15 +451,12 @@ const DisasterForecasterPage = () => {
             toast({ title: "Authentication Error", description: "Your session is invalid. Please sign in again.", variant: "destructive" });
             return;
         }
-
         setIsLoading(true);
         setError(null);
         setResults(null);
         setMapLocations([]);
-
         try {
             const backendUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/disaster/predict`;
-
             const response = await axios.post<ApiResponse>(backendUrl, formData, {
                 headers: { 'Authorization': `Bearer ${authToken}`, 'Content-Type': 'application/json' },
             });
@@ -273,7 +465,6 @@ const DisasterForecasterPage = () => {
                 name, probability: parseFloat(value.replace('%', '')),
             }));
             setResults(chartData);
-
             const locations = allDisasterData
                 .filter(row => row.Country === formData.country && row.Latitude && row.Longitude)
                 .map(row => ({
@@ -313,12 +504,8 @@ const DisasterForecasterPage = () => {
                             <FaCloudversify className="w-5 h-5 text-purple-600 mr-2" />
                             <span className="text-sm font-medium text-purple-700">AI-Powered Disaster Analytics</span>
                         </div>
-                        <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 bg-clip-text text-transparent mb-6">
-                            Disaster Forecaster
-                        </h1>
-                        <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-                            Predict natural disaster risks with advanced AI analytics. Explore historical data and get informed insights for your location.
-                        </p>
+                        <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 bg-clip-text text-transparent mb-6">Disaster Forecaster</h1>
+                        <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">Predict natural disaster risks with advanced AI analytics. Explore historical data and get informed insights for your location.</p>
                         <div className="flex items-center justify-center gap-8 mt-8 text-sm text-gray-500">
                             <div className="flex items-center gap-2"><FaExclamationTriangle className="w-4 h-4 text-amber-500" /><span>Risk Analysis</span></div>
                             <div className="flex items-center gap-2"><FaChartBar className="w-4 h-4 text-blue-500" /><span>Historical Data</span></div>
@@ -352,7 +539,6 @@ const DisasterForecasterPage = () => {
                                     <label htmlFor="day" className="block text-sm font-medium text-gray-600 mb-2">Day</label>
                                     <input type="number" id="day" name="day" value={formData.day} onChange={handleInputChange} min="1" max="31" placeholder="1-31" required className="w-full bg-white/70 border border-gray-300 rounded-lg px-4 py-2" />
                                 </div>
-
                                 <button type="submit" disabled={isLoading || isDataLoading || !isSignedIn} className="w-full flex items-center justify-center bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-lg transition-all mt-6 shadow-lg shadow-purple-500/20">
                                     {isDataLoading ? 'Loading Data...' : isLoading ? (<><ArrowPathIcon className="h-5 w-5 mr-2 animate-spin" /> Forecasting...</>) : !isSignedIn ? (<><LogIn className="h-5 w-5 mr-2" />Sign in to Forecast</>) : 'Forecast Risk'}
                                 </button>
@@ -377,7 +563,6 @@ const DisasterForecasterPage = () => {
                                     </div>
                                 </div>
                             )}
-
                             {!isLoading && !results && !error && !formData.country && (
                                 <div className="h-full flex flex-col items-center justify-center text-center backdrop-blur-sm bg-white/60 border border-white/20 shadow-xl rounded-3xl p-12">
                                     <FaChartBar className="h-16 w-16 text-gray-400 mb-4" />
@@ -385,7 +570,6 @@ const DisasterForecasterPage = () => {
                                     <p className="text-gray-500 mt-2 max-w-sm">Select a country and get a forecast to see detailed risk analysis, historical trends, and more.</p>
                                 </div>
                             )}
-
                             {formData.country && !results && !isLoading && !error && (
                                 <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6 space-y-8">
                                     {historicalTrendData.length > 0 ? (
@@ -394,14 +578,23 @@ const DisasterForecasterPage = () => {
                                             <div className="w-full h-80"><HistoricalTrendChart data={historicalTrendData} /></div>
                                         </div>
                                     ) : <div className="text-center p-8"><p>No historical trend data available for {formData.country}.</p></div>}
+                                    {/* --- News Carousel --- */}
+                                    <div className="mt-8">
+                                        <h3 className="text-xl font-bold text-center mb-4 text-gray-800">Latest News on {formData.country}</h3>
+                                        <NewsCarousel country={formData.country} />
+                                    </div>
                                 </div>
                             )}
-
                             {results && (
                                 <div className="space-y-8">
                                     <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6">
                                         <h3 className="text-xl font-bold text-center mb-4 text-gray-800">Forecast for {formData.country}</h3>
                                         <div className="w-full h-80"><ResponsiveContainer><BarChart data={results}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" /><XAxis dataKey="name" stroke="#64748b" /> <YAxis unit="%" stroke="#64748b" /><Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0' }} /><Bar dataKey="probability">{results.map((entry) => <Cell key={entry.name} fill={DISASTER_COLORS[entry.name as keyof typeof DISASTER_COLORS]} />)}</Bar></BarChart></ResponsiveContainer></div>
+                                    </div>
+                                    {/* --- Live News Carousel --- */}
+                                    <div>
+                                        <h3 className="text-xl font-bold text-center mb-4 text-gray-800">Latest News on {formData.country}</h3>
+                                        <NewsCarousel country={formData.country} />
                                     </div>
                                     {historicalTrendData.length > 0 && (
                                         <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6">
@@ -412,9 +605,7 @@ const DisasterForecasterPage = () => {
                                     {mapLocations.length > 0 && (
                                         <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6">
                                             <h3 className="text-xl font-bold text-center mb-4 text-gray-800">Historical Locations</h3>
-                                            <div className="h-[400px] w-full rounded-lg overflow-hidden border-2 border-gray-200">
-                                                <MapComponent locations={mapLocations} />
-                                            </div>
+                                            <div className="h-[400px] w-full rounded-lg overflow-hidden border-2 border-gray-200"><MapComponent locations={mapLocations} /></div>
                                         </div>
                                     )}
                                 </div>
@@ -465,4 +656,3 @@ const DisasterForecasterPage = () => {
 };
 
 export default DisasterForecasterPage;
-
