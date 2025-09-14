@@ -1,23 +1,26 @@
 "use client"
 
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import { Plus, X, Upload, BookOpen, Loader2, Camera, Sparkles } from "lucide-react"
+import { Switch } from "@/components/ui/switch"
+import { Plus, X, Upload, BookOpen, Loader2, Camera, Sparkles, Settings, Info } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { ReactFlipbookViewer } from "@/components/react-flipbook-viewer"
 import { PhotobookCard } from "@/components/photobook-card"
-import { addLocalPhotobook } from "@/lib/photobook-api"
+import { addLocalPhotobook, getPhotobookConfiguration, updatePhotobookConfiguration, PhotobookConfiguration } from "@/lib/photobook-api"
 import { Footer } from "@/components/footer"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 // Removed ProtectedRoute for development
 // import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 
 interface Day {
   id: string
+  title: string
   description: string
   images: File[]
   imageUrls: string[]
@@ -37,15 +40,67 @@ interface PhotobookResponse {
 function CreatePhotobookPageContent() {
   const [days, setDays] = useState<Day[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
+  const [processingStatus, setProcessingStatus] = useState('')
   const [photobookResult, setPhotobookResult] = useState<PhotobookResponse | null>(null)
+  const [generatedPhotobookData, setGeneratedPhotobookData] = useState<any>(null)
   const [showFlipbook, setShowFlipbook] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [configuration, setConfiguration] = useState<PhotobookConfiguration>({
+    enable_blur_detection: false,
+    enable_similarity_removal: false,
+    enable_saliency_crop: true
+  })
+  const [isLoadingConfig, setIsLoadingConfig] = useState(true)
+  const [isSavingConfig, setIsSavingConfig] = useState(false)
   const fileInputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({})
+  
+  // Load current configuration on component mount
+  useEffect(() => {
+    loadConfiguration()
+  }, [])
+
+  const loadConfiguration = async () => {
+    try {
+      setIsLoadingConfig(true)
+      const response = await getPhotobookConfiguration()
+      if (response.status === 'success') {
+        setConfiguration(response.current_config)
+      }
+    } catch (error) {
+      console.error('Failed to load configuration:', error)
+    } finally {
+      setIsLoadingConfig(false)
+    }
+  }
+
+  const saveConfiguration = async () => {
+    try {
+      setIsSavingConfig(true)
+      const response = await updatePhotobookConfiguration(configuration)
+      if (response.status === 'success') {
+        // Show success feedback
+        console.log('Configuration saved successfully')
+      }
+    } catch (error) {
+      console.error('Failed to save configuration:', error)
+      setError('Failed to save configuration. Please try again.')
+    } finally {
+      setIsSavingConfig(false)
+    }
+  }
+
+  const handleConfigurationChange = (key: keyof PhotobookConfiguration, value: boolean) => {
+    setConfiguration(prev => ({
+      ...prev,
+      [key]: value
+    }))
+  }
   
 
   const addDay = () => {
     const newDay: Day = {
       id: `day${days.length + 1}`,
+      title: `Day ${days.length + 1}`,
       description: '',
       images: [],
       imageUrls: []
@@ -55,6 +110,12 @@ function CreatePhotobookPageContent() {
 
   const removeDay = (dayId: string) => {
     setDays(days.filter(day => day.id !== dayId))
+  }
+
+  const updateDayTitle = (dayId: string, title: string) => {
+    setDays(days.map(day => 
+      day.id === dayId ? { ...day, title } : day
+    ))
   }
 
   const updateDayDescription = (dayId: string, description: string) => {
@@ -98,51 +159,148 @@ function CreatePhotobookPageContent() {
 
     setIsProcessing(true)
     setError(null)
+    setProcessingStatus('Uploading images...')
 
     try {
-      const formData = new FormData()
+      // First upload images to get URLs
+      const processedDays: { [key: string]: { description: string; image_urls: string[] } } = {}
       
-      // Add days data
-      days.forEach((day, index) => {
-        formData.append(`day${index + 1}_description`, day.description)
-        day.images.forEach((image, imgIndex) => {
-          formData.append(`day${index + 1}_images`, image)
-        })
-      })
+      for (let i = 0; i < days.length; i++) {
+        const day = days[i]
+        const imageUrls: string[] = []
+        
+        setProcessingStatus(`Uploading images for ${day.title}... (${i + 1}/${days.length})`)
+        
+        // Upload each image
+        for (const image of day.images) {
+          try {
+            const formData = new FormData()
+            formData.append('image', image)
+            
+            const uploadResponse = await fetch('/api/upload-image', {
+              method: 'POST',
+              body: formData
+            })
+            
+            if (uploadResponse.ok) {
+              const uploadResult = await uploadResponse.json()
+              if (uploadResult.success) {
+                console.log('Successfully uploaded image:', uploadResult.url)
+                imageUrls.push(uploadResult.url)
+              } else {
+                console.error('Image upload failed:', uploadResult)
+              }
+            } else {
+              const errorText = await uploadResponse.text()
+              console.error('Upload response error:', uploadResponse.status, errorText)
+            }
+          } catch (uploadError) {
+            console.error('Failed to upload image:', uploadError)
+          }
+        }
+        
+        if (imageUrls.length > 0) {
+          // Use the day title as the key, ensuring it's a valid key
+          const dayKey = day.title.trim() || `Day ${i + 1}`
+          processedDays[dayKey] = {
+            description: day.description || `${dayKey} of our journey`,
+            image_urls: imageUrls  // Backend expects underscore format
+          }
+        }
+      }
 
-      const response = await fetch('/api/photobook/generate', {
+      if (Object.keys(processedDays).length === 0) {
+        throw new Error('No images were successfully uploaded')
+      }
+
+      setProcessingStatus('Processing with AI... This may take 5-10 minutes')
+
+      // Send to photobook processing service
+      const response = await fetch('/api/photobook/process', {
         method: 'POST',
-        body: formData,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c', // Valid dummy JWT
+          'X-User-ID': '1' // Replace with actual user ID
+        },
+        body: JSON.stringify({ days: processedDays })
       })
 
       if (!response.ok) {
-        throw new Error('Failed to generate photobook')
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(errorData.error || 'Failed to generate photobook')
       }
 
       const result: PhotobookResponse = await response.json()
-      setPhotobookResult(result)
+      console.log('Backend response:', result)
       
-      // Save to local storage
+      // Convert the new backend format to our expected format
+      const convertedResults: { [key: string]: string[] } = {}
+      
+      // Add covers
+      if (result.results['Front Cover']) {
+        convertedResults['Front Cover'] = Array.isArray(result.results['Front Cover']) 
+          ? result.results['Front Cover'] 
+          : [result.results['Front Cover']]
+      }
+      
+      if (result.results['Back_cover']) {
+        convertedResults['Back Cover'] = Array.isArray(result.results['Back_cover']) 
+          ? result.results['Back_cover'] 
+          : [result.results['Back_cover']]
+      }
+      
+      // Handle days array format
+      if (result.results.days && Array.isArray(result.results.days)) {
+        result.results.days.forEach((day: any) => {
+          if (day.name && day.page_urls) {
+            convertedResults[day.name] = day.page_urls
+          }
+        })
+      }
+      
+      setPhotobookResult({ ...result, results: convertedResults })
+      
+      // Save to local storage with the converted result format
       const photobookData = {
         id: `pb_${Date.now()}`,
         title: `Travel Photobook ${new Date().toLocaleDateString()}`,
         subtitle: `${days.length} Days of Memories`,
-        coverImage: result.results['Front Cover']?.[0] || '/placeholder.jpg',
+        coverImage: convertedResults['Front Cover']?.[0] || '/placeholder.jpg',
         totalDays: days.length,
         totalPhotos: days.reduce((sum, day) => sum + day.images.length, 0),
-        createdAt: new Date().toISOString().split('T')[0],
+        createdAt: new Date().toISOString(),
         status: 'ready' as const,
-        results: result.results,
+        results: convertedResults,
         tags: ['Travel', 'AI Generated']
       }
       
       addLocalPhotobook(photobookData)
       
+      // Store the generated photobook data to show the card
+      setGeneratedPhotobookData(photobookData)
+      
+      // Photobook generation completed successfully - show the result on the same page
+      console.log('Photobook generated successfully!')
+      
     } catch (error) {
       console.error('Error generating photobook:', error)
-      setError('Failed to generate photobook. Please try again.')
+      
+      let errorMessage = 'Failed to generate photobook'
+      if (error instanceof Error) {
+        if (error.message.includes('timeout') || error.message.includes('Timeout')) {
+          errorMessage = 'The AI processing is taking longer than expected. This is normal for complex photobooks. Please try again, or try with fewer images.'
+        } else if (error.message.includes('Unable to connect')) {
+          errorMessage = 'Unable to connect to the photobook service. Please make sure the backend is running on http://localhost:8081'
+        } else {
+          errorMessage = error.message
+        }
+      }
+      
+      setError(errorMessage)
     } finally {
       setIsProcessing(false)
+      setProcessingStatus('')
     }
   }
 
@@ -163,10 +321,117 @@ function CreatePhotobookPageContent() {
         </div>
 
         {/* Main Content */}
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Left Sidebar - Instructions */}
-          <div className="lg:col-span-1">
-            <Card className="sticky top-8 border-0 shadow-lg">
+        <div className="grid lg:grid-cols-4 gap-8">
+          {/* Left Sidebar - Configuration & Instructions */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* Configuration Panel */}
+            <Card className="border-0 shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between text-xl">
+                  <div className="flex items-center">
+                    <Settings className="w-5 h-5 mr-2 text-blue-500" />
+                    Configuration
+                  </div>
+                  {isSavingConfig && <Loader2 className="w-4 h-4 animate-spin" />}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {isLoadingConfig ? (
+                  <div className="flex items-center justify-center py-4">
+                    <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+                    <span className="ml-2 text-sm text-gray-600">Loading configuration...</span>
+                  </div>
+                ) : (
+                  <TooltipProvider>
+                    <div className="space-y-4">
+                      {/* Blur Detection */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <Label htmlFor="blur-detection" className="text-sm font-medium">
+                            Blur Detection
+                          </Label>
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Remove blurry images automatically</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
+                        <Switch
+                          id="blur-detection"
+                          checked={configuration.enable_blur_detection}
+                          onCheckedChange={(value) => handleConfigurationChange('enable_blur_detection', value)}
+                        />
+                      </div>
+
+                      {/* Similarity Removal */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <Label htmlFor="similarity-removal" className="text-sm font-medium">
+                            Similarity Removal
+                          </Label>
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Remove duplicate or very similar images</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
+                        <Switch
+                          id="similarity-removal"
+                          checked={configuration.enable_similarity_removal}
+                          onCheckedChange={(value) => handleConfigurationChange('enable_similarity_removal', value)}
+                        />
+                      </div>
+
+                      {/* Saliency Crop */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <Label htmlFor="saliency-crop" className="text-sm font-medium">
+                            Smart Cropping
+                          </Label>
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Automatically crop images to focus on important areas</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
+                        <Switch
+                          id="saliency-crop"
+                          checked={configuration.enable_saliency_crop}
+                          onCheckedChange={(value) => handleConfigurationChange('enable_saliency_crop', value)}
+                        />
+                      </div>
+
+                      <Button 
+                        onClick={saveConfiguration} 
+                        className="w-full bg-blue-500 hover:bg-blue-600"
+                        disabled={isSavingConfig}
+                      >
+                        {isSavingConfig ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Saving...
+                          </>
+                        ) : (
+                          'Save Configuration'
+                        )}
+                      </Button>
+                    </div>
+                  </TooltipProvider>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Instructions */}
+            <Card className="border-0 shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center text-xl">
                   <Sparkles className="w-5 h-5 mr-2 text-blue-500" />
@@ -177,19 +442,26 @@ function CreatePhotobookPageContent() {
                 <div className="flex items-start space-x-3">
                   <div className="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold">1</div>
                   <div>
+                    <h4 className="font-medium text-gray-900">Configure AI</h4>
+                    <p className="text-sm text-gray-600">Set your preferences for image processing</p>
+                  </div>
+                </div>
+                <div className="flex items-start space-x-3">
+                  <div className="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</div>
+                  <div>
                     <h4 className="font-medium text-gray-900">Add Days</h4>
                     <p className="text-sm text-gray-600">Create sections for each day of your trip</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <div className="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</div>
+                  <div className="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold">3</div>
                   <div>
                     <h4 className="font-medium text-gray-900">Upload Photos</h4>
                     <p className="text-sm text-gray-600">Add photos for each day with descriptions</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <div className="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold">3</div>
+                  <div className="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold">4</div>
                   <div>
                     <h4 className="font-medium text-gray-900">Generate</h4>
                     <p className="text-sm text-gray-600">Let AI create your beautiful photobook</p>
@@ -200,7 +472,7 @@ function CreatePhotobookPageContent() {
           </div>
 
           {/* Main Content Area */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-3 space-y-6">
             {/* Days Section */}
             <div className="space-y-6">
               {days.map((day, index) => (
@@ -212,7 +484,7 @@ function CreatePhotobookPageContent() {
                           <span className="text-white font-bold text-base">{index + 1}</span>
                         </div>
                         <CardTitle className="text-xl font-bold text-gray-800">
-                          Day {index + 1}
+                          {day.title}
                         </CardTitle>
                       </div>
                       <Button
@@ -226,6 +498,22 @@ function CreatePhotobookPageContent() {
                     </div>
                   </CardHeader>
                   <CardContent className="p-6 space-y-6 bg-gradient-to-br from-gray-50/50 to-blue-50/30">
+                    {/* Title */}
+                    <div className="space-y-3">
+                      <Label htmlFor={`title-${day.id}`} className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                        <BookOpen className="w-4 h-4 text-purple-600" />
+                        Day Title
+                      </Label>
+                      <Textarea
+                        id={`title-${day.id}`}
+                        placeholder="Give this day a memorable title (e.g., 'Exploring the Amazon Jungle', 'City Adventures in London')"
+                        value={day.title}
+                        onChange={(e) => updateDayTitle(day.id, e.target.value)}
+                        className="resize-none border-2 border-purple-200/50 bg-white shadow-sm rounded-xl p-4 focus:ring-2 focus:ring-purple-300 focus:border-purple-400 transition-all duration-200"
+                        rows={1}
+                      />
+                    </div>
+
                     {/* Description */}
                     <div className="space-y-3">
                       <Label htmlFor={`desc-${day.id}`} className="text-sm font-semibold text-gray-700 flex items-center gap-2">
@@ -326,6 +614,20 @@ function CreatePhotobookPageContent() {
               </Alert>
             )}
 
+            {/* Processing Info */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+              <div className="flex items-start space-x-3">
+                <Info className="w-5 h-5 text-blue-600 mt-0.5" />
+                <div>
+                  <h4 className="text-sm font-semibold text-blue-900 mb-1">Processing Time</h4>
+                  <p className="text-sm text-blue-700">
+                    AI photobook generation typically takes 5-10 minutes depending on the number of images. 
+                    Please be patient as our AI processes your photos for the best results.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {/* Generate Button */}
             <div className="flex justify-center pt-8">
               <Button
@@ -335,10 +637,10 @@ function CreatePhotobookPageContent() {
                 className="bg-gradient-to-r from-blue-500 via-purple-500 to-cyan-500 hover:from-blue-600 hover:via-purple-600 hover:to-cyan-600 text-white px-12 py-6 text-lg font-semibold rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 disabled:opacity-50"
               >
                 {isProcessing ? (
-                  <>
+                  <div className="flex flex-col items-center">
                     <Loader2 className="w-6 h-6 mr-3 animate-spin" />
-                    Generating Your Photobook...
-                  </>
+                    <span className="text-sm mt-2 text-gray-600">{processingStatus}</span>
+                  </div>
                 ) : (
                   <>
                     <BookOpen className="w-6 h-6 mr-3" />
@@ -347,11 +649,27 @@ function CreatePhotobookPageContent() {
                 )}
               </Button>
             </div>
+
+            {/* Processing Info */}
+            {!isProcessing && days.length > 0 && !generatedPhotobookData && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-4">
+                <div className="flex items-start space-x-3">
+                  <Info className="w-5 h-5 text-blue-600 mt-0.5" />
+                  <div>
+                    <h4 className="font-medium text-blue-900">AI Processing Information</h4>
+                    <p className="text-sm text-blue-700 mt-1">
+                      Our AI will process your images to create a beautiful photobook. This typically takes 5-10 minutes depending on the number of photos. 
+                      Your photobook card will appear below once generation is complete.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Results Section */}
-        {photobookResult && (
+        {/* Generated Photobook Section */}
+        {generatedPhotobookData && (
           <div className="mt-12 space-y-8">
             <Separator />
             
@@ -364,72 +682,88 @@ function CreatePhotobookPageContent() {
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8">
-              {/* Flipbook Viewer */}
-              <Card className="border-0 shadow-xl">
-                <CardHeader>
-                  <CardTitle className="flex items-center text-xl">
-                    <BookOpen className="w-5 h-5 mr-2 text-blue-500" />
-                    Preview Your Photobook
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="aspect-video bg-gray-100 rounded-lg mb-4 flex items-center justify-center">
-                    {showFlipbook && photobookResult?.results ? (
-                      <ReactFlipbookViewer 
-                        photobookData={{
-                          title: `Travel Photobook ${new Date().toLocaleDateString()}`,
-                          subtitle: `${days.length} Days of Memories`,
-                          results: photobookResult.results
-                        }}
-                        onClose={() => setShowFlipbook(false)}
-                      />
-                    ) : (
-                      <Button
-                        onClick={() => setShowFlipbook(true)}
-                        className="bg-blue-500 hover:bg-blue-600 text-white"
-                      >
-                        <BookOpen className="w-4 h-4 mr-2" />
-                        Open Flipbook
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+            {/* Generated Photobook Card */}
+            <div className="flex justify-center">
+              <div className="w-full max-w-md">
+                <PhotobookCard
+                  id={generatedPhotobookData.id}
+                  title={generatedPhotobookData.title}
+                  subtitle={generatedPhotobookData.subtitle}
+                  coverImage={generatedPhotobookData.coverImage}
+                  totalDays={generatedPhotobookData.totalDays}
+                  totalPhotos={generatedPhotobookData.totalPhotos}
+                  createdAt={generatedPhotobookData.createdAt}
+                  status={generatedPhotobookData.status}
+                  tags={generatedPhotobookData.tags}
+                  onView={(id) => {
+                    // Open the flipbook viewer inline
+                    setShowFlipbook(true)
+                  }}
+                  onShare={(id) => console.log('Share photobook:', id)}
+                  onLike={(id) => console.log('Like photobook:', id)}
+                  showActions={true}
+                  className="transform hover:scale-105 transition-all duration-300"
+                />
+              </div>
+            </div>
 
-              {/* Photobook Stats */}
-              <Card className="border-0 shadow-xl">
-                <CardHeader>
-                  <CardTitle className="flex items-center text-xl">
-                    <Sparkles className="w-5 h-5 mr-2 text-purple-500" />
-                    Photobook Details
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span className="text-gray-600">Total Days</span>
-                    <Badge variant="secondary">{days.length}</Badge>
-                  </div>
-                  <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span className="text-gray-600">Total Photos</span>
-                    <Badge variant="secondary">
-                      {days.reduce((sum, day) => sum + day.images.length, 0)}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                    <span className="text-gray-600">Pages Generated</span>
-                    <Badge variant="secondary">
-                      {photobookResult?.results ? Object.keys(photobookResult.results).length : 0}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between items-center py-2">
-                    <span className="text-gray-600">Status</span>
-                    <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                      ✓ Ready
-                    </Badge>
-                  </div>
-                </CardContent>
-              </Card>
+            {/* Flipbook Viewer (appears when View is clicked) */}
+            {showFlipbook && photobookResult?.results && (
+              <div className="mt-8">
+                <Card className="border-0 shadow-xl">
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="flex items-center text-xl">
+                        <BookOpen className="w-5 h-5 mr-2 text-blue-500" />
+                        Photobook Preview
+                      </CardTitle>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setShowFlipbook(false)}
+                        className="text-gray-500 hover:text-gray-700"
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <ReactFlipbookViewer 
+                      photobookData={{
+                        title: generatedPhotobookData.title,
+                        subtitle: generatedPhotobookData.subtitle,
+                        results: photobookResult.results
+                      }}
+                      onClose={() => setShowFlipbook(false)}
+                    />
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <div className="flex justify-center space-x-4 mt-8">
+              <Button
+                onClick={() => window.location.href = '/photobook/overview'}
+                className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3"
+              >
+                <BookOpen className="w-4 h-4 mr-2" />
+                View All Photobooks
+              </Button>
+              <Button
+                onClick={() => {
+                  setDays([])
+                  setGeneratedPhotobookData(null)
+                  setPhotobookResult(null)
+                  setShowFlipbook(false)
+                  setError(null)
+                }}
+                variant="outline"
+                className="px-6 py-3"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Create Another
+              </Button>
             </div>
           </div>
         )}

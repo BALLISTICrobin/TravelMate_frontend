@@ -7,7 +7,7 @@ function getPhotobookBaseUrl() {
 }
 
 // Helper to fetch with extended timeout
-async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs = 180000) {
+async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs = 600000) { // 10 minutes
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -38,9 +38,9 @@ async function fetchWithRetries(
   url: string,
   options: RequestInit,
   {
-    attemptCount = 3,
-    initialBackoffMs = 3000,
-    timeoutPerAttemptMs = 180000,
+    attemptCount = 2, // Reduce attempts since each takes very long
+    initialBackoffMs = 5000,
+    timeoutPerAttemptMs = 600000, // 10 minutes per attempt
   }: { attemptCount?: number; initialBackoffMs?: number; timeoutPerAttemptMs?: number } = {}
 ) {
   let lastError: any
@@ -84,11 +84,14 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Get user ID from header
+    const userId = request.headers.get('X-User-ID') || '1'
+
     const body = await request.json()
     console.log('Received request body:', JSON.stringify(body, null, 2))
     
     // Normalize incoming request to match backend expected format
-    const normalized: { [key: string]: { description: string; imageUrls: string[] } } = {}
+    const normalized: { [key: string]: { description: string; image_urls: string[] } } = {}
 
     // Check if body has the expected structure
     if (body.days) {
@@ -97,7 +100,7 @@ export async function POST(request: NextRequest) {
         if (images.length > 0) {
           normalized[dayKey] = {
             description: dayData.description || `Day ${dayKey.replace('day', '')} of our journey`,
-            imageUrls: images  // Backend expects 'imageUrls' field
+            image_urls: images  // Backend expects 'image_urls' field (with underscore)
           }
         }
       })
@@ -116,10 +119,11 @@ export async function POST(request: NextRequest) {
     console.log('Transformed request body:', JSON.stringify(transformedBody, null, 2))
     console.log('Sending request to endpoint:', endpoint)
 
-    // Create clean headers object with authentication
+    // Create clean headers object with authentication and user ID
     const requestHeaders = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      'X-User-ID': userId,
       'Authorization': authHeader
     }
 
@@ -127,7 +131,7 @@ export async function POST(request: NextRequest) {
       method: 'POST',
       headers: requestHeaders,
       body: JSON.stringify(transformedBody)
-    }, { attemptCount: 3, initialBackoffMs: 3000, timeoutPerAttemptMs: 180000 })
+    }, { attemptCount: 2, initialBackoffMs: 5000, timeoutPerAttemptMs: 600000 }) // 10 minutes timeout
 
     console.log('Backend response status:', photobookResponse.status)
 
@@ -166,12 +170,30 @@ export async function POST(request: NextRequest) {
     }
   } catch (error) {
     console.error('Error processing photobook:', error)
+    
+    // Provide specific error messages for common issues
+    let errorMessage = 'Failed to process photobook'
+    let statusCode = 500
+    
+    if (error instanceof Error) {
+      if (error.name === 'AbortError' || error.message.includes('aborted')) {
+        errorMessage = 'Photobook processing timeout - The AI processing is taking longer than expected. Please try again with fewer images or check if the backend service is running properly.'
+        statusCode = 408 // Request Timeout
+      } else if (error.message.includes('fetch')) {
+        errorMessage = 'Unable to connect to photobook service. Please ensure the backend is running on http://localhost:8081'
+        statusCode = 503 // Service Unavailable
+      } else {
+        errorMessage = error.message
+      }
+    }
+    
     return NextResponse.json(
       { 
-        error: 'Failed to process photobook',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        error: errorMessage,
+        details: error instanceof Error ? error.message : 'Unknown error',
+        timestamp: new Date().toISOString()
       },
-      { status: 500 }
+      { status: statusCode }
     )
   }
 }

@@ -15,11 +15,48 @@ export interface PhotobookData {
   }
 }
 
+export interface PhotobookConfiguration {
+  enable_blur_detection: boolean
+  enable_similarity_removal: boolean
+  enable_saliency_crop: boolean
+}
+
+export interface PhotobookConfigResponse {
+  status: string
+  message: string
+  current_config: PhotobookConfiguration
+}
+
+export interface BackendPhotobook {
+  id: number
+  userId: string
+  frontCoverUrl: string
+  backCoverUrl: string
+  createdAt: string
+  updatedAt: string
+  days: BackendDay[]
+}
+
+export interface BackendDay {
+  id: number
+  name: string
+  description: string | null
+  createdAt: string
+  pages: BackendPage[]
+}
+
+export interface BackendPage {
+  id: number
+  pageUrl: string
+  pageOrder: number
+  createdAt: string
+}
+
 export interface PhotobookProcessRequest {
   days: {
     [key: string]: {
       description: string
-      imageUrls: string[]
+      image_urls: string[]  // Backend expects underscore format
     }
   }
 }
@@ -31,6 +68,91 @@ export interface PhotobookProcessResponse {
     [key: string]: string[]
   }
   processingStats?: any
+}
+
+// Configuration API functions
+export async function getPhotobookConfiguration(): Promise<PhotobookConfigResponse> {
+  const response = await fetch('/api/photobook/config', {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`)
+  }
+
+  return response.json()
+}
+
+export async function updatePhotobookConfiguration(config: PhotobookConfiguration): Promise<PhotobookConfigResponse> {
+  const response = await fetch('/api/photobook/config', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(config)
+  })
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`)
+  }
+
+  return response.json()
+}
+
+// Fetch user photobooks from backend
+export async function getUserPhotobooks(userId: string = '1'): Promise<BackendPhotobook[]> {
+  const response = await fetch('/api/photobook/user', {
+    method: 'GET',
+    headers: {
+      'Accept': 'application/json',
+      'X-User-ID': userId,
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`)
+  }
+
+  return response.json()
+}
+
+// Convert backend photobook format to frontend format
+export function convertBackendPhotobook(backendPhotobook: BackendPhotobook): PhotobookData {
+  const results: { [key: string]: string[] } = {}
+  
+  // Add front and back cover
+  results['Front Cover'] = [backendPhotobook.frontCoverUrl]
+  results['Back Cover'] = [backendPhotobook.backCoverUrl]
+  
+  // Add day pages
+  backendPhotobook.days.forEach(day => {
+    results[day.name] = day.pages
+      .sort((a, b) => a.pageOrder - b.pageOrder)
+      .map(page => page.pageUrl)
+  })
+
+  // Calculate statistics
+  const totalDays = backendPhotobook.days.length
+  const totalPhotos = backendPhotobook.days.reduce((sum, day) => sum + day.pages.length, 0)
+
+  // Format date properly
+  const createdDate = new Date(backendPhotobook.createdAt).toISOString().split('T')[0]
+
+  return {
+    id: backendPhotobook.id.toString(),
+    title: `Travel Photobook #${backendPhotobook.id}`,
+    subtitle: `${totalDays} ${totalDays === 1 ? 'Day' : 'Days'} Journey`,
+    coverImage: backendPhotobook.frontCoverUrl,
+    totalDays,
+    totalPhotos,
+    createdAt: createdDate,
+    status: 'ready',
+    tags: ['AI Generated'],
+    results
+  }
 }
 
 // Process photobook with backend API

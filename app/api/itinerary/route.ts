@@ -2,10 +2,31 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const EXTERNAL_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
+// Timeout Configuration
+const DEFAULT_TIMEOUT_MS = 600000; // 10 minutes
+
 // Ensure Node runtime and no caching
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
+
+// Helper function to fetch with timeout
+async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs: number = DEFAULT_TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  const finalOptions: RequestInit = {
+    ...options,
+    signal: controller.signal,
+  };
+
+  try {
+    const response = await fetch(url, finalOptions);
+    return response;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
 // Mock data for demonstration when backend is unavailable
 const createMockItinerary = (body: any) => {
@@ -105,12 +126,12 @@ export async function POST(req: NextRequest) {
   // Attempt backend fetch
   try {
     console.log('Fetching itinerary from backend:', `${EXTERNAL_BASE}/api/ai/itinerary`);
-    const res = await fetch(`${EXTERNAL_BASE}/api/ai/itinerary`, {
+    const res = await fetchWithTimeout(`${EXTERNAL_BASE}/api/ai/itinerary`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
       cache: 'no-store'
-    });
+    }, DEFAULT_TIMEOUT_MS); // 10 minutes timeout
     if (res.ok) {
       const data = await res.text();
       const contentType = res.headers.get('content-type') || 'application/json';
@@ -123,6 +144,17 @@ export async function POST(req: NextRequest) {
     console.log('❌ Backend responded with non-OK status:', res.status, res.statusText);
   } catch (error) {
     console.log('❌ Error fetching from backend:', error);
+    
+    // Handle timeout specifically
+    if (error instanceof Error && error.name === 'AbortError') {
+      console.log('Request timed out after 10 minutes');
+      // Still return mock data for timeout, but could return timeout message
+      const mockData = createMockItinerary(payload);
+      return NextResponse.json({
+        ...mockData,
+        _note: "Backend request timed out, serving mock data"
+      });
+    }
   }
   // Fallback to mock data
   console.log('Using mock itinerary data');
