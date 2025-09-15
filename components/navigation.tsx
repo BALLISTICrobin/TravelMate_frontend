@@ -3,9 +3,9 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Menu, Calendar, Camera, Map, CloudDrizzle, BookOpen, Search, Video } from "lucide-react"
-import { useState, Fragment } from "react"
-import { SignInButton } from "@/components/auth/sign-in-modal"
+import { Menu, Calendar, Camera, Map, CloudDrizzle, PenTool } from "lucide-react"
+import { useState } from "react"
+import { GoogleSignInButton } from "@/components/googleAuth/google-sign-in-button"
 import { UserMenu } from "@/components/googleAuth/user-menu"
 import { useAuth } from "@/hooks/GoogleAuthProvider"
 
@@ -18,11 +18,12 @@ export function Navigation() {
   const navItems = [
     { href: "/", label: "Home", icon: null },
     { href: "/chat", label: "Plan Trip", icon: Calendar },
-    { href: "/photobook", label: "Photobook", icon: BookOpen },
-    { href: "/image-search", label: "Image Search", icon: Search },
-    { href: "/crime-heatmap", label: "Crime Heatmap", icon: Map },
+    { href: "/photobook", label: "Photobook", icon: Camera },
+    { href: "/blog", label: "Blog", icon: PenTool },
+    { href: "/vlog_gen", label: "Vlog", icon: Camera },
+    { href: "/image-search", label: "I Search", icon: Camera },
+    { href: "/crime-heatmap", label: "Crime Zone", icon: Map },
     { href: "/disaster_forecaster", label: "Disaster Risk", icon: CloudDrizzle },
-    { href: "/vlog_gen", label: "Vlog Generator", icon: Video },
   ]
 
   return (

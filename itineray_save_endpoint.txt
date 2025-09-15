@@ -1,0 +1,1035 @@
+1. Save Itinerary
+
+Responses
+Curl
+
+curl -X 'POST' \
+  'http://localhost:8081/api/conversational-agent/save-itinerary' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "userId":"105571095869988686403",
+  "metadata": {
+    "message_id": "msg_12349",
+    "conversation_id": "conv_67891",
+    "timestamp": "2025-09-14T16:32:00Z"
+  },
+  "response": {
+    "message": "Okay, I have created a 1-day trip to Paris, France for you. The trip starts and ends on December 10, 2025.",
+    "Requirement_options": [
+      "low budget",
+      "medium budget",
+      "high budget"
+    ],
+    "intent": "trip_planning",
+    "sessionId": "session_default",
+    "timestamp": "2024-07-04T17:19:39.365Z",
+    "itinerary": {
+      "overview": {
+        "start_location": "USA",
+        "destination_location": "Zurich, Switzerland",
+        "summary": "A 1-day trip to Zurich, Switzerland.",
+        "duration_days": 1,
+        "people_count": 1,
+        "start_date": "2025-07-09",
+        "end_date": "2025-07-09",
+        "image_urls": [
+          "https://i.ibb.co/mCpWYktB/photobook-back-cover.jpg",
+          "https://i.ibb.co/qLv24J72/photobook-front-cover.jpg",
+          "https://i.ibb.co/84d01BxR/laura-college-K-Na5g-Cmh38-unsplash-jpg.jpg"
+        ],
+        "Estimated_overall_cost": 800
+      },
+      "Cities": [
+        {
+          "travel": {
+            "from": "USA",
+            "to": "Zurich",
+            "estimate_time": 8,
+            "estimate_price": 800,
+            "option": "flight"
+          },
+          "Accomodation": {
+            "name": "Baur au Lac",
+            "description": "Luxury hotel in a peaceful garden setting near Lake Zurich and the financial district. Offers elegant rooms, fine dining, a spa, and attentive service. Convenient for exploring the city and enjoying lakeside views.",
+            "address": "Talstrasse 1, Zurich 8001 Switzerland",
+            "geocode": {
+              "latitude": 47.367,
+              "longitude": 8.539
+            },
+            "rating": 4.5,
+            "review_count": 790,
+            "phone": "+41 44 220 50 20",
+            "amenities": [
+              "Room service",
+              "Restaurant",
+              "Pets Allowed",
+              "Wheelchair access",
+              "Internet",
+              "Free Internet",
+              "Bar/Lounge",
+              "Wifi",
+              "Free Wifi",
+              "Suites",
+              "Dry Cleaning",
+              "Meeting rooms",
+              "Non-smoking rooms",
+              "Laundry Service",
+              "Banquet Room",
+              "Air conditioning",
+              "Family Rooms",
+              "Multilingual Staff",
+              "Accessible rooms",
+              "Minibar"
+            ],
+            "price": {
+              "amount": 800,
+              "currency": "USD"
+            },
+            "guests": 2,
+            "image_urls": [
+              "https://media-cdn.tripadvisor.com/media/photo-o/1b/69/e4/7b/familiy-suite.jpg",
+              "https://media-cdn.tripadvisor.com/media/photo-o/0c/f4/96/e9/bolero-restaurante.jpg",
+              "https://media-cdn.tripadvisor.com/media/photo-o/1a/3f/c3/75/cascada-hotel.jpg"
+            ],
+            "booking_url": "https://www.tripadvisor.com/Hotel_Review-g188113-d195458-Reviews-Baur_au_Lac-Zurich.html"
+          },
+          "days": [
+            {
+              "title": "Arrival in Zurich and Old Town Exploration",
+              "date": "2025-07-09",
+              "description": "Arrive in Zurich, check into the hotel, and explore the charming Old Town.",
+              "day_number": "Day 1",
+              "activities": [
+                {
+                  "tag": "attraction",
+                  "title": "Lake Zurich",
+                  "description": "Lake Zurich offers a peaceful and relaxing environment with beautiful views, perfect for a summer evening. It is camera-friendly and recommended for visitors seeking a tranquil experience.",
+                  "minimum_duration": "1-2 hours",
+                  "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d285099-Reviews-Lake_Zurich-Zurich.html",
+                  "address": "Zurich Switzerland",
+                  "NumberOfReview": 6123,
+                  "Ratings": 4.5,
+                  "geocode": {
+                    "latitude": 47.3769,
+                    "longitude": 8.5417
+                  },
+                  "image_urls": [
+                    "https://media-cdn.tripadvisor.com/media/photo-o/0b/4f/65/c8/photo1jpg.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/97/caption.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/96/caption.jpg"
+                  ]
+                },
+                {
+                  "tag": "attraction",
+                  "title": "Old Town",
+                  "description": "Old Town features cobblestone streets, shops, and many fountains, offering a fun walking experience. Visitors can easily get lost in the neighborhoods, but it adds to the charm.",
+                  "minimum_duration": "1-2 hours",
+                  "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196025-Reviews-Old_Town-Zurich.html",
+                  "address": "Zurich Switzerland",
+                  "NumberOfReview": 6399,
+                  "Ratings": 4.5,
+                  "geocode": {
+                    "latitude": 47.3769,
+                    "longitude": 8.5417
+                  },
+                  "image_urls": [
+                    "https://media-cdn.tripadvisor.com/media/photo-o/08/b8/0b/5a/lake-luzern.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/7a/caption.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/74/caption.jpg"
+                  ]
+                },
+                {
+                  "tag": "attraction",
+                  "title": "Uetliberg",
+                  "description": "Uetliberg offers spectacular views over the city and hiking possibilities. Note that train services may involve replacement buses, such as Route EV1 and EV2, until October 2025.",
+                  "minimum_duration": "1-2 hours",
+                  "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196024-Reviews-Uetliberg-Zurich.html",
+                  "address": "Zurich Switzerland",
+                  "NumberOfReview": 2574,
+                  "Ratings": 4.5,
+                  "geocode": {
+                    "latitude": 47.3769,
+                    "longitude": 8.5417
+                  },
+                  "image_urls": [
+                    "https://media-cdn.tripadvisor.com/media/photo-o/16/06/fc/95/pilatus-aussblick.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f6/caption.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f5/caption.jpg"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+'
+Request URL
+http://localhost:8081/api/conversational-agent/save-itinerary
+Server response
+Code	Details
+200	
+Response body
+Download
+{
+  "id": 5,
+  "userId": "105571095869988686403",
+  "metadata": {
+    "message_id": "msg_12349",
+    "conversation_id": "conv_67891",
+    "timestamp": "2025-09-14T16:32:00Z"
+  },
+  "itinerary": {
+    "message": "Okay, I have created a 1-day trip to Paris, France for you. The trip starts and ends on December 10, 2025.",
+    "Requirement_options": [
+      "low budget",
+      "medium budget",
+      "high budget"
+    ],
+    "intent": "trip_planning",
+    "sessionId": "session_default",
+    "timestamp": "2024-07-04T17:19:39.365Z",
+    "itinerary": {
+      "overview": {
+        "start_location": "USA",
+        "destination_location": "Zurich, Switzerland",
+        "summary": "A 1-day trip to Zurich, Switzerland.",
+        "duration_days": 1,
+        "people_count": 1,
+        "start_date": "2025-07-09",
+        "end_date": "2025-07-09",
+        "image_urls": [
+          "https://i.ibb.co/mCpWYktB/photobook-back-cover.jpg",
+          "https://i.ibb.co/qLv24J72/photobook-front-cover.jpg",
+          "https://i.ibb.co/84d01BxR/laura-college-K-Na5g-Cmh38-unsplash-jpg.jpg"
+        ],
+        "Estimated_overall_cost": 800
+      },
+      "Cities": [
+        {
+          "travel": {
+            "from": "USA",
+            "to": "Zurich",
+            "estimate_time": 8,
+            "estimate_price": 800,
+            "option": "flight"
+          },
+          "Accomodation": {
+            "name": "Baur au Lac",
+            "description": "Luxury hotel in a peaceful garden setting near Lake Zurich and the financial district. Offers elegant rooms, fine dining, a spa, and attentive service. Convenient for exploring the city and enjoying lakeside views.",
+            "address": "Talstrasse 1, Zurich 8001 Switzerland",
+            "geocode": {
+              "latitude": 47.367,
+              "longitude": 8.539
+            },
+            "rating": 4.5,
+            "review_count": 790,
+            "phone": "+41 44 220 50 20",
+            "amenities": [
+              "Room service",
+              "Restaurant",
+              "Pets Allowed",
+              "Wheelchair access",
+              "Internet",
+              "Free Internet",
+              "Bar/Lounge",
+              "Wifi",
+              "Free Wifi",
+              "Suites",
+              "Dry Cleaning",
+              "Meeting rooms",
+              "Non-smoking rooms",
+              "Laundry Service",
+              "Banquet Room",
+              "Air conditioning",
+              "Family Rooms",
+              "Multilingual Staff",
+              "Accessible rooms",
+              "Minibar"
+            ],
+            "price": {
+              "amount": 800,
+              "currency": "USD"
+            },
+            "guests": 2,
+            "image_urls": [
+              "https://media-cdn.tripadvisor.com/media/photo-o/1b/69/e4/7b/familiy-suite.jpg",
+              "https://media-cdn.tripadvisor.com/media/photo-o/0c/f4/96/e9/bolero-restaurante.jpg",
+              "https://media-cdn.tripadvisor.com/media/photo-o/1a/3f/c3/75/cascada-hotel.jpg"
+            ],
+            "booking_url": "https://www.tripadvisor.com/Hotel_Review-g188113-d195458-Reviews-Baur_au_Lac-Zurich.html"
+          },
+          "days": [
+            {
+              "title": "Arrival in Zurich and Old Town Exploration",
+              "date": "2025-07-09",
+              "description": "Arrive in Zurich, check into the hotel, and explore the charming Old Town.",
+              "day_number": "Day 1",
+              "activities": [
+                {
+                  "tag": "attraction",
+                  "title": "Lake Zurich",
+                  "description": "Lake Zurich offers a peaceful and relaxing environment with beautiful views, perfect for a summer evening. It is camera-friendly and recommended for visitors seeking a tranquil experience.",
+                  "minimum_duration": "1-2 hours",
+                  "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d285099-Reviews-Lake_Zurich-Zurich.html",
+                  "address": "Zurich Switzerland",
+                  "NumberOfReview": 6123,
+                  "Ratings": 4.5,
+                  "geocode": {
+                    "latitude": 47.3769,
+                    "longitude": 8.5417
+                  },
+                  "image_urls": [
+                    "https://media-cdn.tripadvisor.com/media/photo-o/0b/4f/65/c8/photo1jpg.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/97/caption.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/96/caption.jpg"
+                  ]
+                },
+                {
+                  "tag": "attraction",
+                  "title": "Old Town",
+                  "description": "Old Town features cobblestone streets, shops, and many fountains, offering a fun walking experience. Visitors can easily get lost in the neighborhoods, but it adds to the charm.",
+                  "minimum_duration": "1-2 hours",
+                  "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196025-Reviews-Old_Town-Zurich.html",
+                  "address": "Zurich Switzerland",
+                  "NumberOfReview": 6399,
+                  "Ratings": 4.5,
+                  "geocode": {
+                    "latitude": 47.3769,
+                    "longitude": 8.5417
+                  },
+                  "image_urls": [
+                    "https://media-cdn.tripadvisor.com/media/photo-o/08/b8/0b/5a/lake-luzern.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/7a/caption.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/74/caption.jpg"
+                  ]
+                },
+                {
+                  "tag": "attraction",
+                  "title": "Uetliberg",
+                  "description": "Uetliberg offers spectacular views over the city and hiking possibilities. Note that train services may involve replacement buses, such as Route EV1 and EV2, until October 2025.",
+                  "minimum_duration": "1-2 hours",
+                  "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196024-Reviews-Uetliberg-Zurich.html",
+                  "address": "Zurich Switzerland",
+                  "NumberOfReview": 2574,
+                  "Ratings": 4.5,
+                  "geocode": {
+                    "latitude": 47.3769,
+                    "longitude": 8.5417
+                  },
+                  "image_urls": [
+                    "https://media-cdn.tripadvisor.com/media/photo-o/16/06/fc/95/pilatus-aussblick.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f6/caption.jpg",
+                    "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f5/caption.jpg"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "overviewMessage": "Okay, I have created a 1-day trip to Paris, France for you. The trip starts and ends on December 10, 2025.",
+  "createdAt": "2025-09-14T22:04:04.2688432",
+  "updatedAt": null
+}
+
+
+
+
+
+2. Get user all saved itineraries
+Responses
+Curl
+
+curl -X 'GET' \
+  'http://localhost:8081/api/conversational-agent/user/105571095869988686403/itineraries' \
+  -H 'accept: */*'
+Request URL
+http://localhost:8081/api/conversational-agent/user/105571095869988686403/itineraries
+Server response
+Code	Details
+200	
+Response body
+Download
+[
+  {
+    "id": 5,
+    "userId": "105571095869988686403",
+    "metadata": {
+      "timestamp": "2025-09-14T16:32:00Z",
+      "message_id": "msg_12349",
+      "conversation_id": "conv_67891"
+    },
+    "itinerary": {
+      "intent": "trip_planning",
+      "message": "Okay, I have created a 1-day trip to Paris, France for you. The trip starts and ends on December 10, 2025.",
+      "itinerary": {
+        "Cities": [
+          {
+            "days": [
+              {
+                "date": "2025-07-09",
+                "title": "Arrival in Zurich and Old Town Exploration",
+                "activities": [
+                  {
+                    "tag": "attraction",
+                    "title": "Lake Zurich",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/0b/4f/65/c8/photo1jpg.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/97/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/96/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d285099-Reviews-Lake_Zurich-Zurich.html",
+                    "description": "Lake Zurich offers a peaceful and relaxing environment with beautiful views, perfect for a summer evening. It is camera-friendly and recommended for visitors seeking a tranquil experience.",
+                    "NumberOfReview": 6123,
+                    "minimum_duration": "1-2 hours"
+                  },
+                  {
+                    "tag": "attraction",
+                    "title": "Old Town",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/08/b8/0b/5a/lake-luzern.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/7a/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/74/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196025-Reviews-Old_Town-Zurich.html",
+                    "description": "Old Town features cobblestone streets, shops, and many fountains, offering a fun walking experience. Visitors can easily get lost in the neighborhoods, but it adds to the charm.",
+                    "NumberOfReview": 6399,
+                    "minimum_duration": "1-2 hours"
+                  },
+                  {
+                    "tag": "attraction",
+                    "title": "Uetliberg",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/16/06/fc/95/pilatus-aussblick.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f6/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f5/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196024-Reviews-Uetliberg-Zurich.html",
+                    "description": "Uetliberg offers spectacular views over the city and hiking possibilities. Note that train services may involve replacement buses, such as Route EV1 and EV2, until October 2025.",
+                    "NumberOfReview": 2574,
+                    "minimum_duration": "1-2 hours"
+                  }
+                ],
+                "day_number": "Day 1",
+                "description": "Arrive in Zurich, check into the hotel, and explore the charming Old Town."
+              }
+            ],
+            "travel": {
+              "to": "Zurich",
+              "from": "USA",
+              "option": "flight",
+              "estimate_time": 8,
+              "estimate_price": 800
+            },
+            "Accomodation": {
+              "name": "Baur au Lac",
+              "phone": "+41 44 220 50 20",
+              "price": {
+                "amount": 800,
+                "currency": "USD"
+              },
+              "guests": 2,
+              "rating": 4.5,
+              "address": "Talstrasse 1, Zurich 8001 Switzerland",
+              "geocode": {
+                "latitude": 47.367,
+                "longitude": 8.539
+              },
+              "amenities": [
+                "Room service",
+                "Restaurant",
+                "Pets Allowed",
+                "Wheelchair access",
+                "Internet",
+                "Free Internet",
+                "Bar/Lounge",
+                "Wifi",
+                "Free Wifi",
+                "Suites",
+                "Dry Cleaning",
+                "Meeting rooms",
+                "Non-smoking rooms",
+                "Laundry Service",
+                "Banquet Room",
+                "Air conditioning",
+                "Family Rooms",
+                "Multilingual Staff",
+                "Accessible rooms",
+                "Minibar"
+              ],
+              "image_urls": [
+                "https://media-cdn.tripadvisor.com/media/photo-o/1b/69/e4/7b/familiy-suite.jpg",
+                "https://media-cdn.tripadvisor.com/media/photo-o/0c/f4/96/e9/bolero-restaurante.jpg",
+                "https://media-cdn.tripadvisor.com/media/photo-o/1a/3f/c3/75/cascada-hotel.jpg"
+              ],
+              "booking_url": "https://www.tripadvisor.com/Hotel_Review-g188113-d195458-Reviews-Baur_au_Lac-Zurich.html",
+              "description": "Luxury hotel in a peaceful garden setting near Lake Zurich and the financial district. Offers elegant rooms, fine dining, a spa, and attentive service. Convenient for exploring the city and enjoying lakeside views.",
+              "review_count": 790
+            }
+          }
+        ],
+        "overview": {
+          "summary": "A 1-day trip to Zurich, Switzerland.",
+          "end_date": "2025-07-09",
+          "image_urls": [
+            "https://i.ibb.co/mCpWYktB/photobook-back-cover.jpg",
+            "https://i.ibb.co/qLv24J72/photobook-front-cover.jpg",
+            "https://i.ibb.co/84d01BxR/laura-college-K-Na5g-Cmh38-unsplash-jpg.jpg"
+          ],
+          "start_date": "2025-07-09",
+          "people_count": 1,
+          "duration_days": 1,
+          "start_location": "USA",
+          "destination_location": "Zurich, Switzerland",
+          "Estimated_overall_cost": 800
+        }
+      },
+      "sessionId": "session_default",
+      "timestamp": "2024-07-04T17:19:39.365Z",
+      "Requirement_options": [
+        "low budget",
+        "medium budget",
+        "high budget"
+      ]
+    },
+    "overviewMessage": "Okay, I have created a 1-day trip to Paris, France for you. The trip starts and ends on December 10, 2025.",
+    "createdAt": "2025-09-14T22:04:04.268843"
+  },
+  {
+    "id": 4,
+    "userId": "105571095869988686403",
+    "metadata": {
+      "timestamp": "2025-09-14T16:32:00Z",
+      "message_id": "msg_12348",
+      "conversation_id": "conv_67890"
+    },
+    "itinerary": {
+      "intent": "trip_planning",
+      "message": "Okay, I have created a 1-day trip to Zurich, Switzerland for you. The trip starts and ends on July 9, 2025.",
+      "itinerary": {
+        "Cities": [
+          {
+            "days": [
+              {
+                "date": "2025-07-09",
+                "title": "Arrival in Zurich and Old Town Exploration",
+                "activities": [
+                  {
+                    "tag": "attraction",
+                    "title": "Lake Zurich",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/0b/4f/65/c8/photo1jpg.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/97/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/96/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d285099-Reviews-Lake_Zurich-Zurich.html",
+                    "description": "Lake Zurich offers a peaceful and relaxing environment with beautiful views, perfect for a summer evening. It is camera-friendly and recommended for visitors seeking a tranquil experience.",
+                    "NumberOfReview": 6123,
+                    "minimum_duration": "1-2 hours"
+                  },
+                  {
+                    "tag": "attraction",
+                    "title": "Old Town",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/08/b8/0b/5a/lake-luzern.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/7a/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/74/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196025-Reviews-Old_Town-Zurich.html",
+                    "description": "Old Town features cobblestone streets, shops, and many fountains, offering a fun walking experience. Visitors can easily get lost in the neighborhoods, but it adds to the charm.",
+                    "NumberOfReview": 6399,
+                    "minimum_duration": "1-2 hours"
+                  },
+                  {
+                    "tag": "attraction",
+                    "title": "Uetliberg",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/16/06/fc/95/pilatus-aussblick.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f6/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f5/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196024-Reviews-Uetliberg-Zurich.html",
+                    "description": "Uetliberg offers spectacular views over the city and hiking possibilities. Note that train services may involve replacement buses, such as Route EV1 and EV2, until October 2025.",
+                    "NumberOfReview": 2574,
+                    "minimum_duration": "1-2 hours"
+                  }
+                ],
+                "day_number": "Day 1",
+                "description": "Arrive in Zurich, check into the hotel, and explore the charming Old Town."
+              }
+            ],
+            "travel": {
+              "to": "Zurich",
+              "from": "USA",
+              "option": "flight",
+              "estimate_time": 8,
+              "estimate_price": 800
+            },
+            "Accomodation": {
+              "name": "Baur au Lac",
+              "phone": "+41 44 220 50 20",
+              "price": {
+                "amount": 800,
+                "currency": "USD"
+              },
+              "guests": 2,
+              "rating": 4.5,
+              "address": "Talstrasse 1, Zurich 8001 Switzerland",
+              "geocode": {
+                "latitude": 47.367,
+                "longitude": 8.539
+              },
+              "amenities": [
+                "Room service",
+                "Restaurant",
+                "Pets Allowed",
+                "Wheelchair access",
+                "Internet",
+                "Free Internet",
+                "Bar/Lounge",
+                "Wifi",
+                "Free Wifi",
+                "Suites",
+                "Dry Cleaning",
+                "Meeting rooms",
+                "Non-smoking rooms",
+                "Laundry Service",
+                "Banquet Room",
+                "Air conditioning",
+                "Family Rooms",
+                "Multilingual Staff",
+                "Accessible rooms",
+                "Minibar"
+              ],
+              "image_urls": [
+                "https://media-cdn.tripadvisor.com/media/photo-o/1b/69/e4/7b/familiy-suite.jpg",
+                "https://media-cdn.tripadvisor.com/media/photo-o/0c/f4/96/e9/bolero-restaurante.jpg",
+                "https://media-cdn.tripadvisor.com/media/photo-o/1a/3f/c3/75/cascada-hotel.jpg"
+              ],
+              "booking_url": "https://www.tripadvisor.com/Hotel_Review-g188113-d195458-Reviews-Baur_au_Lac-Zurich.html",
+              "description": "Luxury hotel in a peaceful garden setting near Lake Zurich and the financial district. Offers elegant rooms, fine dining, a spa, and attentive service. Convenient for exploring the city and enjoying lakeside views.",
+              "review_count": 790
+            }
+          }
+        ],
+        "overview": {
+          "summary": "A 1-day trip to Zurich, Switzerland.",
+          "end_date": "2025-07-09",
+          "image_urls": [
+            "https://i.ibb.co/mCpWYktB/photobook-back-cover.jpg",
+            "https://i.ibb.co/qLv24J72/photobook-front-cover.jpg",
+            "https://i.ibb.co/84d01BxR/laura-college-K-Na5g-Cmh38-unsplash-jpg.jpg"
+          ],
+          "start_date": "2025-07-09",
+          "people_count": 1,
+          "duration_days": 1,
+          "start_location": "USA",
+          "destination_location": "Zurich, Switzerland",
+          "Estimated_overall_cost": 800
+        }
+      },
+      "sessionId": "session_default",
+      "timestamp": "2024-07-04T17:19:39.365Z",
+      "Requirement_options": [
+        "low budget",
+        "medium budget",
+        "high budget"
+      ]
+    },
+    "overviewMessage": "Okay, I have created a 1-day trip to Zurich, Switzerland for you. The trip starts and ends on July 9, 2025.",
+    "createdAt": "2025-09-14T21:33:34.960447"
+  }]
+
+
+3. Search Itineraries
+Responses
+Curl
+
+curl -X 'POST' \
+  'http://localhost:8081/api/conversational-agent/search-itineraries' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "userId": "105571095869988686403",
+  "query": "december 10 tour",
+  "limit": 10,
+  "globalSearch": false
+}'
+Request URL
+http://localhost:8081/api/conversational-agent/search-itineraries
+Server response
+Code	Details
+200	
+Response body
+Download
+[
+  {
+    "id": 5,
+    "userId": "105571095869988686403",
+    "metadata": {
+      "timestamp": "2025-09-14T16:32:00Z",
+      "message_id": "msg_12349",
+      "conversation_id": "conv_67891"
+    },
+    "itinerary": {
+      "intent": "trip_planning",
+      "message": "Okay, I have created a 1-day trip to Paris, France for you. The trip starts and ends on December 10, 2025.",
+      "itinerary": {
+        "Cities": [
+          {
+            "days": [
+              {
+                "date": "2025-07-09",
+                "title": "Arrival in Zurich and Old Town Exploration",
+                "activities": [
+                  {
+                    "tag": "attraction",
+                    "title": "Lake Zurich",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/0b/4f/65/c8/photo1jpg.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/97/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/96/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d285099-Reviews-Lake_Zurich-Zurich.html",
+                    "description": "Lake Zurich offers a peaceful and relaxing environment with beautiful views, perfect for a summer evening. It is camera-friendly and recommended for visitors seeking a tranquil experience.",
+                    "NumberOfReview": 6123,
+                    "minimum_duration": "1-2 hours"
+                  },
+                  {
+                    "tag": "attraction",
+                    "title": "Old Town",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/08/b8/0b/5a/lake-luzern.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/7a/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/74/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196025-Reviews-Old_Town-Zurich.html",
+                    "description": "Old Town features cobblestone streets, shops, and many fountains, offering a fun walking experience. Visitors can easily get lost in the neighborhoods, but it adds to the charm.",
+                    "NumberOfReview": 6399,
+                    "minimum_duration": "1-2 hours"
+                  },
+                  {
+                    "tag": "attraction",
+                    "title": "Uetliberg",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/16/06/fc/95/pilatus-aussblick.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f6/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f5/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196024-Reviews-Uetliberg-Zurich.html",
+                    "description": "Uetliberg offers spectacular views over the city and hiking possibilities. Note that train services may involve replacement buses, such as Route EV1 and EV2, until October 2025.",
+                    "NumberOfReview": 2574,
+                    "minimum_duration": "1-2 hours"
+                  }
+                ],
+                "day_number": "Day 1",
+                "description": "Arrive in Zurich, check into the hotel, and explore the charming Old Town."
+              }
+            ],
+            "travel": {
+              "to": "Zurich",
+              "from": "USA",
+              "option": "flight",
+              "estimate_time": 8,
+              "estimate_price": 800
+            },
+            "Accomodation": {
+              "name": "Baur au Lac",
+              "phone": "+41 44 220 50 20",
+              "price": {
+                "amount": 800,
+                "currency": "USD"
+              },
+              "guests": 2,
+              "rating": 4.5,
+              "address": "Talstrasse 1, Zurich 8001 Switzerland",
+              "geocode": {
+                "latitude": 47.367,
+                "longitude": 8.539
+              },
+              "amenities": [
+                "Room service",
+                "Restaurant",
+                "Pets Allowed",
+                "Wheelchair access",
+                "Internet",
+                "Free Internet",
+                "Bar/Lounge",
+                "Wifi",
+                "Free Wifi",
+                "Suites",
+                "Dry Cleaning",
+                "Meeting rooms",
+                "Non-smoking rooms",
+                "Laundry Service",
+                "Banquet Room",
+                "Air conditioning",
+                "Family Rooms",
+                "Multilingual Staff",
+                "Accessible rooms",
+                "Minibar"
+              ],
+              "image_urls": [
+                "https://media-cdn.tripadvisor.com/media/photo-o/1b/69/e4/7b/familiy-suite.jpg",
+                "https://media-cdn.tripadvisor.com/media/photo-o/0c/f4/96/e9/bolero-restaurante.jpg",
+                "https://media-cdn.tripadvisor.com/media/photo-o/1a/3f/c3/75/cascada-hotel.jpg"
+              ],
+              "booking_url": "https://www.tripadvisor.com/Hotel_Review-g188113-d195458-Reviews-Baur_au_Lac-Zurich.html",
+              "description": "Luxury hotel in a peaceful garden setting near Lake Zurich and the financial district. Offers elegant rooms, fine dining, a spa, and attentive service. Convenient for exploring the city and enjoying lakeside views.",
+              "review_count": 790
+            }
+          }
+        ],
+        "overview": {
+          "summary": "A 1-day trip to Zurich, Switzerland.",
+          "end_date": "2025-07-09",
+          "image_urls": [
+            "https://i.ibb.co/mCpWYktB/photobook-back-cover.jpg",
+            "https://i.ibb.co/qLv24J72/photobook-front-cover.jpg",
+            "https://i.ibb.co/84d01BxR/laura-college-K-Na5g-Cmh38-unsplash-jpg.jpg"
+          ],
+          "start_date": "2025-07-09",
+          "people_count": 1,
+          "duration_days": 1,
+          "start_location": "USA",
+          "destination_location": "Zurich, Switzerland",
+          "Estimated_overall_cost": 800
+        }
+      },
+      "sessionId": "session_default",
+      "timestamp": "2024-07-04T17:19:39.365Z",
+      "Requirement_options": [
+        "low budget",
+        "medium budget",
+        "high budget"
+      ]
+    },
+    "overviewMessage": "Okay, I have created a 1-day trip to Paris, France for you. The trip starts and ends on December 10, 2025.",
+    "createdAt": "2025-09-14T22:04:04.268843",
+    "distance": 0.710737766253166
+  },
+  {
+    "id": 3,
+    "userId": "105571095869988686403",
+    "metadata": {
+      "user_id": "user_abcde",
+      "timestamp": "2025-09-14T16:32:00Z",
+      "message_id": "msg_12345",
+      "conversation_id": "conv_67890"
+    },
+    "itinerary": {
+      "intent": "trip_planning",
+      "message": "Okay, I have created a 1-day trip to Zurich, Switzerland for you. The trip starts and ends on July 9, 2025.",
+      "itinerary": {
+        "Cities": [
+          {
+            "days": [
+              {
+                "date": "2025-07-09",
+                "title": "Arrival in Zurich and Old Town Exploration",
+                "activities": [
+                  {
+                    "tag": "attraction",
+                    "title": "Lake Zurich",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/0b/4f/65/c8/photo1jpg.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/97/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e6/72/96/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d285099-Reviews-Lake_Zurich-Zurich.html",
+                    "description": "Lake Zurich offers a peaceful and relaxing environment with beautiful views, perfect for a summer evening. It is camera-friendly and recommended for visitors seeking a tranquil experience.",
+                    "NumberOfReview": 6123,
+                    "minimum_duration": "1-2 hours"
+                  },
+                  {
+                    "tag": "attraction",
+                    "title": "Old Town",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/08/b8/0b/5a/lake-luzern.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/7a/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/e1/2e/74/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196025-Reviews-Old_Town-Zurich.html",
+                    "description": "Old Town features cobblestone streets, shops, and many fountains, offering a fun walking experience. Visitors can easily get lost in the neighborhoods, but it adds to the charm.",
+                    "NumberOfReview": 6399,
+                    "minimum_duration": "1-2 hours"
+                  },
+                  {
+                    "tag": "attraction",
+                    "title": "Uetliberg",
+                    "Ratings": 4.5,
+                    "address": "Zurich Switzerland",
+                    "geocode": {
+                      "latitude": 47.3769,
+                      "longitude": 8.5417
+                    },
+                    "image_urls": [
+                      "https://media-cdn.tripadvisor.com/media/photo-o/16/06/fc/95/pilatus-aussblick.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f6/caption.jpg",
+                      "https://media-cdn.tripadvisor.com/media/photo-o/30/ce/c3/f5/caption.jpg"
+                    ],
+                    "booking_url": "https://www.tripadvisor.com/Attraction_Review-g188113-d196024-Reviews-Uetliberg-Zurich.html",
+                    "description": "Uetliberg offers spectacular views over the city and hiking possibilities. Note that train services may involve replacement buses, such as Route EV1 and EV2, until October 2025.",
+                    "NumberOfReview": 2574,
+                    "minimum_duration": "1-2 hours"
+                  }
+                ],
+                "day_number": "Day 1",
+                "description": "Arrive in Zurich, check into the hotel, and explore the charming Old Town."
+              }
+            ],
+            "travel": {
+              "to": "Zurich",
+              "from": "USA",
+              "option": "flight",
+              "estimate_time": 8,
+              "estimate_price": 800
+            },
+            "Accomodation": {
+              "name": "Baur au Lac",
+              "phone": "+41 44 220 50 20",
+              "price": {
+                "amount": 800,
+                "currency": "USD"
+              },
+              "guests": 2,
+              "rating": 4.5,
+              "address": "Talstrasse 1, Zurich 8001 Switzerland",
+              "geocode": {
+                "latitude": 47.367,
+                "longitude": 8.539
+              },
+              "amenities": [
+                "Room service",
+                "Restaurant",
+                "Pets Allowed",
+                "Wheelchair access",
+                "Internet",
+                "Free Internet",
+                "Bar/Lounge",
+                "Wifi",
+                "Free Wifi",
+                "Suites",
+                "Dry Cleaning",
+                "Meeting rooms",
+                "Non-smoking rooms",
+                "Laundry Service",
+                "Banquet Room",
+                "Air conditioning",
+                "Family Rooms",
+                "Multilingual Staff",
+                "Accessible rooms",
+                "Minibar"
+              ],
+              "image_urls": [
+                "https://media-cdn.tripadvisor.com/media/photo-o/1b/69/e4/7b/familiy-suite.jpg",
+                "https://media-cdn.tripadvisor.com/media/photo-o/0c/f4/96/e9/bolero-restaurante.jpg",
+                "https://media-cdn.tripadvisor.com/media/photo-o/1a/3f/c3/75/cascada-hotel.jpg"
+              ],
+              "booking_url": "https://www.tripadvisor.com/Hotel_Review-g188113-d195458-Reviews-Baur_au_Lac-Zurich.html",
+              "description": "Luxury hotel in a peaceful garden setting near Lake Zurich and the financial district. Offers elegant rooms, fine dining, a spa, and attentive service. Convenient for exploring the city and enjoying lakeside views.",
+              "review_count": 790
+            }
+          }
+        ],
+        "overview": {
+          "summary": "A 1-day trip to Zurich, Switzerland.",
+          "end_date": "2025-07-09",
+          "image_urls": [
+            "https://i.ibb.co/mCpWYktB/photobook-back-cover.jpg",
+            "https://i.ibb.co/qLv24J72/photobook-front-cover.jpg",
+            "https://i.ibb.co/84d01BxR/laura-college-K-Na5g-Cmh38-unsplash-jpg.jpg"
+          ],
+          "start_date": "2025-07-09",
+          "people_count": 1,
+          "duration_days": 1,
+          "start_location": "USA",
+          "destination_location": "Zurich, Switzerland",
+          "Estimated_overall_cost": 800
+        }
+      },
+      "sessionId": "session_default",
+      "timestamp": "2024-07-04T17:19:39.365Z",
+      "Requirement_options": [
+        "low budget",
+        "medium budget",
+        "high budget"
+      ]
+    },
+    "overviewMessage": "Okay, I have created a 1-day trip to Zurich, Switzerland for you. The trip starts and ends on July 9, 2025.",
+    "createdAt": "2025-09-14T21:30:26.219275",
+    "distance": 0.8906993500310253
+  }
+]
