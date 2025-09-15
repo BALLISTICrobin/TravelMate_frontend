@@ -9,7 +9,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import Image from "next/image"
 import { Input } from "@/components/ui/input"
-import { useGoogleAuth } from "@/hooks/use-google-auth"
+import { useAuth } from "@/hooks/GoogleAuthProvider"
+import { SignInButton } from "@/components/auth/sign-in-modal"
 import { useToast } from "@/components/ui/use-toast"
 
 // Define a type for the files with preview
@@ -27,7 +28,7 @@ export default function MediaUploadPage() {
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState<string | null>(null)
   const [uploadStatus, setUploadStatus] = useState<"idle" | "success" | "error">("idle")
   const videoRef = useRef<HTMLVideoElement>(null)
-  const { user, isSignedIn } = useGoogleAuth()
+  const { user, isSignedIn } = useAuth()
   const { toast } = useToast()
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
@@ -100,7 +101,7 @@ export default function MediaUploadPage() {
     // Add user's unique ID to the form data (use fallback for development)
     const userId = user?.id || user?.userId || "dev-user"
     const userEmail = user?.email || "dev@example.com"
-    formData.append("userId", userId)
+    formData.append("userId", String(userId))
     formData.append("userEmail", userEmail)
     // Add prompt text if it exists
     if (promptText) {
@@ -444,37 +445,24 @@ export default function MediaUploadPage() {
               )}
 
               <div className="mt-12 flex justify-center">
-                <Button
-                  onClick={handleUpload}
-                  disabled={files.length === 0 || isUploading || !isSignedIn}
-                  className={`
-                  ${isUploading
-                      ? "bg-gradient-to-r from-gray-400 to-gray-500"
-                      : files.length === 0 || !isSignedIn
-                        ? "bg-gradient-to-r from-gray-300 to-gray-400"
-                        : "bg-gradient-to-r from-purple-500 via-indigo-500 to-pink-500 hover:from-purple-600 hover:via-indigo-600 hover:to-pink-600"
-                    }
-                  text-white font-bold py-4 px-8 rounded-2xl shadow-lg transition-all duration-500 ease-out transform hover:scale-105 disabled:transform-none disabled:hover:scale-100 text-lg
-                  ${files.length > 0 && isSignedIn && !isUploading ? "shadow-purple-500/30" : ""}
-                `}
-                >
-                  {isUploading ? (
-                    <>
-                      <Loader2 className="mr-3 h-6 w-6 animate-spin" />
-                      Generating Video...
-                    </>
-                  ) : !isSignedIn ? (
-                    <>
-                      <LogIn className="mr-3 h-6 w-6" />
-                      Sign in to Create Video
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="mr-3 h-6 w-6" />
-                      Create My Video ✨
-                    </>
-                  )}
-                </Button>
+                {!isSignedIn ? (
+                  <SignInButton className="text-white font-bold py-4 px-8 rounded-2xl shadow-lg transition-all duration-500 ease-out transform hover:scale-105 text-lg bg-gradient-to-r from-purple-500 via-indigo-500 to-pink-500 hover:from-purple-600 hover:via-indigo-600 hover:to-pink-600">
+                    <LogIn className="mr-3 h-6 w-6" />
+                    Sign in to Create Video
+                  </SignInButton>
+                ) : (
+                  <Button
+                    onClick={handleUpload}
+                    disabled={files.length === 0 || isUploading}
+                    className="bg-gradient-to-r from-purple-500 via-indigo-500 to-pink-500 hover:from-purple-600 hover:via-indigo-600 text-white font-bold py-4 px-8 rounded-2xl shadow-lg transition-all duration-500 ease-out transform hover:scale-105 disabled:transform-none disabled:hover:scale-100 text-lg disabled:bg-gradient-to-r disabled:from-gray-300 disabled:to-gray-400"
+                  >
+                    {isUploading ? (
+                      <><Loader2 className="mr-3 h-6 w-6 animate-spin" /> Generating Video...</>
+                    ) : (
+                      <><Sparkles className="mr-3 h-6 w-6" /> Create My Video ✨</>
+                    )}
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>

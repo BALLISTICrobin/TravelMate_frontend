@@ -3,26 +3,26 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Menu, Calendar, Camera, Map, CloudDrizzle } from "lucide-react"
-import { useState } from "react"
-import { GoogleSignInButton } from "@/components/googleAuth/google-sign-in-button"
+import { Menu, Calendar, Camera, Map, CloudDrizzle, BookOpen, Search, Video } from "lucide-react"
+import { useState, Fragment } from "react"
+import { SignInButton } from "@/components/auth/sign-in-modal"
 import { UserMenu } from "@/components/googleAuth/user-menu"
-import { useGoogleAuth } from "@/hooks/use-google-auth"
+import { useAuth } from "@/hooks/GoogleAuthProvider"
 
 
 export function Navigation() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
-  const { isSignedIn } = useGoogleAuth()
+  const { isSignedIn } = useAuth()
 
   const navItems = [
     { href: "/", label: "Home", icon: null },
     { href: "/chat", label: "Plan Trip", icon: Calendar },
-    { href: "/photobook", label: "Photobook", icon: Camera },
-    { href: "/image-search", label: "I Search", icon: Camera },
-    { href: "/crime-heatmap", label: "Crime Zone", icon: Map },
+    { href: "/photobook", label: "Photobook", icon: BookOpen },
+    { href: "/image-search", label: "Image Search", icon: Search },
+    { href: "/crime-heatmap", label: "Crime Heatmap", icon: Map },
     { href: "/disaster_forecaster", label: "Disaster Risk", icon: CloudDrizzle },
-    { href: "/vlog_gen", label: "Vlog Generator", icon: Camera },
+    { href: "/vlog_gen", label: "Vlog Generator", icon: Video },
   ]
 
   return (
@@ -51,8 +51,8 @@ export function Navigation() {
                     href={item.href}
                     className={`
                       flex items-center space-x-2 px-4 py-2 rounded-full font-medium transition-all duration-200
-                      ${pathname === item.href 
-                        ? "bg-blue-100 text-blue-700 shadow-sm" 
+                      ${pathname === item.href
+                        ? "bg-blue-100 text-blue-700 shadow-sm"
                         : "text-gray-600 hover:text-blue-600 hover:bg-blue-50"
                       }
                     `}
@@ -69,18 +69,18 @@ export function Navigation() {
               {isSignedIn ? (
                 <UserMenu />
               ) : (
-                <GoogleSignInButton 
-                  variant="outline" 
+                <SignInButton
+                  variant="outline"
                   size="sm"
                   className="hidden sm:flex border-blue-200 hover:border-blue-300 hover:bg-blue-50 text-gray-700 rounded-full px-6"
                 />
               )}
 
               {/* Mobile menu button */}
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="md:hidden rounded-full" 
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden rounded-full"
                 onClick={() => setIsOpen(!isOpen)}
               >
                 <Menu className="w-5 h-5" />
@@ -109,12 +109,12 @@ export function Navigation() {
                     </Link>
                   )
                 })}
-                
+
                 {/* Mobile Sign In Button */}
                 {!isSignedIn && (
                   <div className="pt-3 border-t border-gray-100">
-                    <GoogleSignInButton 
-                      variant="outline" 
+                    <SignInButton
+                      variant="outline"
                       size="sm"
                       className="w-full border-blue-200 hover:border-blue-300 hover:bg-blue-50 text-gray-700 rounded-full"
                     />

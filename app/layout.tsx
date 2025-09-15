@@ -4,6 +4,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Navigation } from "@/components/navigation";
 import { Toaster } from "@/components/ui/toaster";
+import { GoogleAuthProvider } from "@/hooks/GoogleAuthProvider";
+import { AuthModal } from "@/components/auth/sign-in-modal";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -32,11 +34,13 @@ export default function RootLayout({
       </head>
       {/* ----------------------------------------------- */}
       <body className={inter.className} suppressHydrationWarning={true}>
-        <Navigation />
-        <main className="min-h-screen">{children}</main>
-        <Toaster />
+        <GoogleAuthProvider>
+          <Navigation />
+          <AuthModal />
+          <main className="min-h-screen">{children}</main>
+          <Toaster />
+        </GoogleAuthProvider>
       </body>
     </html>
   );
 }
-

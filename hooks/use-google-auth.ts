@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import axios from 'axios'
 import { toast } from '@/components/ui/use-toast'
+import { useAuthModal } from '@/hooks/use-auth-modal'
 
 interface GoogleUser {
   id: string
@@ -23,12 +24,13 @@ interface GoogleUser {
   google_id?: string
 }
 
-interface UseGoogleAuthReturn {
+export interface UseGoogleAuthReturn {
   user: GoogleUser | null
   isLoading: boolean
   isSignedIn: boolean
   signIn: () => Promise<void> | undefined
   signOut: (silent?: boolean) => void
+  signInWithEmailPassword: (email: string, password: string) => Promise<void>
   renderGoogleButton: (elementId: string) => void
 }
 
@@ -44,6 +46,7 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
   const [isLoading, setIsLoading] = useState(false)
   const [isInitialized, setIsInitialized] = useState(false)
   const buttonRendered = useRef(new Set<string>()) // Track rendered buttons by ID
+  const { closeModal } = useAuthModal()
   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL
 
   useEffect(() => {
@@ -118,6 +121,55 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
     }
   }
 
+  const signInWithEmailPassword = async (email: string, password: string) => {
+    if (!backendUrl) {
+      throw new Error("Backend URL is not configured.");
+    }
+    try {
+      setIsLoading(true);
+      const response = await axios.post(`${backendUrl}/api/v1/auth/login`, {email});
+
+      // Check for a token and a user identifier like email or userId
+      if (response.data && response.data.token && (response.data.email || response.data.userId)) {
+        const { token, ...backendUser } = response.data;
+
+        const userData: GoogleUser = {
+          id: backendUser.googleId || backendUser.userId || backendUser.email,
+          email: backendUser.email,
+          name: backendUser.name || `${backendUser.firstName} ${backendUser.lastName}`,
+          picture: backendUser.profilePicture || '',
+          given_name: backendUser.firstName,
+          family_name: backendUser.lastName,
+          token: token,
+          userId: backendUser.userId,
+          google_id: backendUser.googleId,
+        };
+
+        localStorage.setItem('authToken', token);
+        localStorage.setItem('googleUser', JSON.stringify(userData));
+        closeModal()
+        setUser(userData);
+
+        toast({
+          title: 'Welcome back!',
+          description: `Successfully signed in as ${userData.name}`,
+        });
+      } else {
+        throw new Error('Invalid response from server.');
+      }
+    } catch (error) {
+      console.error('Email/Password sign-in failed:', error);
+      const errorMessage = axios.isAxiosError(error) && error.response?.data?.message
+        ? error.response.data.message
+        : 'Invalid email or password.';
+      signOut(true); // Clear any partial state
+      // Re-throw to be caught in the component
+      throw new Error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const authenticateWithBackend = async (userData: GoogleUser, idToken: string) => {
     if (!backendUrl) {
       throw new Error("Backend URL is not configured.")
@@ -177,6 +229,7 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
 
       // Store user in localStorage and state
       localStorage.setItem('googleUser', JSON.stringify(userData));
+      closeModal()
       setUser(userData);
 
       toast({
@@ -295,6 +348,7 @@ export function useGoogleAuth(): UseGoogleAuthReturn {
     isSignedIn: !!user,
     signIn,
     signOut,
+    signInWithEmailPassword,
     renderGoogleButton
   }
 }

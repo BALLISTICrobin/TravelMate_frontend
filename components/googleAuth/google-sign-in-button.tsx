@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useId } from 'react'
 import { Button } from "@/components/ui/button"
 import { Loader2 } from "lucide-react"
-import { useGoogleAuth } from "@/hooks/use-google-auth"
+import { useAuth } from "@/hooks/GoogleAuthProvider"
 
 interface GoogleSignInButtonProps {
   variant?: "default" | "outline" | "ghost"
@@ -16,9 +16,9 @@ export function GoogleSignInButton({
   variant = "outline",
   size = "default",
   className = "",
-  useGoogleButton = true
+  useGoogleButton = false
 }: GoogleSignInButtonProps) {
-  const { signIn, isLoading, renderGoogleButton, isSignedIn } = useGoogleAuth()
+  const { signIn, isLoading, renderGoogleButton, isSignedIn } = useAuth()
   const buttonRef = useRef<HTMLDivElement>(null)
   // ✅ Use React's useId hook instead of Math.random() for consistent SSR/client IDs
   const googleButtonId = useId().replace(/:/g, '-') + '-google-signin'

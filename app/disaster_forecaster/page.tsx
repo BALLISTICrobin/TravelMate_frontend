@@ -7,11 +7,12 @@ import Papa from 'papaparse';
 import { BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
 import { FaCloudversify, FaExclamationTriangle, FaDollarSign, FaChartBar, FaChartLine } from 'react-icons/fa';
 import { ArrowPathIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/solid';
-import { useGoogleAuth } from "@/hooks/use-google-auth";
+import { useAuth } from "@/hooks/GoogleAuthProvider";
 import { useToast } from "@/components/ui/use-toast";
 import { LogIn } from "lucide-react";
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
+import { SignInButton } from '@/components/auth/sign-in-modal';
 
 // --- Type Definitions ---
 interface FormData { year: string; country: string; region: string; continent: string; month: string; day: string; }
@@ -323,7 +324,7 @@ const DisasterForecasterPage = () => {
     const [economicDamageData, setEconomicDamageData] = useState<CountryStat[]>([]);
     const [historicalTrendData, setHistoricalTrendData] = useState<TrendData[]>([]);
 
-    const { isSignedIn, user } = useGoogleAuth();
+    const { isSignedIn, user } = useAuth();
     const { toast } = useToast();
     const MapComponent = useMemo(() => dynamic(() => import('@/components/MapComponent'), {
         ssr: false,
@@ -539,9 +540,15 @@ const DisasterForecasterPage = () => {
                                     <label htmlFor="day" className="block text-sm font-medium text-gray-600 mb-2">Day</label>
                                     <input type="number" id="day" name="day" value={formData.day} onChange={handleInputChange} min="1" max="31" placeholder="1-31" required className="w-full bg-white/70 border border-gray-300 rounded-lg px-4 py-2" />
                                 </div>
-                                <button type="submit" disabled={isLoading || isDataLoading || !isSignedIn} className="w-full flex items-center justify-center bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-lg transition-all mt-6 shadow-lg shadow-purple-500/20">
-                                    {isDataLoading ? 'Loading Data...' : isLoading ? (<><ArrowPathIcon className="h-5 w-5 mr-2 animate-spin" /> Forecasting...</>) : !isSignedIn ? (<><LogIn className="h-5 w-5 mr-2" />Sign in to Forecast</>) : 'Forecast Risk'}
-                                </button>
+                                {!isSignedIn ? (
+                                    <SignInButton className="w-full flex items-center justify-center bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 text-white font-bold py-3 px-4 rounded-lg transition-all mt-6 shadow-lg shadow-purple-500/20">
+                                        <LogIn className="h-5 w-5 mr-2" />Sign in to Forecast
+                                    </SignInButton>
+                                ) : (
+                                    <button type="submit" disabled={isLoading || isDataLoading} className="w-full flex items-center justify-center bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-lg transition-all mt-6 shadow-lg shadow-purple-500/20">
+                                        {isDataLoading ? 'Loading Data...' : isLoading ? (<><ArrowPathIcon className="h-5 w-5 mr-2 animate-spin" /> Forecasting...</>) : 'Forecast Risk'}
+                                    </button>
+                                )}
                             </form>
                         </div>
 

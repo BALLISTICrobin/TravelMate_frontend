@@ -1,4 +1,4 @@
-//oy Folder/Javafest 2025 version 2/TravelMate_Frontend/components/auth/user-menu.tsx
+// /Users/niloydas/Desktop/Niloy Folder/Javafest 2025 version 2/TravelMate_Frontend/components/googleAuth/user-menu.tsx
 "use client"
 
 import React, { useState } from 'react'
@@ -14,10 +14,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { User, Settings, LogOut, MapPin, Heart, BookOpen, Video } from "lucide-react"
-import { useGoogleAuth } from "@/hooks/use-google-auth"
+import { useAuth } from "@/hooks/GoogleAuthProvider"
 
 export function UserMenu() {
-  const { user, signOut } = useGoogleAuth()
+  const { user, signOut } = useAuth()
   const [isOpen, setIsOpen] = useState(false)
   const router = useRouter()
 
@@ -30,9 +30,9 @@ export function UserMenu() {
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
-        <Button 
-          variant="ghost" 
-          size="sm" 
+        <Button
+          variant="ghost"
+          size="sm"
           className="relative h-10 w-10 rounded-full hover:ring-2 hover:ring-teal-500 hover:ring-offset-2 transition-all duration-200"
         >
           <Avatar className="h-10 w-10 border-2 border-white shadow-md">
@@ -43,9 +43,9 @@ export function UserMenu() {
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
-      
-      <DropdownMenuContent 
-        className="w-64 bg-white/95 backdrop-blur-lg border border-gray-200 shadow-xl rounded-xl p-2" 
+
+      <DropdownMenuContent
+        className="w-64 bg-white/95 backdrop-blur-lg border border-gray-200 shadow-xl rounded-xl p-2"
         align="end"
         sideOffset={8}
       >
@@ -63,20 +63,20 @@ export function UserMenu() {
             </div>
           </div>
         </DropdownMenuLabel>
-        
+
         <DropdownMenuSeparator className="my-2" />
-        
+
         <DropdownMenuItem className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors">
           <User className="mr-3 h-4 w-4 text-gray-500" />
           <span className="text-sm">Profile Settings</span>
         </DropdownMenuItem>
-        
+
         <DropdownMenuItem className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors">
           <MapPin className="mr-3 h-4 w-4 text-gray-500" />
           <span className="text-sm">My Trips</span>
         </DropdownMenuItem>
-        
-        <DropdownMenuItem 
+
+        <DropdownMenuItem
           className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors"
           onClick={() => {
             router.push('/photobook/overview')
@@ -86,8 +86,8 @@ export function UserMenu() {
           <BookOpen className="mr-3 h-4 w-4 text-gray-500" />
           <span className="text-sm">My Photobooks</span>
         </DropdownMenuItem>
-        
-        <DropdownMenuItem 
+
+        <DropdownMenuItem
           className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors"
           onClick={() => {
             router.push('/view_vlog')
@@ -102,15 +102,15 @@ export function UserMenu() {
           <Heart className="mr-3 h-4 w-4 text-gray-500" />
           <span className="text-sm">Saved Places</span>
         </DropdownMenuItem>
-        
+
         <DropdownMenuItem className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors">
           <Settings className="mr-3 h-4 w-4 text-gray-500" />
           <span className="text-sm">Settings</span>
         </DropdownMenuItem>
-        
+
         <DropdownMenuSeparator className="my-2" />
-        
-        <DropdownMenuItem 
+
+        <DropdownMenuItem
           className="cursor-pointer rounded-lg p-3 hover:bg-red-50 focus:bg-red-50 text-red-600 focus:text-red-600 transition-colors"
           onClick={() => signOut()}
         >
