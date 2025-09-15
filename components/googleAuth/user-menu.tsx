@@ -13,8 +13,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { User, Settings, LogOut, MapPin, Heart, BookOpen, Video } from "lucide-react"
-import { useAuth } from "@/hooks/GoogleAuthProvider"
+import { User, Settings, LogOut, MapPin, Heart, BookOpen, Video, Edit3, Calendar } from "lucide-react"
+import { useGoogleAuth } from "@/hooks/use-google-auth"
 
 export function UserMenu() {
   const { user, signOut } = useAuth()
@@ -75,8 +75,19 @@ export function UserMenu() {
           <MapPin className="mr-3 h-4 w-4 text-gray-500" />
           <span className="text-sm">My Trips</span>
         </DropdownMenuItem>
-
-        <DropdownMenuItem
+        
+        <DropdownMenuItem 
+          className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors"
+          onClick={() => {
+            router.push('/my-itineraries')
+            setIsOpen(false)
+          }}
+        >
+          <Calendar className="mr-3 h-4 w-4 text-gray-500" />
+          <span className="text-sm">My Itineraries</span>
+        </DropdownMenuItem>
+        
+        <DropdownMenuItem 
           className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors"
           onClick={() => {
             router.push('/photobook/overview')
@@ -86,8 +97,19 @@ export function UserMenu() {
           <BookOpen className="mr-3 h-4 w-4 text-gray-500" />
           <span className="text-sm">My Photobooks</span>
         </DropdownMenuItem>
-
-        <DropdownMenuItem
+        
+        <DropdownMenuItem 
+          className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors"
+          onClick={() => {
+            router.push('/blog/overview')
+            setIsOpen(false)
+          }}
+        >
+          <Edit3 className="mr-3 h-4 w-4 text-gray-500" />
+          <span className="text-sm">My Blogs</span>
+        </DropdownMenuItem>
+        
+        <DropdownMenuItem 
           className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors"
           onClick={() => {
             router.push('/view_vlog')

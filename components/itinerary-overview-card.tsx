@@ -1,12 +1,15 @@
 "use client"
 
-import React from "react"
+import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { CalendarDays, MapPin, Users, Eye } from "lucide-react"
+import { CalendarDays, MapPin, Users, Eye, Save, Check } from "lucide-react"
 import { ItineraryResponse, NewTravelItinerary } from "@/lib/types"
+import { TripAIService } from "@/lib/api"
+import { useGoogleAuth } from "@/hooks/use-google-auth"
+import { toast } from "@/hooks/use-toast"
 
 interface ItineraryOverviewCardProps {
   itinerary: ItineraryResponse | NewTravelItinerary
@@ -15,6 +18,9 @@ interface ItineraryOverviewCardProps {
 
 export function ItineraryOverviewCard({ itinerary, messageId }: ItineraryOverviewCardProps) {
   const router = useRouter()
+  const { user } = useGoogleAuth()
+  const [isSaving, setIsSaving] = useState(false)
+  const [isSaved, setIsSaved] = useState(false)
 
   const handleViewFullItinerary = () => {
     // Store itinerary data in sessionStorage for the detail page
@@ -29,6 +35,59 @@ export function ItineraryOverviewCard({ itinerary, messageId }: ItineraryOvervie
     // Navigate to itinerary detail page
     const itineraryId = messageId || Date.now().toString()
     router.push(`/itinerary/${itineraryId}`)
+  }
+
+  const handleSaveItinerary = async () => {
+    if (!user || !user.id) {
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to save your itinerary.",
+        variant: "destructive"
+      })
+      return
+    }
+
+    setIsSaving(true)
+    try {
+      const activeSessionId = typeof window !== 'undefined' ? sessionStorage.getItem('activeSessionId') || undefined : undefined
+      // If messageId was provided by the chat message, pass it through so backend stores it in metadata
+      await TripAIService.saveItinerary(itinerary, user.id, {
+        messageId: messageId,
+        sessionId: activeSessionId,
+        // Use the on-card summary if available to keep overviewMessage consistent
+        message: (() => {
+          const it: any = itinerary as any
+          const ov = it?.overview || {}
+          const destination = ov.destination_location || ov.destination
+          const days = ov.duration_days || (Array.isArray((it as any)?.days) ? (it as any).days.length : undefined)
+          const start = ov.start_date
+          const end = ov.end_date
+          if (destination && days && start) {
+            const fmt = (d?: string) => (d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '')
+            const startFmt = fmt(start)
+            const endFmt = fmt(end)
+            const datePart = startFmt && endFmt ? (startFmt === endFmt ? `The trip starts and ends on ${startFmt}.` : `The trip runs from ${startFmt} to ${endFmt}.`) : ''
+            return `Okay, I have created a ${days}-day trip to ${destination} for you. ${datePart}`.trim()
+          }
+          return undefined
+        })()
+      })
+      setIsSaved(true)
+      toast({
+        title: "Itinerary Saved",
+        description: "Your itinerary has been saved successfully!",
+        variant: "default"
+      })
+    } catch (error) {
+      console.error('Error saving itinerary:', error)
+      toast({
+        title: "Save Failed",
+        description: "Failed to save itinerary. Please try again.",
+        variant: "destructive"
+      })
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   // Handle both old and new itinerary formats
@@ -128,15 +187,43 @@ export function ItineraryOverviewCard({ itinerary, messageId }: ItineraryOvervie
             </div>
           )}
 
-          {/* View Full Button */}
-          <Button 
-            onClick={handleViewFullItinerary}
-            className="w-full bg-teal-600 hover:bg-teal-700 text-white"
-            size="sm"
-          >
-            <Eye className="w-4 h-4 mr-2" />
-            View Full Itinerary & Map
-          </Button>
+          {/* Action Buttons */}
+          <div className="space-y-2">
+            {/* Save Itinerary Button */}
+            <Button 
+              onClick={handleSaveItinerary}
+              disabled={isSaving || isSaved}
+              className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+              size="sm"
+            >
+              {isSaving ? (
+                <>
+                  <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  Saving...
+                </>
+              ) : isSaved ? (
+                <>
+                  <Check className="w-4 h-4 mr-2" />
+                  Saved
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4 mr-2" />
+                  Save Itinerary
+                </>
+              )}
+            </Button>
+
+            {/* View Full Button */}
+            <Button 
+              onClick={handleViewFullItinerary}
+              className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+              size="sm"
+            >
+              <Eye className="w-4 h-4 mr-2" />
+              View Full Itinerary & Map
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>

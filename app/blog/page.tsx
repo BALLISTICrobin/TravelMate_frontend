@@ -1,16 +1,20 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
-import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { PenTool, Sparkles, Wand2, FileText, Edit3, Save, RefreshCw } from "lucide-react"
 import dynamic from 'next/dynamic'
+import { generateBlog, updateBlog } from '@/lib/blog-api'
+import { uploadMultipleToImgBB } from '@/lib/image-upload'
+import { TripAIService } from '@/lib/api'
+import { BlogResponse as ApiBlogResponse } from '@/lib/types'
 
 // Dynamically import the MD editor to avoid SSR issues
 const MDEditor = dynamic(
@@ -23,7 +27,6 @@ interface BlogFormData {
   language: string
   tone: string
   creativity: number
-  includeItinerary: boolean
 }
 
 interface BlogResponse {
@@ -40,18 +43,31 @@ export default function BlogPage() {
   const [formData, setFormData] = useState<BlogFormData>({
     topic: '',
     language: 'English',
-    tone: 'Informative',
-    creativity: 50,
-    includeItinerary: false
+    tone: 'travel',
+    creativity: 50
   })
   const [isGenerating, setIsGenerating] = useState(false)
   const [generatedBlog, setGeneratedBlog] = useState<string>('')
-  const [blogData, setBlogData] = useState<BlogResponse | null>(null)
+  const [blogData, setBlogData] = useState<ApiBlogResponse | null>(null)
   const [editedContent, setEditedContent] = useState<string>('')
   const [showEditor, setShowEditor] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  // Images
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([])
+  const [uploadedImageUrls, setUploadedImageUrls] = useState<string[]>([])
+  const [isUploadingImages, setIsUploadingImages] = useState(false)
+  const [uploadErrors, setUploadErrors] = useState<string[]>([])
+  // Itinerary search & selection
+  const [itinQuery, setItinQuery] = useState('')
+  const [itinResults, setItinResults] = useState<any[]>([])
+  const [itinLoading, setItinLoading] = useState(false)
+  const [selectedItinerary, setSelectedItinerary] = useState<any | null>(null)
+
+  // Mock user ID for demo - in real app, get from auth context
+  const userId = "105571095869988686403"
 
   const languages = ['English', 'Italian', 'French', 'Spanish', 'German', 'Portuguese', 'Japanese', 'Chinese']
-  const tones = ['Formal', 'Casual', 'Travelogue', 'Professional', 'Informative', 'Creative', 'Academic']
+  const tones = ['travel', 'formal', 'casual', 'professional', 'informative', 'creative', 'academic']
 
   const getCreativityLabel = (value: number) => {
     if (value < 33) return 'Low'
@@ -59,47 +75,124 @@ export default function BlogPage() {
     return 'High'
   }
 
+  // Handle image file selection and upload to ImgBB
+  const onSelectImages = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || [])
+    if (files.length === 0) return
+
+    setSelectedFiles(files)
+    setIsUploadingImages(true)
+    setUploadErrors([])
+    try {
+      const result = await uploadMultipleToImgBB(files)
+      setUploadedImageUrls(result.successful)
+      if (result.failed.length > 0) {
+        setUploadErrors(result.failed.map(f => `${f.file}: ${f.error}`))
+      }
+    } catch (err) {
+      setUploadErrors([err instanceof Error ? err.message : 'Unknown upload error'])
+    } finally {
+      setIsUploadingImages(false)
+    }
+  }
+
+  // Build concise itinerary context to append to prompt
+  const buildItineraryContext = (it: any): string => {
+    try {
+      const root = (it as any)?.itinerary?.itinerary || (it as any)?.itinerary || it || {}
+      const ov = root.overview || {}
+      const dest = ov.destination_location || ov.destination || 'destination'
+      const start = ov.start_date
+      const end = ov.end_date
+      const duration = ov.duration_days || (Array.isArray(root.days) ? root.days.length : undefined)
+      const summary = ov.summary || ''
+      const dayTitles = (root.days || (root.Cities || []).flatMap((c: any) => c.days || []) || [])
+        .slice(0, 5)
+        .map((d: any) => d.title || d.day_number || 'Day')
+      const datestr = start && end ? ` (${start} to ${end})` : ''
+      const durationStr = duration ? ` for ${duration} days` : ''
+      let ctx = `Use the following itinerary context to tailor the travel blog: Trip to ${dest}${durationStr}${datestr}.`
+      if (summary) ctx += ` Summary: ${summary}`
+      if (dayTitles.length > 0) ctx += ` Notable days: ${dayTitles.join(', ')}.`
+      return ctx
+    } catch {
+      return ''
+    }
+  }
+
+  // Debounced itinerary search
+  useEffect(() => {
+    let timer: any
+    const q = itinQuery.trim()
+    if (!q) {
+      setItinResults([])
+      return
+    }
+    setItinLoading(true)
+    timer = setTimeout(async () => {
+      try {
+        const res = await TripAIService.searchItineraries(userId, q, 4, false)
+        setItinResults(Array.isArray(res) ? res.slice(0, 4) : [])
+      } catch (e) {
+        console.error('Itinerary search failed', e)
+        setItinResults([])
+      } finally {
+        setItinLoading(false)
+      }
+    }, 350)
+    return () => clearTimeout(timer)
+  }, [itinQuery])
+
   const handleGenerate = async () => {
     if (!formData.topic.trim()) return
 
     setIsGenerating(true)
     try {
-      const response = await fetch('/api/blog-sample', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          topic: formData.topic,
-          language: formData.language,
-          tone: formData.tone,
-          creativity: getCreativityLabel(formData.creativity),
-          includeItinerary: formData.includeItinerary
-        })
-      })
+      const itineraryContext = selectedItinerary ? `\n\n${buildItineraryContext(selectedItinerary)}` : ''
+      const blogRequest = {
+        tone: formData.tone,
+        language: formData.language,
+        creativity: getCreativityLabel(formData.creativity),
+        user_prompt: formData.topic + itineraryContext,
+        user_images: uploadedImageUrls.length > 0 ? uploadedImageUrls : [""]
+      }
 
-      if (!response.ok) throw new Error('Failed to generate blog')
-
-      const data = await response.json()
-      setGeneratedBlog(data.markdown)
-      setEditedContent(data.markdown)
-      setBlogData(data)
+      const response = await generateBlog(userId, blogRequest)
+      
+      const markdown = response.blog_content.Detail
+      setGeneratedBlog(markdown)
+      setEditedContent(markdown)
+      setBlogData(response)
       setShowEditor(true)
     } catch (error) {
       console.error('Error generating blog:', error)
+      alert('Failed to generate blog. Please try again.')
     } finally {
       setIsGenerating(false)
     }
   }
 
-  const handleSave = () => {
-    console.log('Saving blog content:', {
-      originalContent: generatedBlog,
-      editedContent: editedContent,
-      wordCount: editedContent.split(/\s+/).length,
-      savedAt: new Date().toISOString()
-    })
-    alert('Blog saved successfully! Check console for details.')
+  const handleSave = async () => {
+    if (!blogData) return
+
+    setIsSaving(true)
+    try {
+      const updateRequest = {
+        blog_content: {
+          title: blogData.blog_content.title,
+          Detail: editedContent
+        }
+      }
+
+      await updateBlog(blogData.id, userId, updateRequest)
+      setGeneratedBlog(editedContent) // Update original content
+      alert('Blog saved successfully!')
+    } catch (error) {
+      console.error('Error saving blog:', error)
+      alert('Failed to save blog. Please try again.')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   const getWordCount = (text: string) => {
@@ -116,7 +209,7 @@ export default function BlogPage() {
           <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-cyan-400/10 to-purple-400/10 rounded-full blur-3xl"></div>
         </div>
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+  <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
           <div className="text-center space-y-8">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -154,23 +247,95 @@ export default function BlogPage() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="max-w-4xl mx-auto"
+              className="max-w-5xl mx-auto"
             >
               <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm">
                 <CardContent className="p-8">
                   <div className="space-y-6">
-                    {/* Topic Input */}
+                    {/* Prompt Textarea (wider & taller) */}
                     <div className="space-y-2">
-                      <Input
-                        placeholder="Enter your blog topic (e.g., Best travel destinations in Europe)"
+                      <Textarea
+                        placeholder="Enter your blog prompt (e.g., Best travel destinations in Europe). You can also select an itinerary below for extra context."
                         value={formData.topic}
                         onChange={(e) => setFormData({ ...formData, topic: e.target.value })}
-                        className="text-lg p-4 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-xl"
+                        className="text-lg p-4 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-xl min-h-36"
                       />
                     </div>
 
+                    {/* Itinerary Search and Select */}
+                    <div className="space-y-3">
+                      <Label className="text-sm font-medium text-gray-700">Add itinerary context (optional)</Label>
+                      {selectedItinerary ? (
+                        <div className="flex items-center justify-between bg-purple-50 border border-purple-200 rounded-lg p-3">
+                          <div className="text-sm text-purple-900 line-clamp-2">
+                            {buildItineraryContext(selectedItinerary)}
+                          </div>
+                          <Button variant="secondary" className="ml-4" onClick={() => setSelectedItinerary(null)}>Clear</Button>
+                        </div>
+                      ) : (
+                        <div className="relative">
+                          <Input
+                            placeholder="Search your itineraries (destination, summary, etc.)"
+                            value={itinQuery}
+                            onChange={(e) => setItinQuery(e.target.value)}
+                            className="bg-white border-gray-200 focus:border-purple-300"
+                          />
+                          {(itinLoading || itinResults.length > 0) && (
+                            <div className="absolute z-10 mt-2 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-64 overflow-auto">
+                              {itinLoading && (
+                                <div className="p-3 text-sm text-gray-500">Searching...</div>
+                              )}
+                              {!itinLoading && itinResults.length === 0 && (
+                                <div className="p-3 text-sm text-gray-500">No results</div>
+                              )}
+                              {!itinLoading && itinResults.map((item, idx) => {
+                                const root: any = item?.itinerary?.itinerary || item?.itinerary || item || {}
+                                const ov: any = root.overview || {}
+                                const title = ov.destination_location || ov.destination || 'Trip Itinerary'
+                                const subtitle = ov.summary || `${ov.start_location || ''} → ${ov.destination_location || ''}`
+                                return (
+                                  <button
+                                    key={idx}
+                                    onClick={() => {
+                                      setSelectedItinerary(item)
+                                      setItinQuery('')
+                                      setItinResults([])
+                                    }}
+                                    className="w-full text-left p-3 hover:bg-purple-50"
+                                  >
+                                    <div className="font-medium text-gray-900">{title}</div>
+                                    <div className="text-xs text-gray-600 line-clamp-2">{subtitle}</div>
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      <p className="text-xs text-gray-500">Selected itinerary (if any) will be appended to your prompt to improve blog quality. Backend request shape remains unchanged.</p>
+                    </div>
+
+                    {/* Image Upload */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium text-gray-700">Add images (optional)</Label>
+                      <Input type="file" multiple accept="image/*" onChange={onSelectImages} className="bg-white border-gray-200" />
+                      {isUploadingImages && (
+                        <div className="text-sm text-gray-600">Uploading images to ImgBB...</div>
+                      )}
+                      {uploadedImageUrls.length > 0 && (
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                          {uploadedImageUrls.map((url, i) => (
+                            <img key={i} src={url} alt={`uploaded-${i}`} className="w-full h-20 object-cover rounded-lg border" />
+                          ))}
+                        </div>
+                      )}
+                      {uploadErrors.length > 0 && (
+                        <div className="text-xs text-red-600">{uploadErrors.join(' | ')}</div>
+                      )}
+                    </div>
+
                     {/* Options Row */}
-                    <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
                       {/* Language */}
                       <div className="space-y-2">
                         <Label className="text-sm font-medium text-gray-700">Language</Label>
@@ -215,18 +380,6 @@ export default function BlogPage() {
                             className="w-full"
                           />
                         </div>
-                      </div>
-
-                      {/* Itinerary Toggle */}
-                      <div className="flex items-center space-x-2">
-                        <Switch
-                          id="itinerary"
-                          checked={formData.includeItinerary}
-                          onCheckedChange={(checked) => setFormData({ ...formData, includeItinerary: checked })}
-                        />
-                        <Label htmlFor="itinerary" className="text-sm font-medium text-gray-700">
-                          Search tour itinerary
-                        </Label>
                       </div>
 
                       {/* Generate Button */}
@@ -366,9 +519,19 @@ export default function BlogPage() {
                         onClick={handleSave} 
                         size="lg"
                         className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white px-8 py-3 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                        disabled={isSaving}
                       >
-                        <Save className="w-5 h-5 mr-2" />
-                        Save Blog
+                        {isSaving ? (
+                          <>
+                            <RefreshCw className="w-5 h-5 mr-2 animate-spin" />
+                            Saving...
+                          </>
+                        ) : (
+                          <>
+                            <Save className="w-5 h-5 mr-2" />
+                            Save Blog
+                          </>
+                        )}
                       </Button>
                     </motion.div>
                   </div>
@@ -378,7 +541,7 @@ export default function BlogPage() {
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                         <div>
                           <span className="font-medium text-gray-700">Topic:</span>
-                          <p className="text-gray-600">{blogData.topic}</p>
+                          <p className="text-gray-600">{blogData.user_prompt}</p>
                         </div>
                         <div>
                           <span className="font-medium text-gray-700">Language:</span>
@@ -390,7 +553,7 @@ export default function BlogPage() {
                         </div>
                         <div>
                           <span className="font-medium text-gray-700">Generated:</span>
-                          <p className="text-gray-600">{new Date(blogData.generatedAt).toLocaleTimeString()}</p>
+                          <p className="text-gray-600">{new Date(blogData.created_at).toLocaleTimeString()}</p>
                         </div>
                       </div>
                     </div>

@@ -1,0 +1,194 @@
+Responses
+Curl
+
+curl -X 'POST' \
+  'http://localhost:8081/api/blog/generate?userId=105571095869988686403' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "tone": "travel",
+  "language": "English",
+  "creativity": "High",
+  "user_prompt": "Write a travel blog on Switzerland",
+  "user_images": [
+    ""
+  ]
+}'
+Request URL
+http://localhost:8081/api/blog/generate?userId=105571095869988686403
+Server response
+Code	Details
+200	
+Response body
+Download
+{
+  "id": 2,
+  "tone": "travel",
+  "language": "English",
+  "creativity": "High",
+  "user_id": "105571095869988686403",
+  "blog_content": {
+    "title": "Switzerland: A Journey Through Alpine Majesty",
+    "Detail": "# Switzerland: A Journey Through Alpine Majesty\n\nSwitzerland, a landlocked country nestled in the heart of Europe, is a breathtaking tapestry woven with snow-capped mountains, sparkling lakes, charming villages, and vibrant cities.  Prepare to be captivated by its natural beauty, rich culture, and unparalleled charm.\n\n## Majestic Mountains and Sparkling Lakes\n\nThe Swiss Alps dominate the landscape, offering a spectacular panorama of towering peaks, verdant valleys, and glistening glaciers.  Hiking trails wind through alpine meadows bursting with wildflowers, while cable cars whisk you to breathtaking viewpoints.  The lakes, scattered like jewels across the countryside, reflect the surrounding mountains, creating scenes of unparalleled beauty.  Lake Geneva, with its picturesque towns and vineyards, offers a different kind of charm, while Lake Lucerne, surrounded by dramatic peaks, is a photographer's dream.\n\n## Charming Villages and Historic Towns\n\nBeyond the mountains and lakes, Switzerland boasts a collection of charming villages and historic towns.  Each village holds its own unique character, from the cobblestone streets and medieval architecture of Lucerne to the picturesque waterfront of Interlaken.  Explore quaint shops, sample local delicacies, and soak in the authentic Swiss atmosphere.  These villages are a wonderful base for exploring the surrounding countryside and experiencing the slower pace of Swiss life.\n\n## Thrilling Adventures and Outdoor Activities\n\nSwitzerland is a paradise for outdoor enthusiasts.  From skiing and snowboarding in winter to hiking and mountain biking in summer, there's an adventure for everyone.  Try white-water rafting on one of the many rushing rivers, paragliding over stunning mountain vistas, or simply relaxing by a pristine lake.  The options are endless, catering to all levels of experience and adrenaline.\n\n## A Blend of Cultures and Traditions\n\nSwitzerland's cultural landscape is as diverse as its geography.  The country's four national languages – German, French, Italian, and Romansh – reflect the rich tapestry of traditions and customs.  Explore different regions to discover distinct culinary specialties, local festivals, and architectural styles.  From the sophisticated cities to the rustic villages, Switzerland offers a fascinating blend of cultures and traditions.\n\n## Culinary Delights and Swiss Hospitality\n\nSwiss cuisine is hearty and flavorful, featuring local cheeses, chocolates, and breads.  Indulge in a traditional fondue, savor a delicious raclette, or treat yourself to some exquisite Swiss chocolate.  The Swiss are known for their warm hospitality, making your journey even more enjoyable.  Whether you're dining in a rustic mountain chalet or a sophisticated city restaurant, you're guaranteed a memorable culinary experience.\n\n## Wrap-up\n\nSwitzerland offers a unique and unforgettable travel experience.  Whether you're seeking adventure, relaxation, or cultural immersion, this stunning country has something for everyone.  Plan your trip and prepare to be captivated by the beauty and charm of Switzerland."
+  },
+  "user_prompt": "Write a travel blog on Switzerland",
+  "user_images": [
+    ""
+  ],
+  "word_count": 500,
+  "created_at": "2025-09-15T12:09:40.7774629",
+  "updated_at": "2025-09-15T12:09:40.7774629"
+}
+
+
+
+
+
+
+
+Responses
+Curl
+
+curl -X 'GET' \
+  'http://localhost:8081/api/blog/user/105571095869988686403' \
+  -H 'accept: */*'
+Request URL
+http://localhost:8081/api/blog/user/105571095869988686403
+Server response
+Code	Details
+200	
+Response body
+Download
+[
+  {
+    "id": 2,
+    "tone": "travel",
+    "language": "English",
+    "creativity": "High",
+    "user_id": "105571095869988686403",
+    "blog_content": {
+      "title": "Switzerland: A Journey Through Alpine Majesty",
+      "Detail": "# Switzerland: A Journey Through Alpine Majesty\n\nSwitzerland, a landlocked country nestled in the heart of Europe, is a breathtaking tapestry woven with snow-capped mountains, sparkling lakes, charming villages, and vibrant cities.  Prepare to be captivated by its natural beauty, rich culture, and unparalleled charm.\n\n## Majestic Mountains and Sparkling Lakes\n\nThe Swiss Alps dominate the landscape, offering a spectacular panorama of towering peaks, verdant valleys, and glistening glaciers.  Hiking trails wind through alpine meadows bursting with wildflowers, while cable cars whisk you to breathtaking viewpoints.  The lakes, scattered like jewels across the countryside, reflect the surrounding mountains, creating scenes of unparalleled beauty.  Lake Geneva, with its picturesque towns and vineyards, offers a different kind of charm, while Lake Lucerne, surrounded by dramatic peaks, is a photographer's dream.\n\n## Charming Villages and Historic Towns\n\nBeyond the mountains and lakes, Switzerland boasts a collection of charming villages and historic towns.  Each village holds its own unique character, from the cobblestone streets and medieval architecture of Lucerne to the picturesque waterfront of Interlaken.  Explore quaint shops, sample local delicacies, and soak in the authentic Swiss atmosphere.  These villages are a wonderful base for exploring the surrounding countryside and experiencing the slower pace of Swiss life.\n\n## Thrilling Adventures and Outdoor Activities\n\nSwitzerland is a paradise for outdoor enthusiasts.  From skiing and snowboarding in winter to hiking and mountain biking in summer, there's an adventure for everyone.  Try white-water rafting on one of the many rushing rivers, paragliding over stunning mountain vistas, or simply relaxing by a pristine lake.  The options are endless, catering to all levels of experience and adrenaline.\n\n## A Blend of Cultures and Traditions\n\nSwitzerland's cultural landscape is as diverse as its geography.  The country's four national languages – German, French, Italian, and Romansh – reflect the rich tapestry of traditions and customs.  Explore different regions to discover distinct culinary specialties, local festivals, and architectural styles.  From the sophisticated cities to the rustic villages, Switzerland offers a fascinating blend of cultures and traditions.\n\n## Culinary Delights and Swiss Hospitality\n\nSwiss cuisine is hearty and flavorful, featuring local cheeses, chocolates, and breads.  Indulge in a traditional fondue, savor a delicious raclette, or treat yourself to some exquisite Swiss chocolate.  The Swiss are known for their warm hospitality, making your journey even more enjoyable.  Whether you're dining in a rustic mountain chalet or a sophisticated city restaurant, you're guaranteed a memorable culinary experience.\n\n## Wrap-up\n\nSwitzerland offers a unique and unforgettable travel experience.  Whether you're seeking adventure, relaxation, or cultural immersion, this stunning country has something for everyone.  Plan your trip and prepare to be captivated by the beauty and charm of Switzerland."
+    },
+    "user_prompt": "Write a travel blog on Switzerland",
+    "user_images": [
+      ""
+    ],
+    "word_count": 500,
+    "created_at": "2025-09-15T12:09:40.777463",
+    "updated_at": "2025-09-15T12:09:40.777463"
+  },
+  {
+    "id": 1,
+    "tone": "Travel",
+    "language": "English",
+    "creativity": "High",
+    "user_id": "105571095869988686403",
+    "blog_content": {
+      "title": "Parisian Charm: A Romantic Rendezvous",
+      "Detail": "# Parisian Charm: A Romantic Rendezvous\n\nParis, the City of Lights, has captivated hearts for centuries with its timeless elegance and undeniable charm.  From the iconic Eiffel Tower to the charming streets of Montmartre, a trip to Paris promises a captivating blend of history, art, culture, and romance.\n\n## Iconic Landmarks and Views\n\nNo trip to Paris is complete without witnessing the grandeur of the Eiffel Tower.  Its intricate iron latticework against the Parisian sky is a truly unforgettable sight.  Consider a picnic lunch on the Champ de Mars for a breathtaking view. The Arc de Triomphe, another iconic landmark, offers panoramic views of the city's sprawling avenues.  Standing atop this triumphal arch, you can feel the history and energy of Paris radiating around you.\n\n## Charming Neighborhoods and Hidden Gems\n\nWander through the charming streets of Montmartre, where artists once gathered to capture the beauty of the city.  Explore its narrow cobblestone lanes, discover hidden courtyards, and soak in the bohemian atmosphere.  The Latin Quarter, with its historic Sorbonne University and lively student atmosphere, offers a different yet equally enchanting experience.  Discover quaint cafes, independent bookstores, and the vibrant energy of this intellectual heart of Paris.\n\n## Art, Culture, and History\n\nImmerse yourself in the world of art at the Louvre Museum, home to masterpieces such as the Mona Lisa.  Allow ample time to explore its vast collection and marvel at the artistry of centuries past.  The Musée d'Orsay, housed in a stunning former railway station, showcases Impressionist and Post-Impressionist masterpieces. The Palace of Versailles, though just outside Paris, offers a glimpse into the lavish life of French royalty and is a worthwhile day trip.\n\n## Parisian Delights: Food and Drink\n\nIndulge in the culinary delights of Paris. From classic French pastries to elegant Michelin-starred restaurants, the city offers a diverse array of gastronomic experiences.  Enjoy a leisurely café au lait at a traditional Parisian café, savor a delicious croissant, and experience the art of French cuisine. Don't forget to try some local wines and cheeses to fully experience the French culinary tradition.\n\n## Romantic Walks and Evening Ambiance\n\nParis is truly magical at night. Stroll along the Seine River, admire the illuminated bridges, and enjoy the romantic ambiance of the city. A boat tour on the Seine is a perfect way to experience this nighttime magic. The city's twinkling lights create a picturesque backdrop for a romantic evening walk or a delightful dinner.\n\n## Wrap-up\n\nA trip to Paris is an experience you'll cherish forever.  From its iconic landmarks to its hidden gems, the city offers a captivating blend of history, art, culture, and romance.  So, pack your bags and prepare to be enchanted by the unparalleled charm of Paris!"
+    },
+    "user_prompt": "Write a travel blog on the Paris",
+    "user_images": [
+      ""
+    ],
+    "word_count": 450,
+    "created_at": "2025-09-15T05:10:27.721754",
+    "updated_at": "2025-09-15T05:10:27.721754"
+  }
+]
+
+
+
+Responses
+Curl
+
+curl -X 'GET' \
+  'http://localhost:8081/api/blog/2?userId=105571095869988686403' \
+  -H 'accept: */*'
+Request URL
+http://localhost:8081/api/blog/2?userId=105571095869988686403
+Server response
+Code	Details
+200	
+Response body
+Download
+{
+  "id": 2,
+  "tone": "travel",
+  "language": "English",
+  "creativity": "High",
+  "user_id": "105571095869988686403",
+  "blog_content": {
+    "title": "Switzerland: A Journey Through Alpine Majesty",
+    "Detail": "# Switzerland: A Journey Through Alpine Majesty\n\nSwitzerland, a landlocked country nestled in the heart of Europe, is a breathtaking tapestry woven with snow-capped mountains, sparkling lakes, charming villages, and vibrant cities.  Prepare to be captivated by its natural beauty, rich culture, and unparalleled charm.\n\n## Majestic Mountains and Sparkling Lakes\n\nThe Swiss Alps dominate the landscape, offering a spectacular panorama of towering peaks, verdant valleys, and glistening glaciers.  Hiking trails wind through alpine meadows bursting with wildflowers, while cable cars whisk you to breathtaking viewpoints.  The lakes, scattered like jewels across the countryside, reflect the surrounding mountains, creating scenes of unparalleled beauty.  Lake Geneva, with its picturesque towns and vineyards, offers a different kind of charm, while Lake Lucerne, surrounded by dramatic peaks, is a photographer's dream.\n\n## Charming Villages and Historic Towns\n\nBeyond the mountains and lakes, Switzerland boasts a collection of charming villages and historic towns.  Each village holds its own unique character, from the cobblestone streets and medieval architecture of Lucerne to the picturesque waterfront of Interlaken.  Explore quaint shops, sample local delicacies, and soak in the authentic Swiss atmosphere.  These villages are a wonderful base for exploring the surrounding countryside and experiencing the slower pace of Swiss life.\n\n## Thrilling Adventures and Outdoor Activities\n\nSwitzerland is a paradise for outdoor enthusiasts.  From skiing and snowboarding in winter to hiking and mountain biking in summer, there's an adventure for everyone.  Try white-water rafting on one of the many rushing rivers, paragliding over stunning mountain vistas, or simply relaxing by a pristine lake.  The options are endless, catering to all levels of experience and adrenaline.\n\n## A Blend of Cultures and Traditions\n\nSwitzerland's cultural landscape is as diverse as its geography.  The country's four national languages – German, French, Italian, and Romansh – reflect the rich tapestry of traditions and customs.  Explore different regions to discover distinct culinary specialties, local festivals, and architectural styles.  From the sophisticated cities to the rustic villages, Switzerland offers a fascinating blend of cultures and traditions.\n\n## Culinary Delights and Swiss Hospitality\n\nSwiss cuisine is hearty and flavorful, featuring local cheeses, chocolates, and breads.  Indulge in a traditional fondue, savor a delicious raclette, or treat yourself to some exquisite Swiss chocolate.  The Swiss are known for their warm hospitality, making your journey even more enjoyable.  Whether you're dining in a rustic mountain chalet or a sophisticated city restaurant, you're guaranteed a memorable culinary experience.\n\n## Wrap-up\n\nSwitzerland offers a unique and unforgettable travel experience.  Whether you're seeking adventure, relaxation, or cultural immersion, this stunning country has something for everyone.  Plan your trip and prepare to be captivated by the beauty and charm of Switzerland."
+  },
+  "user_prompt": "Write a travel blog on Switzerland",
+  "user_images": [
+    ""
+  ],
+  "word_count": 500,
+  "created_at": "2025-09-15T12:09:40.777463",
+  "updated_at": "2025-09-15T12:09:40.777463"
+}
+
+
+
+
+Responses
+Curl
+
+curl -X 'PUT' \
+  'http://localhost:8081/api/blog/2?userId=105571095869988686403' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "blog_content": {
+    "title": "Travel to switzerland",
+    "Detail": "# Switzerland: A Journey Through Alpine Majesty\n\nSwitzerland, a landlocked country nestled in the heart of Europe, is a breathtaking tapestry woven with snow-capped mountains, sparkling lakes, charming villages, and vibrant cities.  Prepare to be captivated by its natural beauty, rich culture, and unparalleled charm.\n\n## Majestic Mountains and Sparkling Lakes\n\nThe Swiss Alps dominate the landscape, offering a spectacular panorama of towering peaks, verdant valleys, and glistening glaciers.  Hiking trails wind through alpine meadows bursting with wildflowers, while cable cars whisk you to breathtaking viewpoints.  The lakes, scattered like jewels across the countryside, reflect the surrounding mountains, creating scenes of unparalleled beauty.  Lake Geneva, with its picturesque towns and vineyards, offers a different kind of charm, while Lake Lucerne, surrounded by dramatic peaks, is a photographer'\''s dream.\n\n## Charming Villages and Historic Towns\n\nBeyond the mountains and lakes, Switzerland boasts a collection of charming villages and historic towns.  Each village holds its own unique character, from the cobblestone streets and medieval architecture of Lucerne to the picturesque waterfront of Interlaken.  Explore quaint shops, sample local delicacies, and soak in the authentic Swiss atmosphere.  These villages are a wonderful base for exploring the surrounding countryside and experiencing the slower pace of Swiss life.\n\n## Thrilling Adventures and Outdoor Activities\n\nSwitzerland is a paradise for outdoor enthusiasts.  From skiing and snowboarding in winter to hiking and mountain biking in summer, there'\''s an adventure for everyone.  Try white-water rafting on one of the many rushing rivers, paragliding over stunning mountain vistas, or simply relaxing by a pristine lake.  The options are endless, catering to all levels of experience and adrenaline.\n\n## A Blend of Cultures and Traditions\n\nSwitzerland'\''s cultural landscape is as diverse as its geography.  The country'\''s four national languages – German, French, Italian, and Romansh – reflect the rich tapestry of traditions and customs.  Explore different regions to discover distinct culinary specialties, local festivals, and architectural styles.  From the sophisticated cities to the rustic villages, Switzerland offers a fascinating blend of cultures and traditions.\n\n## Culinary Delights and Swiss Hospitality\n\nSwiss cuisine is hearty and flavorful, featuring local cheeses, chocolates, and breads.  Indulge in a traditional fondue, savor a delicious raclette, or treat yourself to some exquisite Swiss chocolate.  The Swiss are known for their warm hospitality, making your journey even more enjoyable.  Whether you'\''re dining in a rustic mountain chalet or a sophisticated city restaurant, you'\''re guaranteed a memorable culinary experience.\n\n## Wrap-up\n\nSwitzerland offers a unique and unforgettable travel experience.  Whether you'\''re seeking adventure, relaxation, or cultural immersion, this stunning country has something for everyone.  Plan your trip and prepare to be captivated by the beauty and charm of Switzerland."
+  }
+}
+
+
+
+'
+Request URL
+http://localhost:8081/api/blog/2?userId=105571095869988686403
+Server response
+Code	Details
+200	
+Response body
+Download
+{
+  "id": 2,
+  "tone": "travel",
+  "language": "English",
+  "creativity": "High",
+  "user_id": "105571095869988686403",
+  "blog_content": {
+    "title": "Travel to switzerland",
+    "Detail": "# Switzerland: A Journey Through Alpine Majesty\n\nSwitzerland, a landlocked country nestled in the heart of Europe, is a breathtaking tapestry woven with snow-capped mountains, sparkling lakes, charming villages, and vibrant cities.  Prepare to be captivated by its natural beauty, rich culture, and unparalleled charm.\n\n## Majestic Mountains and Sparkling Lakes\n\nThe Swiss Alps dominate the landscape, offering a spectacular panorama of towering peaks, verdant valleys, and glistening glaciers.  Hiking trails wind through alpine meadows bursting with wildflowers, while cable cars whisk you to breathtaking viewpoints.  The lakes, scattered like jewels across the countryside, reflect the surrounding mountains, creating scenes of unparalleled beauty.  Lake Geneva, with its picturesque towns and vineyards, offers a different kind of charm, while Lake Lucerne, surrounded by dramatic peaks, is a photographer's dream.\n\n## Charming Villages and Historic Towns\n\nBeyond the mountains and lakes, Switzerland boasts a collection of charming villages and historic towns.  Each village holds its own unique character, from the cobblestone streets and medieval architecture of Lucerne to the picturesque waterfront of Interlaken.  Explore quaint shops, sample local delicacies, and soak in the authentic Swiss atmosphere.  These villages are a wonderful base for exploring the surrounding countryside and experiencing the slower pace of Swiss life.\n\n## Thrilling Adventures and Outdoor Activities\n\nSwitzerland is a paradise for outdoor enthusiasts.  From skiing and snowboarding in winter to hiking and mountain biking in summer, there's an adventure for everyone.  Try white-water rafting on one of the many rushing rivers, paragliding over stunning mountain vistas, or simply relaxing by a pristine lake.  The options are endless, catering to all levels of experience and adrenaline.\n\n## A Blend of Cultures and Traditions\n\nSwitzerland's cultural landscape is as diverse as its geography.  The country's four national languages – German, French, Italian, and Romansh – reflect the rich tapestry of traditions and customs.  Explore different regions to discover distinct culinary specialties, local festivals, and architectural styles.  From the sophisticated cities to the rustic villages, Switzerland offers a fascinating blend of cultures and traditions.\n\n## Culinary Delights and Swiss Hospitality\n\nSwiss cuisine is hearty and flavorful, featuring local cheeses, chocolates, and breads.  Indulge in a traditional fondue, savor a delicious raclette, or treat yourself to some exquisite Swiss chocolate.  The Swiss are known for their warm hospitality, making your journey even more enjoyable.  Whether you're dining in a rustic mountain chalet or a sophisticated city restaurant, you're guaranteed a memorable culinary experience.\n\n## Wrap-up\n\nSwitzerland offers a unique and unforgettable travel experience.  Whether you're seeking adventure, relaxation, or cultural immersion, this stunning country has something for everyone.  Plan your trip and prepare to be captivated by the beauty and charm of Switzerland."
+  },
+  "user_prompt": "Write a travel blog on Switzerland",
+  "user_images": [
+    ""
+  ],
+  "word_count": 500,
+  "created_at": "2025-09-15T12:09:40.777463",
+  "updated_at": "2025-09-15T12:27:43.0758474"
+}
+
+
+
+
+
+Responses
+Curl
+
+curl -X 'DELETE' \
+  'http://localhost:8081/api/blog/1?userId=105571095869988686403' \
+  -H 'accept: */*'
+Request URL
+http://localhost:8081/api/blog/1?userId=105571095869988686403
+
+

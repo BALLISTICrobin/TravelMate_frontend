@@ -2,7 +2,6 @@
 
 Responses
 Curl
-
 curl -X 'POST' \
   'http://localhost:8081/api/conversational-agent/save-itinerary' \
   -H 'accept: */*' \
@@ -167,13 +166,17 @@ curl -X 'POST' \
   }
 }
 '
+
+
+
+
 Request URL
 http://localhost:8081/api/conversational-agent/save-itinerary
 Server response
 Code	Details
 200	
 Response body
-Download
+
 {
   "id": 5,
   "userId": "105571095869988686403",

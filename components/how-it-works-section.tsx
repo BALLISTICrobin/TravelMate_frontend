@@ -42,10 +42,10 @@ export function HowItWorksSection() {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           {steps.map((step, index) => (
             <div key={index} className="relative">
-              <Card className="card text-center h-full">
+              <Card className="card text-center h-full border-2 border-teal-200 hover:border-teal-400 transition-all duration-300 shadow-lg hover:shadow-xl bg-gradient-to-br from-white to-teal-50/30">
                 <CardContent className="p-8">
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <div className="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center font-bold text-sm">
+                    <div className="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center font-bold text-sm border-2 border-white shadow-lg">
                       {step.step}
                     </div>
                   </div>
@@ -60,10 +60,12 @@ export function HowItWorksSection() {
 
               {/* Arrow connector for desktop */}
               {index < steps.length - 1 && (
-                <div className="hidden lg:block absolute top-1/2 -right-4 transform -translate-y-1/2 text-teal-300">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
-                  </svg>
+                <div className="hidden lg:block absolute top-1/2 -right-4 transform -translate-y-1/2 text-teal-400 z-10">
+                  <div className="w-8 h-8 bg-white border-2 border-teal-200 rounded-full flex items-center justify-center shadow-md">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
+                    </svg>
+                  </div>
                 </div>
               )}
             </div>
