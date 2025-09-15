@@ -17,7 +17,7 @@ import { User, Settings, LogOut, MapPin, Heart, BookOpen, Video, Edit3, Calendar
 import { useGoogleAuth } from "@/hooks/use-google-auth"
 
 export function UserMenu() {
-  const { user, signOut } = useAuth()
+  const { user, signOut } = useGoogleAuth()
   const [isOpen, setIsOpen] = useState(false)
   const router = useRouter()
 

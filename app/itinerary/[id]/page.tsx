@@ -224,6 +224,9 @@ export default function ItineraryDetailPage() {
                 itinerary={itinerary}
                 selectedCity={selectedCity}
                 selectedLocation={selectedLocation}
+                onLocationSelect={(location) => {
+                  setSelectedLocation(location)
+                }}
               />
             </div>
           </div>

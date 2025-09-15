@@ -21,16 +21,16 @@ export function Footer() {
 
             {/* Social Links */}
             <div className="flex space-x-4 mt-6">
-              <Link href="#" className="text-gray-400 hover:text-blue-400 transition-colors">
+              <Link href="https://twitter.com/tripai" className="text-gray-400 hover:text-blue-400 transition-colors">
                 <Twitter className="w-5 h-5" />
               </Link>
-              <Link href="#" className="text-gray-400 hover:text-blue-400 transition-colors">
+              <Link href="https://github.com/Roll-no-57/TravelMate_Frontend" className="text-gray-400 hover:text-blue-400 transition-colors">
                 <Github className="w-5 h-5" />
               </Link>
-              <Link href="#" className="text-gray-400 hover:text-blue-400 transition-colors">
+              <Link href="https://linkedin.com/company/tripai" className="text-gray-400 hover:text-blue-400 transition-colors">
                 <Linkedin className="w-5 h-5" />
               </Link>
-              <Link href="#" className="text-gray-400 hover:text-blue-400 transition-colors">
+              <Link href="mailto:contact@tripai.com" className="text-gray-400 hover:text-blue-400 transition-colors">
                 <Mail className="w-5 h-5" />
               </Link>
             </div>
@@ -38,26 +38,31 @@ export function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="font-semibold text-white mb-4">Quick Links</h3>
+            <h3 className="font-semibold text-white mb-4">Features</h3>
             <ul className="space-y-3 text-gray-400">
               <li>
-                <Link href="/" className="hover:text-blue-400 transition-colors">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/features" className="hover:text-blue-400 transition-colors">
-                  Features
-                </Link>
-              </li>
-              <li>
                 <Link href="/chat" className="hover:text-blue-400 transition-colors">
-                  Plan Trip
+                  AI Trip Planning
                 </Link>
               </li>
               <li>
-                <Link href="/gallery" className="hover:text-blue-400 transition-colors">
-                  Inspiration
+                <Link href="/photobook" className="hover:text-blue-400 transition-colors">
+                  AI Photobooks
+                </Link>
+              </li>
+              <li>
+                <Link href="/vlog_gen" className="hover:text-blue-400 transition-colors">
+                  Vlog Generator
+                </Link>
+              </li>
+              <li>
+                <Link href="/crime-heatmap" className="hover:text-blue-400 transition-colors">
+                  Safety Analysis
+                </Link>
+              </li>
+              <li>
+                <Link href="/disaster_forecaster" className="hover:text-blue-400 transition-colors">
+                  Risk Forecasting
                 </Link>
               </li>
             </ul>
@@ -65,26 +70,26 @@ export function Footer() {
 
           {/* Support */}
           <div>
-            <h3 className="font-semibold text-white mb-4">Support</h3>
+            <h3 className="font-semibold text-white mb-4">Tools</h3>
             <ul className="space-y-3 text-gray-400">
               <li>
-                <Link href="#" className="hover:text-blue-400 transition-colors">
-                  Help Center
+                <Link href="/image-search" className="hover:text-blue-400 transition-colors">
+                  Image Search
                 </Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-blue-400 transition-colors">
-                  Contact
+                <Link href="/blog" className="hover:text-blue-400 transition-colors">
+                  Blog Generator
                 </Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-blue-400 transition-colors">
-                  Privacy Policy
+                <Link href="/my-itineraries" className="hover:text-blue-400 transition-colors">
+                  My Itineraries
                 </Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-blue-400 transition-colors">
-                  Terms of Service
+                <Link href="/gallery" className="hover:text-blue-400 transition-colors">
+                  Gallery
                 </Link>
               </li>
             </ul>
@@ -93,8 +98,8 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-400 text-sm">© {new Date().getFullYear()} Trip.AI. All rights reserved.</p>
-          <p className="text-gray-400 text-sm mt-4 md:mt-0">Built with ❤️ using Next.js & Tailwind CSS</p>
+          <p className="text-gray-400 text-sm">© {new Date().getFullYear()} Trip.AI. All rights reserved. Built by Roll-no-57</p>
+          <p className="text-gray-400 text-sm mt-4 md:mt-0">Powered by AI • Built with Next.js & TypeScript</p>
         </div>
       </div>
     </footer>

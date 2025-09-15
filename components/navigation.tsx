@@ -7,6 +7,7 @@ import { Menu, Calendar, Camera, Map, CloudDrizzle, PenTool } from "lucide-react
 import { useState } from "react"
 import { GoogleSignInButton } from "@/components/googleAuth/google-sign-in-button"
 import { UserMenu } from "@/components/googleAuth/user-menu"
+import { SignInButton } from "@/components/auth/sign-in-modal"
 import { useAuth } from "@/hooks/GoogleAuthProvider"
 
 

@@ -8,6 +8,7 @@ import { BookOpen, Sparkles, Camera, Heart, Loader2, Plus, TrendingUp, Calendar,
 import PhotobookCard from "@/components/photobook-card"
 import { getLocalPhotobooks, PhotobookData, getUserPhotobooks, convertBackendPhotobook, BackendPhotobook } from "@/lib/photobook-api"
 import { ReactFlipbookViewer } from "@/components/react-flipbook-viewer"
+import { useGoogleAuth } from "@/hooks/use-google-auth"
 
 type PBItem = {
   id: string
@@ -23,6 +24,7 @@ type PBItem = {
 
 export default function PhotobookOverview() {
   const router = useRouter()
+  const { user, isSignedIn } = useGoogleAuth()
   const [photobooks, setPhotobooks] = useState<PBItem[]>([])
   const [localPhotobooks, setLocalPhotobooks] = useState<PhotobookData[]>([])
   const [showFlipbook, setShowFlipbook] = useState(false)
@@ -37,16 +39,25 @@ export default function PhotobookOverview() {
   })
 
   useEffect(() => {
-    loadPhotobooks()
-  }, [])
+    if (user) {
+      loadPhotobooks()
+    }
+  }, [user])
 
   const loadPhotobooks = async () => {
     try {
       setIsLoading(true)
       setError(null)
       
+      // Get user ID from Google Auth
+      const userId = user?.google_id || user?.id
+      if (!userId) {
+        setError('You must be signed in to view your photobooks')
+        return
+      }
+      
       // Fetch photobooks from backend
-      const backendPhotobooks = await getUserPhotobooks('1') // Use default user for demo
+      const backendPhotobooks = await getUserPhotobooks(userId)
       
       // Convert backend format to frontend format
       const convertedPhotobooks = backendPhotobooks.map(convertBackendPhotobook)

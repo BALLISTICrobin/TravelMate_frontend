@@ -1,29 +1,29 @@
 import { Card, CardContent } from "@/components/ui/card"
-import { MessageSquare, Search, Sparkles, CheckCircle } from "lucide-react"
+import { MessageSquare, Search, Sparkles, CheckCircle, Play } from "lucide-react"
 
 const steps = [
   {
     icon: <MessageSquare className="w-12 h-12 text-teal-500" />,
-    title: "Tell Me What You Need",
-    description: "Simply describe your request in natural language. I understand context and nuance.",
+    title: "Tell Us Your Plans",
+    description: "Simply describe your travel needs in natural language. Our AI understands context and preferences.",
     step: "01",
   },
   {
     icon: <Search className="w-12 h-12 text-teal-500" />,
-    title: "I Process & Research",
-    description: "I analyze your request, gather relevant information, and prepare comprehensive solutions.",
+    title: "AI Analyzes & Plans",
+    description: "We process your request, analyze safety data, and create personalized itineraries with real-time insights.",
     step: "02",
   },
   {
     icon: <Sparkles className="w-12 h-12 text-teal-500" />,
-    title: "Generate Smart Results",
-    description: "Using AI, I create personalized recommendations and actionable insights for you.",
+    title: "Generate Smart Content",
+    description: "Create photobooks, vlogs, blogs, and get recommendations tailored to your travel style and safety needs.",
     step: "03",
   },
   {
     icon: <CheckCircle className="w-12 h-12 text-teal-500" />,
-    title: "Deliver & Refine",
-    description: "Get your results instantly, with options to refine and iterate based on your feedback.",
+    title: "Travel & Document",
+    description: "Execute your plans with confidence and automatically capture memories with our AI-powered tools.",
     step: "04",
   },
 ]
@@ -33,10 +33,34 @@ export function HowItWorksSection() {
     <section className="py-24 bg-gradient-to-b from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-6">How It Works</h2>
+          <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-6">How Trip.AI Works</h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Four simple steps to get exactly what you need, powered by advanced AI technology.
+            Four simple steps to transform your travel experience with AI-powered planning and memory creation.
           </p>
+        </div>
+
+        {/* Demo Video Section */}
+        <div className="mb-20">
+          <div className="max-w-4xl mx-auto">
+            <div className="relative bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl p-1">
+              <div className="bg-white rounded-xl p-6">
+                <div className="text-center mb-6">
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">See Trip.AI in Action</h3>
+                  <p className="text-gray-600">Watch how our AI transforms travel planning and memory creation</p>
+                </div>
+                <div className="relative aspect-video rounded-lg overflow-hidden bg-gray-100">
+                  <iframe
+                    src={process.env.NEXT_PUBLIC_YOUTUBE_DEMO_URL || "https://www.youtube.com/embed/dQw4w9WgXcQ"}
+                    title="Trip.AI Demo Video"
+                    className="w-full h-full"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">

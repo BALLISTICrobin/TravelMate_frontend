@@ -85,7 +85,14 @@ export async function POST(request: NextRequest) {
     }
 
     // Get user ID from header
-    const userId = request.headers.get('X-User-ID') || '1'
+    const userId = request.headers.get('X-User-ID')
+    
+    if (!userId) {
+      return NextResponse.json(
+        { error: 'User ID is required. Please sign in to create a photobook.' },
+        { status: 401 }
+      )
+    }
 
     const body = await request.json()
     console.log('Received request body:', JSON.stringify(body, null, 2))

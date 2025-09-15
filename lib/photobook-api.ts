@@ -103,7 +103,11 @@ export async function updatePhotobookConfiguration(config: PhotobookConfiguratio
 }
 
 // Fetch user photobooks from backend
-export async function getUserPhotobooks(userId: string = '1'): Promise<BackendPhotobook[]> {
+export async function getUserPhotobooks(userId: string): Promise<BackendPhotobook[]> {
+  if (!userId) {
+    throw new Error('User ID is required to fetch photobooks')
+  }
+  
   const response = await fetch('/api/photobook/user', {
     method: 'GET',
     headers: {
