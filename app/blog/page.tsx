@@ -96,27 +96,90 @@ export default function BlogPage() {
     }
   }
 
-  // Build concise itinerary context to append to prompt
+  // Build detailed itinerary context to append to prompt
   const buildItineraryContext = (it: any): string => {
     try {
       const root = (it as any)?.itinerary?.itinerary || (it as any)?.itinerary || it || {}
       const ov = root.overview || {}
-      const dest = ov.destination_location || ov.destination || 'destination'
-      const start = ov.start_date
-      const end = ov.end_date
-      const duration = ov.duration_days || (Array.isArray(root.days) ? root.days.length : undefined)
-      const summary = ov.summary || ''
-      const dayTitles = (root.days || (root.Cities || []).flatMap((c: any) => c.days || []) || [])
-        .slice(0, 5)
-        .map((d: any) => d.title || d.day_number || 'Day')
-      const datestr = start && end ? ` (${start} to ${end})` : ''
-      const durationStr = duration ? ` for ${duration} days` : ''
-      let ctx = `Use the following itinerary context to tailor the travel blog: Trip to ${dest}${durationStr}${datestr}.`
-      if (summary) ctx += ` Summary: ${summary}`
-      if (dayTitles.length > 0) ctx += ` Notable days: ${dayTitles.join(', ')}.`
+      const cities = root.Cities || []
+      
+      let ctx = `Use the following detailed itinerary context to tailor the travel blog:\n\n`
+      
+      // Overview information
+      ctx += `TRIP OVERVIEW:\n`
+      ctx += `- Destination: ${ov.destination_location || 'destination'}\n`
+      ctx += `- Duration: ${ov.duration_days || 'unknown'} days (${ov.start_date || 'unknown'} to ${ov.end_date || 'unknown'})\n`
+      ctx += `- Travelers: ${ov.people_count || 'unknown'} people\n`
+      ctx += `- Estimated Cost: $${ov.Estimated_overall_cost || 'unknown'}\n`
+      if (ov.summary) ctx += `- Summary: ${ov.summary}\n`
+      
+      // Detailed city-by-city breakdown
+      ctx += `\nDETAILED ITINERARY:\n`
+      
+      cities.forEach((city: any, cityIndex: number) => {
+        ctx += `\n--- CITY ${cityIndex + 1}: ${city.travel?.to || 'Unknown City'} ---\n`
+        
+        // Travel information
+        if (city.travel) {
+          ctx += `Travel: ${city.travel.from} → ${city.travel.to} (${city.travel.estimate_time}h by ${city.travel.option}, ~$${city.travel.estimate_price})\n`
+        }
+        
+        // Accommodation details
+        if (city.Accomodation) {
+          const acc = city.Accomodation
+          ctx += `\nAccommodation: ${acc.name}\n`
+          ctx += `- Description: ${acc.description}\n`
+          ctx += `- Rating: ${acc.rating}/5 (${acc.review_count} reviews)\n`
+          ctx += `- Price: $${acc.price?.amount || 'unknown'} ${acc.price?.currency || ''}\n`
+          ctx += `- Address: ${acc.address}\n`
+          if (acc.amenities && acc.amenities.length > 0) {
+            ctx += `- Amenities: ${acc.amenities.join(', ')}\n`
+          }
+        }
+        
+        // Daily activities
+        if (city.days && city.days.length > 0) {
+          ctx += `\nDaily Activities:\n`
+          city.days.forEach((day: any) => {
+            ctx += `\n${day.day_number} - ${day.title} (${day.date}):\n`
+            ctx += `Description: ${day.description}\n`
+            
+            if (day.activities && day.activities.length > 0) {
+              ctx += `Activities:\n`
+              day.activities.forEach((activity: any, actIndex: number) => {
+                ctx += `  ${actIndex + 1}. ${activity.title} (${activity.tag})\n`
+                ctx += `     - Description: ${activity.description}\n`
+                ctx += `     - Duration: ${activity.minimum_duration}\n`
+                ctx += `     - Rating: ${activity.Ratings}/5 (${activity.NumberOfReview} reviews)\n`
+                ctx += `     - Address: ${activity.address}\n`
+              })
+            }
+          })
+        }
+      })
+      
+      ctx += `\nPlease use this comprehensive itinerary information to create a detailed, informative travel blog that covers the specific destinations, accommodations, activities, and experiences mentioned above.`
+      
       return ctx
-    } catch {
+    } catch (error) {
+      console.error('Error building itinerary context:', error)
       return ''
+    }
+  }
+
+  // Build short summary for UI preview only
+  const buildItinerarySummary = (it: any): string => {
+    try {
+      const root = (it as any)?.itinerary?.itinerary || (it as any)?.itinerary || it || {}
+      const ov = root.overview || {}
+      const dest = ov.destination_location || ov.destination || 'destination'
+      const duration = ov.duration_days || 'unknown'
+      const cities = root.Cities || []
+      const cityNames = cities.map((c: any) => c.travel?.to).filter(Boolean).join(', ')
+      
+      return `Detailed itinerary for ${dest} (${duration} days)${cityNames ? ` visiting ${cityNames}` : ''} - includes accommodations, activities, ratings, and descriptions.`
+    } catch {
+      return 'Detailed itinerary context selected'
     }
   }
 
@@ -268,7 +331,7 @@ export default function BlogPage() {
                       {selectedItinerary ? (
                         <div className="flex items-center justify-between bg-purple-50 border border-purple-200 rounded-lg p-3">
                           <div className="text-sm text-purple-900 line-clamp-2">
-                            {buildItineraryContext(selectedItinerary)}
+                            {buildItinerarySummary(selectedItinerary)}
                           </div>
                           <Button variant="secondary" className="ml-4" onClick={() => setSelectedItinerary(null)}>Clear</Button>
                         </div>
