@@ -305,7 +305,7 @@ function CreatePhotobookPageContent() {
         if (error.message.includes('timeout') || error.message.includes('Timeout')) {
           errorMessage = 'The AI processing is taking longer than expected. This is normal for complex photobooks. Please try again, or try with fewer images.'
         } else if (error.message.includes('Unable to connect')) {
-          errorMessage = 'Unable to connect to the photobook service. Please make sure the backend is running on http://localhost:8081'
+          errorMessage = `Unable to connect to the photobook service. Please make sure the backend is running on ${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081'}`
         } else {
           errorMessage = error.message
         }

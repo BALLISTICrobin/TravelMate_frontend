@@ -11,10 +11,6 @@ const nextConfig = {
   },
   // Configure output to reduce permission issues
   output: 'standalone',
-  // Increase API timeout for long-running operations
-  experimental: {
-    serverComponentsExternalPackages: [],
-  },
   // Configure API routes timeout
   async rewrites() {
     return []

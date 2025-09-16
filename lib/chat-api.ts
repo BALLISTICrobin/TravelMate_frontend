@@ -3,7 +3,7 @@
  * Integrates with backend endpoints for session and message management
  */
 
-const CHAT_BASE_URL = 'http://localhost:8081/api/chat';
+const CHAT_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081'}/api/chat`;
 
 export interface ChatSession {
   id: number;
@@ -42,6 +42,7 @@ export interface ParsedMessage {
   itinerary?: any;
   suggestions?: string[];
   rawData?: any;
+  attachedImages?: string[];
 }
 
 export class ChatAPIService {
@@ -245,7 +246,7 @@ export class ChatAPIService {
           messageType: 'assistant',
           rawData: JSON.stringify({
             error: true,
-            message: `Backend error (${response.status}): ${response.statusText}. Please check that the backend server is running on http://localhost:8081`,
+            message: `Backend error (${response.status}): ${response.statusText}. Please check that the backend server is running on ${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081'}`,
             timestamp: new Date().toISOString()
           }),
           timestamp: new Date().toISOString()
@@ -262,7 +263,7 @@ export class ChatAPIService {
         if (error.name === 'AbortError') {
           errorMessage = 'Request timed out after 60 seconds. This might happen for complex trip planning. Please try again with a shorter request or check your internet connection.';
         } else if (error.message.includes('fetch')) {
-          errorMessage = 'Cannot connect to the backend server. Please ensure the backend is running on http://localhost:8081';
+          errorMessage = `Cannot connect to the backend server. Please ensure the backend is running on ${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081'}`;
         } else if (error.message.includes('Failed to fetch')) {
           errorMessage = 'Network error: Unable to reach the backend server. Please check if the backend is running and accessible.';
         }

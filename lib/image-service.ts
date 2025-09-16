@@ -1,5 +1,7 @@
 // Service for fetching and managing user images
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081';
+
 export interface UserImage {
   id: string
   userId: string
@@ -20,7 +22,7 @@ export interface SearchResult {
 // Fetch user's images from backend
 export async function fetchUserImages(userId: string): Promise<UserImage[]> {
   try {
-    const response = await fetch(`http://localhost:8081/api/images/user/${encodeURIComponent(userId)}`, {
+    const response = await fetch(`${API_BASE_URL}/api/images/user/${encodeURIComponent(userId)}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json'
@@ -47,7 +49,7 @@ export async function searchImagesByText(
   limit: number = 10
 ): Promise<SearchResult> {
   try {
-    const response = await fetch('http://localhost:8081/api/search/text', {
+    const response = await fetch(`${API_BASE_URL}/api/search/text`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -78,7 +80,7 @@ export async function searchImagesByImage(
   limit: number = 10
 ): Promise<SearchResult> {
   try {
-    const response = await fetch('http://localhost:8081/api/search/image', {
+    const response = await fetch(`${API_BASE_URL}/api/search/image`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -112,7 +114,7 @@ export async function searchImagesMixed(
   limit: number = 10
 ): Promise<SearchResult> {
   try {
-    const response = await fetch('http://localhost:8081/api/search/mixed', {
+    const response = await fetch(`${API_BASE_URL}/api/search/mixed`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -148,7 +150,7 @@ export async function uploadImages(
   description: string
 ): Promise<UserImage[]> {
   try {
-    const response = await fetch('http://localhost:8081/api/images', {
+    const response = await fetch(`${API_BASE_URL}/api/images`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

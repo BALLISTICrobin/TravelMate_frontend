@@ -61,7 +61,7 @@ export function ModernChatInterface() {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null)
   const [hasActiveSession, setHasActiveSession] = useState(false)
   const [backendStatus, setBackendStatus] = useState<'online' | 'offline' | 'unknown'>('unknown')
-  const [attachedImageUrl, setAttachedImageUrl] = useState<string | null>(null)
+  const [attachedImageUrls, setAttachedImageUrls] = useState<string[]>([])
   const [isUploadingImage, setIsUploadingImage] = useState(false)
   const [sidebarRefreshTrigger, setSidebarRefreshTrigger] = useState(0)
   const [typingText, setTypingText] = useState("")
@@ -122,7 +122,7 @@ export function ModernChatInterface() {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 3000);
         
-        const response = await fetch('http://localhost:8081/api/chat/conversations', {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081'}/api/chat/conversations`, {
           method: 'GET',
           signal: controller.signal
         });
@@ -225,9 +225,18 @@ export function ModernChatInterface() {
 
   const sendMessage = async (messageText?: string) => {
     const baseText = messageText || inputValue.trim()
-    // Prepend attached image URL if present and not already in text
-    const text = attachedImageUrl ? `${attachedImageUrl} ${baseText}`.trim() : baseText
-    if (!text) return
+    
+    // Prepare backend text with image URLs (for API)
+    let backendText = baseText
+    if (attachedImageUrls.length > 0) {
+      const imageUrlsText = `user uploaded images [${attachedImageUrls.join(', ')}]`
+      backendText = baseText ? `${baseText} ${imageUrlsText}` : imageUrlsText
+    }
+    
+    // Prepare display text (without image URLs for frontend display)
+    const displayText = baseText || (attachedImageUrls.length > 0 ? "" : "")
+    
+    if (!backendText) return
     if (isUploadingImage) return
 
     // Create session if none exists
@@ -245,22 +254,23 @@ export function ModernChatInterface() {
       }
     }
 
-    // Add user message
+    // Add user message (with display text only)
     const userMessage: ParsedMessage = {
       id: Date.now(),
       type: 'user',
-      content: text,
-      timestamp: new Date()
+      content: displayText,
+      timestamp: new Date(),
+      attachedImages: attachedImageUrls.length > 0 ? attachedImageUrls : undefined
     }
 
     setMessages(prev => [...prev, userMessage])
     setInputValue("")
-    setAttachedImageUrl(null)
+    setAttachedImageUrls([])
     setIsLoading(true)
 
     try {
-      // Send message to backend
-      const response = await ChatAPIService.sendMessage(sessionId, text)
+      // Send message to backend (with image URLs)
+      const response = await ChatAPIService.sendMessage(sessionId, backendText)
       const parsedResponse = ChatAPIService.parseMessage(response)
       
       setMessages(prev => [...prev, parsedResponse])
@@ -291,11 +301,16 @@ export function ModernChatInterface() {
   }
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const files = Array.from(e.target.files || [])
+    if (files.length === 0) return
+    
     try {
       setIsUploadingImage(true)
-      toast({ title: 'Uploading image…', description: 'Please wait while we upload your image.' })
+      toast({ 
+        title: `Uploading ${files.length} image${files.length > 1 ? 's' : ''}…`, 
+        description: 'Please wait while we upload your images.' 
+      })
+      
       // Ensure upload helper finds a token
       if (typeof window !== 'undefined') {
         const existing = localStorage.getItem('tripai_user')
@@ -304,20 +319,32 @@ export function ModernChatInterface() {
           localStorage.setItem('tripai_user', JSON.stringify({ token: authToken }))
         }
       }
-      const result = await uploadToImgBB(file)
-      if (!result.success || !result.url) {
-        throw new Error(result.error || 'Upload failed')
+      
+      // Upload all files
+      const uploadPromises = files.map(file => uploadToImgBB(file))
+      const results = await Promise.all(uploadPromises)
+      
+      // Check for any failures
+      const failedUploads = results.filter(result => !result.success)
+      if (failedUploads.length > 0) {
+        throw new Error(`Failed to upload ${failedUploads.length} image${failedUploads.length > 1 ? 's' : ''}`)
       }
-      setAttachedImageUrl(result.url)
-      // Prefill input with URL + space if input empty
-      if (!inputValue.trim()) {
-        setInputValue(`${result.url} `)
-        inputRef.current?.focus()
-      }
-      toast({ title: 'Image attached', description: 'Your image is ready to send.' })
+      
+      // Extract successful URLs
+      const newUrls = results.map(result => result.url).filter(Boolean) as string[]
+      setAttachedImageUrls(prev => [...prev, ...newUrls])
+      
+      toast({ 
+        title: `${newUrls.length} image${newUrls.length > 1 ? 's' : ''} attached`, 
+        description: 'Your images are ready to send.' 
+      })
     } catch (err) {
       console.error('Image upload failed:', err)
-      toast({ title: 'Upload failed', description: err instanceof Error ? err.message : 'Could not upload image', variant: 'destructive' })
+      toast({ 
+        title: 'Upload failed', 
+        description: err instanceof Error ? err.message : 'Could not upload images', 
+        variant: 'destructive' 
+      })
     } finally {
       setIsUploadingImage(false)
       // Reset file input to allow re-upload of same file
@@ -325,7 +352,15 @@ export function ModernChatInterface() {
     }
   }
 
-  const removeAttachment = () => setAttachedImageUrl(null)
+  const removeAttachment = (indexToRemove?: number) => {
+    if (indexToRemove !== undefined) {
+      // Remove specific image
+      setAttachedImageUrls(prev => prev.filter((_, index) => index !== indexToRemove))
+    } else {
+      // Remove all images
+      setAttachedImageUrls([])
+    }
+  }
 
   const handleSuggestionClick = (suggestion: string) => {
     setInputValue(suggestion)
@@ -545,6 +580,7 @@ export function ModernChatInterface() {
                           ref={fileInputRef}
                           type="file"
                           accept="image/*"
+                          multiple
                           className="hidden"
                           onChange={handleFileChange}
                         />
@@ -578,7 +614,7 @@ export function ModernChatInterface() {
                         >
                           <Button
                             onClick={() => sendMessage()}
-                            disabled={(!inputValue.trim() && !attachedImageUrl) || isLoading || isUploadingImage}
+                            disabled={(!inputValue.trim() && attachedImageUrls.length === 0) || isLoading || isUploadingImage}
                             size="sm"
                             className="h-12 w-12 rounded-xl bg-gradient-to-r from-purple-500 via-pink-500 to-blue-500 hover:from-purple-600 hover:via-pink-600 hover:to-blue-600 shadow-lg hover:shadow-xl transition-all duration-300"
                           >
@@ -588,18 +624,29 @@ export function ModernChatInterface() {
                       </div>
                     </div>
                     
-                    {attachedImageUrl && (
+                    {attachedImageUrls.length > 0 && (
                       <motion.div 
-                        className="mt-4 flex items-center gap-3 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200/60 text-purple-700 rounded-xl px-4 py-3 w-fit mx-auto shadow-md"
+                        className="mt-4 space-y-2 mx-auto"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.2 }}
                       >
-                        <img src={attachedImageUrl} alt="attachment" className="w-8 h-8 rounded object-cover" />
-                        <span className="text-sm max-w-[200px] truncate font-medium">Image attached</span>
-                        <button onClick={removeAttachment} className="text-purple-600 hover:text-purple-800 hover:bg-purple-100 rounded-lg p-1" aria-label="Remove attachment">
-                          <X className="w-4 h-4" />
-                        </button>
+                        {attachedImageUrls.map((url, index) => (
+                          <div key={index} className="flex items-center gap-3 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200/60 text-purple-700 rounded-xl px-4 py-3 w-fit mx-auto shadow-md">
+                            <img src={url} alt={`attachment ${index + 1}`} className="w-8 h-8 rounded object-cover" />
+                            <span className="text-sm max-w-[200px] truncate font-medium">Image {index + 1} attached</span>
+                            <button onClick={() => removeAttachment(index)} className="text-purple-600 hover:text-purple-800 hover:bg-purple-100 rounded-lg p-1" aria-label={`Remove attachment ${index + 1}`}>
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        ))}
+                        {attachedImageUrls.length > 1 && (
+                          <div className="flex justify-center">
+                            <button onClick={() => removeAttachment()} className="text-xs text-purple-600 hover:text-purple-800 underline">
+                              Remove all images
+                            </button>
+                          </div>
+                        )}
                       </motion.div>
                     )}
                   </motion.div>
@@ -619,6 +666,7 @@ export function ModernChatInterface() {
                         message={message}
                         onSuggestionClick={handleSuggestionClick}
                         isLast={index === messages.length - 1}
+                        user={user}
                       />
                     ))}
                   </AnimatePresence>
@@ -643,6 +691,7 @@ export function ModernChatInterface() {
                       ref={fileInputRef}
                       type="file"
                       accept="image/*"
+                      multiple
                       className="hidden"
                       onChange={handleFileChange}
                     />
@@ -669,25 +718,36 @@ export function ModernChatInterface() {
                     </Button>
                     <Button
                       onClick={() => sendMessage()}
-                      disabled={(!inputValue.trim() && !attachedImageUrl) || isLoading || isUploadingImage}
+                      disabled={(!inputValue.trim() && attachedImageUrls.length === 0) || isLoading || isUploadingImage}
                       size="sm"
                       className="absolute right-2 top-2 h-10 w-10 rounded-xl bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
                     >
                       <ArrowUp className="w-5 h-5" />
                     </Button>
                   </motion.div>
-                  {attachedImageUrl && (
+                  {attachedImageUrls.length > 0 && (
                     <motion.div 
-                      className="mt-3 flex items-center gap-3 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200/60 text-purple-700 rounded-xl px-4 py-3 w-fit shadow-md"
+                      className="mt-3 space-y-2"
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.2 }}
                     >
-                      <img src={attachedImageUrl} alt="attachment" className="w-10 h-10 rounded-lg object-cover shadow-sm" />
-                      <div className="text-sm max-w-[320px] truncate font-medium">{attachedImageUrl}</div>
-                      <Button variant="ghost" size="sm" onClick={removeAttachment} className="h-8 px-2 hover:bg-purple-100 rounded-lg">
-                        <X className="w-4 h-4" />
-                      </Button>
+                      {attachedImageUrls.map((url, index) => (
+                        <div key={index} className="flex items-center gap-3 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200/60 text-purple-700 rounded-xl px-4 py-3 w-fit shadow-md">
+                          <img src={url} alt={`attachment ${index + 1}`} className="w-10 h-10 rounded-lg object-cover shadow-sm" />
+                          <div className="text-sm max-w-[320px] truncate font-medium">Image {index + 1}</div>
+                          <Button variant="ghost" size="sm" onClick={() => removeAttachment(index)} className="h-8 px-2 hover:bg-purple-100 rounded-lg">
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ))}
+                      {attachedImageUrls.length > 1 && (
+                        <div className="flex justify-center">
+                          <button onClick={() => removeAttachment()} className="text-xs text-purple-600 hover:text-purple-800 underline">
+                            Remove all images
+                          </button>
+                        </div>
+                      )}
                     </motion.div>
                   )}
                   <motion.p 
