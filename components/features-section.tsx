@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Zap, Brain, Shield, Globe, Clock, Sparkles, Camera, Map, Users, Video, CloudDrizzle } from "lucide-react"
+import { Zap, Brain, Shield, Globe, Clock, Sparkles, Camera, Map, Users, Video, CloudDrizzle, Newspaper } from "lucide-react"
 
 const features = [
   {
@@ -91,6 +91,14 @@ const features = [
     bgGradient: "from-sky-50 to-blue-50",
     category: "Safety"
   },
+  {
+    icon: <Newspaper className="w-8 h-8" />,
+    title: "News & Sentiment Analysis",
+    description: "Reveals a destination's 'vibe' via real-time news tone, helping you make informed decisions and avoid potential disruptions.",
+    gradient: "from-amber-500 to-yellow-500",
+    bgGradient: "from-amber-50 to-yellow-50",
+    category: "Insights"
+  },
 ]
 
 export function FeaturesSection() {
@@ -121,14 +129,14 @@ export function FeaturesSection() {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {features.map((feature, index) => (
-            <Card 
-              key={index} 
+            <Card
+              key={index}
               className={`group relative overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 hover:scale-105 bg-gradient-to-br ${feature.bgGradient} backdrop-blur-sm`}
             >
               <CardContent className="p-8 relative">
                 {/* Category Badge */}
-                <Badge 
-                  variant="secondary" 
+                <Badge
+                  variant="secondary"
                   className={`absolute top-4 right-4 text-xs font-medium bg-gradient-to-r ${feature.gradient} text-white border-0`}
                 >
                   {feature.category}

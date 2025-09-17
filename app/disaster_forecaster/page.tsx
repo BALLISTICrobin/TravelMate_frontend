@@ -577,28 +577,29 @@ const DisasterForecasterPage = () => {
                                     <p className="text-gray-500 mt-2 max-w-sm">Select a country and get a forecast to see detailed risk analysis, historical trends, and more.</p>
                                 </div>
                             )}
-                            {formData.country && !results && !isLoading && !error && (
-                                <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6 space-y-8">
-                                    {historicalTrendData.length > 0 ? (
-                                        <div>
-                                            <h3 className="text-xl font-bold text-center mb-4 text-gray-800 flex items-center justify-center"><FaChartLine className="mr-2" /> Historical Trends for {formData.country}</h3>
-                                            <div className="w-full h-80"><HistoricalTrendChart data={historicalTrendData} /></div>
-                                        </div>
-                                    ) : <div className="text-center p-8"><p>No historical trend data available for {formData.country}.</p></div>}
-                                    {/* --- News Carousel --- */}
-                                    <div className="mt-8">
-                                        <h3 className="text-xl font-bold text-center mb-4 text-gray-800">Latest News on {formData.country}</h3>
-                                        <NewsCarousel country={formData.country} />
-                                    </div>
-                                </div>
-                            )}
-                            {results && (
+                            {/* This block renders content once a country is selected and the app is not in a loading or error state for the forecast */}
+                            {formData.country && !isLoading && !error && (
                                 <div className="space-y-8">
-                                    <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6">
-                                        <h3 className="text-xl font-bold text-center mb-4 text-gray-800">Forecast for {formData.country}</h3>
-                                        <div className="w-full h-80"><ResponsiveContainer><BarChart data={results}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" /><XAxis dataKey="name" stroke="#64748b" /> <YAxis unit="%" stroke="#64748b" /><Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0' }} /><Bar dataKey="probability">{results.map((entry) => <Cell key={entry.name} fill={DISASTER_COLORS[entry.name as keyof typeof DISASTER_COLORS]} />)}</Bar></BarChart></ResponsiveContainer></div>
-                                    </div>
-                                    {/* --- Live News Carousel --- */}
+                                    {/* Display forecast results if available */}
+                                    {results && (
+                                        <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6">
+                                            <h3 className="text-xl font-bold text-center mb-4 text-gray-800">Forecast for {formData.country}</h3>
+                                            <div className="w-full h-80">
+                                                <ResponsiveContainer>
+                                                    <BarChart data={results}>
+                                                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                                                        <XAxis dataKey="name" stroke="#64748b" />
+                                                        <YAxis unit="%" stroke="#64748b" />
+                                                        <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0' }} />
+                                                        <Bar dataKey="probability">
+                                                            {results.map((entry) => <Cell key={entry.name} fill={DISASTER_COLORS[entry.name as keyof typeof DISASTER_COLORS]} />)}
+                                                        </Bar>
+                                                    </BarChart>
+                                                </ResponsiveContainer>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {/* News Carousel - Rendered as soon as a country is selected */}
                                     <div>
                                         <h3 className="text-xl font-bold text-center mb-4 text-gray-800">Latest News on {formData.country}</h3>
                                         <NewsCarousel country={formData.country} />
@@ -606,10 +607,12 @@ const DisasterForecasterPage = () => {
                                     {historicalTrendData.length > 0 && (
                                         <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6">
                                             <h3 className="text-xl font-bold text-center mb-4 text-gray-800 flex items-center justify-center"><FaChartLine className="mr-2" /> Historical Trends for {formData.country}</h3>
-                                            <div className="w-full h-80"><HistoricalTrendChart data={historicalTrendData} /></div>
+                                            <div className="w-full h-80">
+                                                <HistoricalTrendChart data={historicalTrendData} />
+                                            </div>
                                         </div>
                                     )}
-                                    {mapLocations.length > 0 && (
+                                    {results && mapLocations.length > 0 && (
                                         <div className="backdrop-blur-sm bg-white/90 border border-white/20 shadow-2xl shadow-purple-500/10 rounded-3xl p-6">
                                             <h3 className="text-xl font-bold text-center mb-4 text-gray-800">Historical Locations</h3>
                                             <div className="h-[400px] w-full rounded-lg overflow-hidden border-2 border-gray-200"><MapComponent locations={mapLocations} /></div>

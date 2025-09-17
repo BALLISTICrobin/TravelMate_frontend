@@ -5,7 +5,7 @@ export function Footer() {
   return (
     <footer className="bg-gray-900 text-white py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-4 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-12">
           {/* Logo & Description */}
           <div className="md:col-span-2">
             <Link href="/" className="flex items-center space-x-2 mb-4">
@@ -21,16 +21,16 @@ export function Footer() {
 
             {/* Social Links */}
             <div className="flex space-x-4 mt-6">
-              <Link href="https://twitter.com/tripai" className="text-gray-400 hover:text-blue-400 transition-colors">
+              <Link href="#" className="text-gray-400 hover:text-blue-400 transition-colors">
                 <Twitter className="w-5 h-5" />
               </Link>
               <Link href="https://github.com/Roll-no-57/TravelMate_Frontend" className="text-gray-400 hover:text-blue-400 transition-colors">
                 <Github className="w-5 h-5" />
               </Link>
-              <Link href="https://linkedin.com/company/tripai" className="text-gray-400 hover:text-blue-400 transition-colors">
+              <Link href="#" className="text-gray-400 hover:text-blue-400 transition-colors">
                 <Linkedin className="w-5 h-5" />
               </Link>
-              <Link href="mailto:contact@tripai.com" className="text-gray-400 hover:text-blue-400 transition-colors">
+              <Link href="mailto:contact@trip.ai" className="text-gray-400 hover:text-blue-400 transition-colors">
                 <Mail className="w-5 h-5" />
               </Link>
             </div>
@@ -65,6 +65,11 @@ export function Footer() {
                   Risk Forecasting
                 </Link>
               </li>
+              <li>
+                <Link href="/disaster_forecaster" className="hover:text-blue-400 transition-colors">
+                  News Sentiment Analysis
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -94,12 +99,30 @@ export function Footer() {
               </li>
             </ul>
           </div>
+
+          {/* Developers */}
+          <div>
+            <h3 className="font-semibold text-white mb-4">Developers</h3>
+            <ul className="space-y-3 text-gray-400">
+              <li>
+                <a href="https://github.com/BALLISTICrobin" target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-blue-400 transition-colors">
+                  <Github className="w-4 h-4 mr-2" /> Niloy Das Robin
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/Roll-no-57" target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-blue-400 transition-colors">
+                  <Github className="w-4 h-4 mr-2" /> Mosharaf Hossain Apurbo
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-400 text-sm">© {new Date().getFullYear()} Trip.AI. All rights reserved. Built by Roll-no-57</p>
-          <p className="text-gray-400 text-sm mt-4 md:mt-0">Powered by AI • Built with Next.js & TypeScript</p>
+          <p className="text-gray-400 text-sm text-center md:text-left">
+            © {new Date().getFullYear()} Trip.AI. All rights reserved. Built by Niloy Das Robin & Mosharaf Hossain Apurbo.
+          </p>
         </div>
       </div>
     </footer>
