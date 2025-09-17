@@ -17,9 +17,10 @@
 - **Project Presentation:** [TravelMate Presentation](./Final_presentation.pdf)
 
 ### AI Microservices (Python)
-- **Vlog Generation:** [Vlog-generation-facebook-musicgen-model](https://github.com/BALLISTICrobin/Vlog-generation-facebook-musicgen-model.git) `[Hugging Face]`
-- **Disaster Prediction:** [Disaster_prediction](https://github.com/BALLISTICrobin/Disaster_prediction.git) `[Hugging Face]`
-- **News Sentiment Analysis:** [news_headlines-_sentiment_analysis](https://github.com/BALLISTICrobin/news_headlines-_sentiment_analysis.git) `[Hugging Face]`
+
+- **Vlog Generation:** [Vlog-generation-facebook-musicgen-model](https://github.com/BALLISTICrobin/Vlog-generation-facebook-musicgen-model.git) `[Hugging Face Space]`
+- **Disaster Prediction:** [Disaster_prediction](https://github.com/BALLISTICrobin/Disaster_prediction.git) `[Hugging Face Space]`
+- **News Sentiment Analysis:** [news_headlines-_sentiment_analysis](https://github.com/BALLISTICrobin/news_headlines-_sentiment_analysis.git) `[Hugging Face Space]`
 - **Travel Planning Agent:** [Travel_planner_agent](https://github.com/Roll-no-57/Travel_planner_agent.git) `[Google Cloud]`
 - **Automated Photobook:** [Automated_Photobook_Generation](https://github.com/Roll-no-57/Automated_Photobook_Generation.git) `[Google Cloud]`
 - **Image & Text Embedder:** [CLIP-Text-and-Image-Embedder](https://github.com/Roll-no-57/CLIP-Text-and-Image-Embedder.git) `[Google Cloud]`
@@ -33,35 +34,40 @@ TravelMate is an AI-powered travel companion that transforms how you plan, docum
 
 ## 🛠️ Technology Stack
 
-**Frontend:** Next.js, React, TypeScript, Tailwind CSS  
-**Backend:** Spring Boot, PostgreSQL (NeonDB), JWT Authentication  
-**AI Services:** Python, FastAPI, PyTorch, Hugging Face Transformers, XGBoost  
+**Frontend:** Next.js, React, TypeScript, Tailwind CSS
+**Backend:** Spring Boot, PostgreSQL (NeonDB), JWT Authentication
+**AI Services:** Python, FastAPI, PyTorch, Hugging Face Transformers, XGBoost
 **Cloud:** Cloudinary, Google OAuth, NewsData.io, Serper API, Open-Meteo
 
 ## 🚀 Core Features
 
 ### 🔒 Secure Authentication
+
 - Google OAuth integration with JWT-based session management
 - Stateless authentication for secure, scalable access
 
 ### 🎥 AI Vlog Generation
-- **What it does:** Transforms your travel photos into cinematic vlogs with custom background music
-- **How it works:** Upload images + music prompt → AI generates soundtrack → Creates video slideshow with transitions
-- **Powered by:** Facebook's MusicGen model for text-to-music generation
+
+- **What it does:** Transforms your travel photos into cinematic vlogs with custom background music.
+- **Speciality:** Utilizes Facebook's MusicGen model to generate unique, text-prompted soundtracks, creating a video slideshow with smooth transitions from your images.
+- **How this eases life of a traveller:** Effortlessly creates professional-looking travel vlogs from photos, saving hours of manual video editing and providing a beautiful, shareable memory of the trip.
 
 ### ⚠️ Disaster Risk Forecaster
-- **What it does:** Predicts potential natural disaster risks for any location and date
-- **Features:** Interactive risk visualization, probability scoring for different disaster types
-- **Use case:** Make informed decisions about travel timing and destinations
+
+- **What it does:** Predicts potential natural disaster risks (like floods, storms, and wildfires) for any travel destination and date.
+- **Speciality:** Provides interactive risk visualizations and probability scores for different disaster types based on historical data.
+- **How this eases life of a traveller:** Allows travelers to make informed decisions about where and when to travel, enhancing safety by avoiding high-risk areas and periods.
 
 ### 📰 News Sentiment Analysis
-- **What it does:** Analyzes current news sentiment for your travel destinations
-- **Features:** Real-time news aggregation, emotional tone analysis, travel safety insights
-- **Benefit:** Gauge the "vibe" of a destination before you go
+
+- **What it does:** Analyzes the emotional tone of real-time news headlines for any travel destination.
+- **Speciality:** Aggregates current news and performs sentiment analysis (Positive, Negative, Neutral) to provide a snapshot of the local situation.
+- **How this eases life of a traveller:** Helps travelers gauge the "vibe" of a destination, providing crucial insights into local events or social climate, allowing them to avoid potential disruptions or safety concerns.
 
 ### 📸 Automated Photobook Creator
+
 - **What it does:** Converts raw travel photos into professional photobooks
-- **Features:** 
+- **Features:**
   - Intelligent photo filtering (removes blurry/duplicate images)
   - Smart photo clustering and grouping
   - Dynamic collage generation with treemap layouts
@@ -69,6 +75,7 @@ TravelMate is an AI-powered travel companion that transforms how you plan, docum
 - **Output:** Professional photobook with hosted URLs and metadata
 
 ### 💬 Conversational Travel Planner
+
 - **What it does:** Interactive AI agent for personalized trip planning
 - **Capabilities:**
   - Natural language travel queries
@@ -78,14 +85,16 @@ TravelMate is an AI-powered travel companion that transforms how you plan, docum
 - **Powered by:** ReAct agent framework with multiple specialized tools
 
 ### 📝 Travel Blog Generator
+
 - **What it does:** Creates structured travel blogs from your photos and notes
-- **Features:** 
+- **Features:**
   - Multimodal content analysis
   - Web research for destination context
   - Professional blog formatting
 - **Output:** Publication-ready markdown blogs with rich content
 
 ### 🗺️ Crime Data Visualization
+
 - **What it does:** Interactive safety dashboard with crime data visualization
 - **Features:**
   - Heat maps showing crime density
@@ -94,8 +103,9 @@ TravelMate is an AI-powered travel companion that transforms how you plan, docum
   - Travel route safety recommendations
 
 ### 🔍 Semantic Search
+
 - **What it does:** Advanced image and text similarity search
-- **Features:** 
+- **Features:**
   - CLIP-based embeddings for visual search
   - Multilingual support for cross-language queries
   - 512-dimensional vector similarity matching
@@ -105,9 +115,10 @@ TravelMate is an AI-powered travel companion that transforms how you plan, docum
 ![System Architecture](./system_architecture.svg)
 
 ### Deployment Infrastructure
+
 - **Frontend:** Vercel (Next.js)
-- **Backend:** Render.com (Spring Boot)  
-- **AI Services:** 
+- **Backend:** Render.com (Spring Boot)
+- **AI Services:**
   - Google Cloud: Travel Agent, Photobook, Embedder
   - Hugging Face: Vlog, Disaster, News Sentiment
   - Render.com: Weather Agent
@@ -115,6 +126,7 @@ TravelMate is an AI-powered travel companion that transforms how you plan, docum
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Node.js (LTS), Java 17+, Python 3.8+
 - PostgreSQL or NeonDB access
 - API keys for Google OAuth, Cloudinary, NewsData.io
@@ -122,22 +134,23 @@ TravelMate is an AI-powered travel companion that transforms how you plan, docum
 ### Quick Start
 
 1. **Frontend Setup**
+
    ```bash
    git clone https://github.com/Roll-no-57/TravelMate_Frontend.git
    cd TravelMate_Frontend
    npm install
    npm run dev
    ```
-
 2. **Backend Setup**
+
    ```bash
    git clone https://github.com/Roll-no-57/TravelMate_Backend.git
    cd TravelMate_Backend
    # Configure application.yml with your database and API keys
    ./mvnw spring-boot:run
    ```
-
 3. **AI Services Setup**
+
    - Clone and run individual Python microservices as needed
    - Each service runs independently on different ports
    - Configure environment variables for API keys
