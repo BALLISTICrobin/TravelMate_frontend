@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { ArrowLeft, Edit3, Share2, Download, Calendar, User, Globe, Target, Loader2 } from "lucide-react"
 import { getBlogById } from "@/lib/blog-api"
 import { BlogResponse } from "@/lib/types"
+import { useAuth } from '@/hooks/GoogleAuthProvider'
 
 interface BlogViewProps {
   params: Promise<{
@@ -15,8 +16,11 @@ interface BlogViewProps {
 }
 
 export default function BlogView({ params }: BlogViewProps) {
+  // Auth
+  const { user } = useAuth()
   const router = useRouter()
   const resolvedParams = use(params)
+  
   const [blog, setBlog] = useState<BlogResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -33,14 +37,20 @@ export default function BlogView({ params }: BlogViewProps) {
       .replace(/\n/g, '<br>')
   }
 
-  // Mock user ID for demo - in real app, get from auth context
-  const userId = "105571095869988686403"
+  // Get user ID from auth context
+  const userId = user?.id
 
   useEffect(() => {
     loadBlog()
-  }, [resolvedParams.id])
+  }, [resolvedParams.id, userId])
 
   const loadBlog = async () => {
+    if (!userId) {
+      console.log('No user ID available, skipping blog load')
+      setIsLoading(false)
+      return
+    }
+    
     try {
       setIsLoading(true)
       setError(null)

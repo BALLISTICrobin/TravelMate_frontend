@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Edit3, Sparkles, PenTool, Heart, Loader2, Plus, TrendingUp, Calendar, FileText } from "lucide-react"
 import { getUserBlogs } from "@/lib/blog-api"
 import { BlogResponse } from "@/lib/types"
+import { useAuth } from '@/hooks/GoogleAuthProvider'
 
 type BlogItem = {
   id: number
@@ -20,7 +21,10 @@ type BlogItem = {
 }
 
 export default function BlogOverview() {
+  // Auth
+  const { user } = useAuth()
   const router = useRouter()
+  
   const [blogs, setBlogs] = useState<BlogItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -30,14 +34,20 @@ export default function BlogOverview() {
     latestDate: ''
   })
 
-  // Mock user ID for demo - in real app, get from auth context
-  const userId = "105571095869988686403"
+  // Get user ID from auth context
+  const userId = user?.id
 
   useEffect(() => {
     loadBlogs()
-  }, [])
+  }, [userId])
 
   const loadBlogs = async () => {
+    if (!userId) {
+      console.log('No user ID available, skipping blog load')
+      setIsLoading(false)
+      return
+    }
+    
     try {
       setIsLoading(true)
       setError(null)

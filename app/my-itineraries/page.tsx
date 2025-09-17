@@ -71,9 +71,15 @@ function MyItinerariesPage() {
 
     try {
       setIsLoading(true)
-      // Use a test user ID for debugging
-      const testUserId = "105571095869988686403"
-      const data = await TripAIService.getUserItineraries(testUserId)
+      // Use the authenticated user's ID
+      const userId = user?.id
+      if (!userId) {
+        console.log('No user ID available, skipping itinerary load')
+        setIsLoading(false)
+        return
+      }
+      
+      const data = await TripAIService.getUserItineraries(userId)
       console.log('Loaded itineraries:', data)
       setItineraries(data || [])
       setFilteredItineraries(data || [])
