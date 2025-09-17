@@ -112,7 +112,7 @@ TravelMate is an AI-powered travel companion that transforms how you plan, docum
 
 ## 🏛️ System Architecture
 
-![System Architecture](./system_architecture.svg)
+<img src="https://github.com/Roll-no-57/TravelMate_Frontend/blob/main/System_Architecture.svg" >
 
 ### Deployment Infrastructure
 
