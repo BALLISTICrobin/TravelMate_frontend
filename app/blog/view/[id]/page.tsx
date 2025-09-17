@@ -8,6 +8,21 @@ import { ArrowLeft, Edit3, Share2, Download, Calendar, User, Globe, Target, Load
 import { getBlogById } from "@/lib/blog-api"
 import { BlogResponse } from "@/lib/types"
 import { useAuth } from '@/hooks/GoogleAuthProvider'
+import dynamic from 'next/dynamic'
+
+// Import CSS for markdown editor
+import '@uiw/react-md-editor/markdown-editor.css'
+
+// Dynamically import the MD editor components to avoid SSR issues
+const MDEditor = dynamic(
+  () => import('@uiw/react-md-editor').then((mod) => mod.default),
+  { ssr: false }
+)
+
+const MarkdownPreview = dynamic(
+  () => import('@uiw/react-md-editor').then((mod) => mod.default.Markdown),
+  { ssr: false }
+)
 
 interface BlogViewProps {
   params: Promise<{
@@ -24,18 +39,6 @@ export default function BlogView({ params }: BlogViewProps) {
   const [blog, setBlog] = useState<BlogResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-
-  // Simple markdown to HTML converter for display
-  const formatMarkdownContent = (content: string) => {
-    return content
-      .replace(/^# (.*$)/gim, '<h1 class="text-3xl font-bold mb-4">$1</h1>')
-      .replace(/^## (.*$)/gim, '<h2 class="text-2xl font-semibold mb-3 mt-6">$1</h2>')
-      .replace(/^### (.*$)/gim, '<h3 class="text-xl font-semibold mb-2 mt-4">$1</h3>')
-      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*(.*?)\*/g, '<em>$1</em>')
-      .replace(/\n\n/g, '</p><p class="mb-4">')
-      .replace(/\n/g, '<br>')
-  }
 
   // Get user ID from auth context
   const userId = user?.id
@@ -180,10 +183,6 @@ export default function BlogView({ params }: BlogViewProps) {
           <CardContent className="p-8">
             {/* Blog Header */}
             <div className="mb-8">
-              <h1 className="text-4xl font-bold text-gray-900 mb-6 leading-tight">
-                {blog.blog_content.title}
-              </h1>
-              
               {/* Meta Information */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 bg-gradient-to-r from-gray-50 to-blue-50 rounded-xl border border-gray-100">
                 <div className="flex items-center space-x-2">
@@ -225,12 +224,51 @@ export default function BlogView({ params }: BlogViewProps) {
             {/* Blog Content */}
             <div className="prose prose-lg max-w-none">
               <div className="bg-white rounded-lg overflow-hidden">
-                <div 
-                  className="text-gray-700 leading-relaxed"
-                  dangerouslySetInnerHTML={{ 
-                    __html: `<p class="mb-4">${formatMarkdownContent(blog.blog_content.Detail)}</p>` 
-                  }}
-                />
+                <div className="markdown-content">
+                  <MarkdownPreview 
+                    source={blog.blog_content.Detail}
+                    style={{ 
+                      backgroundColor: 'transparent',
+                      color: '#374151',
+                      fontSize: '1.125rem',
+                      lineHeight: '1.75',
+                      padding: '0'
+                    }}
+                  />
+                </div>
+                <style jsx>{`
+                  .markdown-content :global(img) {
+                    max-width: 100%;
+                    height: auto;
+                    border-radius: 8px;
+                    margin: 1.5rem 0;
+                    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+                  }
+                  .markdown-content :global(p) {
+                    margin-bottom: 1rem;
+                  }
+                  .markdown-content :global(h1) {
+                    font-size: 2.25rem;
+                    font-weight: bold;
+                    margin-bottom: 1rem;
+                    margin-top: 2rem;
+                  }
+                  .markdown-content :global(h2) {
+                    font-size: 1.875rem;
+                    font-weight: 600;
+                    margin-bottom: 0.75rem;
+                    margin-top: 1.5rem;
+                  }
+                  .markdown-content :global(h3) {
+                    font-size: 1.5rem;
+                    font-weight: 600;
+                    margin-bottom: 0.5rem;
+                    margin-top: 1rem;
+                  }
+                  .markdown-content :global(.w-md-editor-text) {
+                    background: transparent !important;
+                  }
+                `}</style>
               </div>
             </div>
           </CardContent>

@@ -373,8 +373,8 @@
                   "NumberOfReview": 1590,
                   "Ratings": 5.0,
                   "geocode": {
-                    "latitude": 46.6885,
-                    "longitude": 7.8635
+                    "latitude": 46.688331,
+                    "longitude": 7.861919
                   },
                   "image_urls": [
                     "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/0a/8f/8b/f2.jpg",
