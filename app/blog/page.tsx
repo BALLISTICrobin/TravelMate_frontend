@@ -15,6 +15,7 @@ import { generateBlog, updateBlog } from '@/lib/blog-api'
 import { uploadMultipleToImgBB } from '@/lib/image-upload'
 import { TripAIService } from '@/lib/api'
 import { BlogResponse as ApiBlogResponse } from '@/lib/types'
+import { useAuth } from '@/hooks/GoogleAuthProvider'
 
 // Dynamically import the MD editor to avoid SSR issues
 const MDEditor = dynamic(
@@ -40,6 +41,9 @@ interface BlogResponse {
 }
 
 export default function BlogPage() {
+  // Auth
+  const { user } = useAuth()
+  
   const [formData, setFormData] = useState<BlogFormData>({
     topic: '',
     language: 'English',
@@ -63,8 +67,8 @@ export default function BlogPage() {
   const [itinLoading, setItinLoading] = useState(false)
   const [selectedItinerary, setSelectedItinerary] = useState<any | null>(null)
 
-  // Mock user ID for demo - in real app, get from auth context
-  const userId = "105571095869988686403"
+  // Get user ID from auth context
+  const userId = user?.id
 
   const languages = ['English', 'Italian', 'French', 'Spanish', 'German', 'Portuguese', 'Japanese', 'Chinese']
   const tones = ['travel', 'formal', 'casual', 'professional', 'informative', 'creative', 'academic']
@@ -193,6 +197,13 @@ export default function BlogPage() {
     }
     setItinLoading(true)
     timer = setTimeout(async () => {
+      if (!userId) {
+        console.log('No user ID available for itinerary search')
+        setItinResults([])
+        setItinLoading(false)
+        return
+      }
+      
       try {
         const res = await TripAIService.searchItineraries(userId, q, 4, false)
         setItinResults(Array.isArray(res) ? res.slice(0, 4) : [])
@@ -208,6 +219,10 @@ export default function BlogPage() {
 
   const handleGenerate = async () => {
     if (!formData.topic.trim()) return
+    if (!userId) {
+      alert('Please sign in to generate blogs.')
+      return
+    }
 
     setIsGenerating(true)
     try {
@@ -236,7 +251,7 @@ export default function BlogPage() {
   }
 
   const handleSave = async () => {
-    if (!blogData) return
+    if (!blogData || !userId) return
 
     setIsSaving(true)
     try {

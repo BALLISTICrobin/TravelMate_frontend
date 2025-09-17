@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { BookOpen, Sparkles, Camera, Heart, Loader2, Plus, TrendingUp, Calendar, Image } from "lucide-react"
 import PhotobookCard from "@/components/photobook-card"
-import { getLocalPhotobooks, PhotobookData, getUserPhotobooks, convertBackendPhotobook, BackendPhotobook } from "@/lib/photobook-api"
+import { getLocalPhotobooks, PhotobookData, getUserPhotobooks, convertBackendPhotobook, BackendPhotobook, clearLocalPhotobooks } from "@/lib/photobook-api"
 import { ReactFlipbookViewer } from "@/components/react-flipbook-viewer"
 import { useGoogleAuth } from "@/hooks/use-google-auth"
 
@@ -58,15 +58,14 @@ export default function PhotobookOverview() {
       
       // Fetch photobooks from backend
       const backendPhotobooks = await getUserPhotobooks(userId)
+      console.log('Backend photobooks received:', backendPhotobooks)
       
       // Convert backend format to frontend format
       const convertedPhotobooks = backendPhotobooks.map(convertBackendPhotobook)
       
-      // Get local photobooks (if any)
-      const local = getLocalPhotobooks()
-      
-      // Combine both sources, prioritizing backend data
-      const allPhotobooks = [...convertedPhotobooks, ...local]
+      // For now, only use backend data. Ignore local storage to prevent phantom photobooks
+      // TODO: In the future, we can add logic to sync local storage with backend
+      const allPhotobooks = convertedPhotobooks
       
       // Convert to PBItem format and set state
       const photobookItems = allPhotobooks.map(pb => ({
@@ -80,6 +79,8 @@ export default function PhotobookOverview() {
         status: pb.status as 'ready' | 'processing' | 'draft',
         tags: pb.tags || []
       }))
+      
+      console.log('Final photobook items to display:', photobookItems)
       
       setPhotobooks(photobookItems)
       setLocalPhotobooks(allPhotobooks)
@@ -103,23 +104,10 @@ export default function PhotobookOverview() {
       console.error('Failed to load photobooks:', error)
       setError('Failed to load photobooks. Please try again.')
       
-      // Fallback to local photobooks only
-      const local = getLocalPhotobooks()
-      if (local.length > 0) {
-        setLocalPhotobooks(local)
-        const mapped = local.map(p => ({
-          id: p.id,
-          title: p.title,
-          subtitle: p.subtitle,
-          coverImage: p.coverImage,
-          totalDays: p.totalDays,
-          totalPhotos: p.totalPhotos,
-          createdAt: p.createdAt,
-          status: p.status as 'ready',
-          tags: p.tags || []
-        }))
-        setPhotobooks(mapped)
-      }
+      // Don't fallback to local photobooks to avoid phantom entries
+      // Set empty arrays to ensure clean state
+      setPhotobooks([])
+      setLocalPhotobooks([])
     } finally {
       setIsLoading(false)
     }
@@ -138,6 +126,11 @@ export default function PhotobookOverview() {
 
   const handleCreateNew = () => {
     router.push('/photobook')
+  }
+
+  const handleClearCache = () => {
+    clearLocalPhotobooks()
+    loadPhotobooks() // Reload to refresh the display
   }
 
   return (
@@ -170,14 +163,23 @@ export default function PhotobookOverview() {
           <div className="text-center mb-8">
             <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
               {error}
-              <Button 
-                onClick={loadPhotobooks} 
-                variant="outline" 
-                size="sm" 
-                className="ml-4"
-              >
-                Try Again
-              </Button>
+              <div className="flex items-center justify-center space-x-4 mt-4">
+                <Button 
+                  onClick={loadPhotobooks} 
+                  variant="outline" 
+                  size="sm"
+                >
+                  Try Again
+                </Button>
+                <Button 
+                  onClick={handleClearCache} 
+                  variant="outline" 
+                  size="sm"
+                  className="text-orange-600 border-orange-200 hover:bg-orange-50"
+                >
+                  Clear Cache
+                </Button>
+              </div>
             </div>
           </div>
         )}
@@ -248,14 +250,24 @@ export default function PhotobookOverview() {
                 <p className="text-gray-500 mb-8 max-w-md mx-auto">
                   Start creating your first photobook by uploading your travel photos and let our AI do the magic!
                 </p>
-                <Button
-                  onClick={handleCreateNew}
-                  size="lg"
-                  className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-4"
-                >
-                  <Plus className="w-5 h-5 mr-2" />
-                  Create Your First Photobook
-                </Button>
+                <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                  <Button
+                    onClick={handleCreateNew}
+                    size="lg"
+                    className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-4"
+                  >
+                    <Plus className="w-5 h-5 mr-2" />
+                    Create Your First Photobook
+                  </Button>
+                  <Button
+                    onClick={handleClearCache}
+                    variant="outline"
+                    size="lg"
+                    className="text-orange-600 border-orange-200 hover:bg-orange-50"
+                  >
+                    Clear Cached Data
+                  </Button>
+                </div>
               </div>
             ) : (
               /* Photobooks Grid */

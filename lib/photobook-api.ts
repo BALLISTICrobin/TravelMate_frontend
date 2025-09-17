@@ -120,7 +120,10 @@ export async function getUserPhotobooks(userId: string): Promise<BackendPhotoboo
     throw new Error(`HTTP error! status: ${response.status}`)
   }
 
-  return response.json()
+  const data = await response.json()
+  
+  // Ensure we always return an array, even if backend returns null/undefined
+  return Array.isArray(data) ? data : []
 }
 
 // Convert backend photobook format to frontend format
@@ -284,4 +287,14 @@ export function getLocalPhotobooks(): PhotobookData[] {
 export function getLocalPhotobookById(id: string): PhotobookData | null {
   const list = getLocalPhotobooks()
   return list.find(p => p.id === id) || null
+}
+
+export function clearLocalPhotobooks(): void {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem('photobooks')
+    }
+  } catch (_) {
+    // ignore
+  }
 }

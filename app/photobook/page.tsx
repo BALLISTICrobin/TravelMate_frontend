@@ -16,7 +16,7 @@ const features = [
     title: "Smart Filtering",
     description: "Automatically removes blurry and duplicate images using advanced AI algorithms, ensuring only your best memories make it to the photobook.",
     icon: Filter,
-    image: "https://i.ibb.co/jk7ZQXwY/Funnel-or-filter-icon-with-photos-flowing-through-bright-blue-background-travel-photos-being-sorted.jpg",
+    image: "https://i.ibb.co/3x62cbQ/Chat-GPT-Image-Sep-17-2025-01-15-58-PM.png",
     gradient: "from-blue-500 to-cyan-500",
     bgGradient: "from-blue-50 to-cyan-50"
   },
@@ -25,7 +25,7 @@ const features = [
     title: "Intelligent Clustering",
     description: "Groups similar images together to create compelling storylines, making it easier to organize your travel memories chronologically.",
     icon: Layers,
-    image: "https://i.ibb.co/ZpsDr58S/Chat-GPT-Image-Aug-18-2025-10-29-58-AM.png",
+    image: "https://i.ibb.co/4wkxGCsv/Chat-GPT-Image-Sep-17-2025-01-14-36-PM.png",
     gradient: "from-purple-500 to-pink-500",
     bgGradient: "from-purple-50 to-pink-50"
   },

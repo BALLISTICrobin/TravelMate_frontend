@@ -9,6 +9,7 @@ import { ArrowLeft, Save, RefreshCw, Eye, Edit3, Calendar, Globe, Target, Loader
 import { getBlogById, updateBlog } from "@/lib/blog-api"
 import { BlogResponse } from "@/lib/types"
 import dynamic from 'next/dynamic'
+import { useAuth } from '@/hooks/GoogleAuthProvider'
 
 // Dynamically import the MD editor to avoid SSR issues
 const MDEditor = dynamic(
@@ -23,8 +24,11 @@ interface BlogEditProps {
 }
 
 export default function BlogEdit({ params }: BlogEditProps) {
+  // Auth
+  const { user } = useAuth()
   const router = useRouter()
   const resolvedParams = use(params)
+  
   const [blog, setBlog] = useState<BlogResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
@@ -33,12 +37,12 @@ export default function BlogEdit({ params }: BlogEditProps) {
   const [editedTitle, setEditedTitle] = useState<string>('')
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
-  // Mock user ID for demo - in real app, get from auth context
-  const userId = "105571095869988686403"
+  // Get user ID from auth context
+  const userId = user?.id
 
   useEffect(() => {
     loadBlog()
-  }, [resolvedParams.id])
+  }, [resolvedParams.id, userId])
 
   useEffect(() => {
     if (blog) {
@@ -49,6 +53,12 @@ export default function BlogEdit({ params }: BlogEditProps) {
   }, [editedContent, editedTitle, blog])
 
   const loadBlog = async () => {
+    if (!userId) {
+      console.log('No user ID available, skipping blog load')
+      setIsLoading(false)
+      return
+    }
+    
     try {
       setIsLoading(true)
       setError(null)
@@ -67,7 +77,7 @@ export default function BlogEdit({ params }: BlogEditProps) {
   }
 
   const handleSave = async () => {
-    if (!blog) return
+    if (!blog || !userId) return
 
     setIsSaving(true)
     try {

@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { User, Settings, LogOut, MapPin, Heart, BookOpen, Video, Edit3, Calendar } from "lucide-react"
+import { LogOut, BookOpen, Video, Edit3, Calendar } from "lucide-react"
 import { useGoogleAuth } from "@/hooks/use-google-auth"
 
 export function UserMenu() {
@@ -66,16 +66,6 @@ export function UserMenu() {
 
         <DropdownMenuSeparator className="my-2" />
 
-        <DropdownMenuItem className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors">
-          <User className="mr-3 h-4 w-4 text-gray-500" />
-          <span className="text-sm">Profile Settings</span>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors">
-          <MapPin className="mr-3 h-4 w-4 text-gray-500" />
-          <span className="text-sm">My Trips</span>
-        </DropdownMenuItem>
-        
         <DropdownMenuItem 
           className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors"
           onClick={() => {
@@ -118,16 +108,6 @@ export function UserMenu() {
         >
           <Video className="mr-3 h-4 w-4 text-gray-500" />
           <span className="text-sm">Your Vlogs</span>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors">
-          <Heart className="mr-3 h-4 w-4 text-gray-500" />
-          <span className="text-sm">Saved Places</span>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem className="cursor-pointer rounded-lg p-3 hover:bg-teal-50 focus:bg-teal-50 transition-colors">
-          <Settings className="mr-3 h-4 w-4 text-gray-500" />
-          <span className="text-sm">Settings</span>
         </DropdownMenuItem>
 
         <DropdownMenuSeparator className="my-2" />
