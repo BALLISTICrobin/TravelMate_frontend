@@ -38,6 +38,7 @@ interface ChatSidebarProps {
   onSessionSelect: (sessionId: string) => void;
   onNewSession: () => void;
   className?: string;
+  refreshTrigger?: number; // Add refresh trigger
 }
 
 export function ChatSidebar({
@@ -46,7 +47,8 @@ export function ChatSidebar({
   activeSessionId,
   onSessionSelect,
   onNewSession,
-  className
+  className,
+  refreshTrigger = 0
 }: ChatSidebarProps) {
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [loading, setLoading] = useState(true)
@@ -55,7 +57,7 @@ export function ChatSidebar({
 
   useEffect(() => {
     loadSessions()
-  }, [])
+  }, [refreshTrigger]) // React to refresh trigger changes
 
   const loadSessions = async () => {
     try {
@@ -153,7 +155,7 @@ export function ChatSidebar({
         variants={sidebarVariants}
         animate={isOpen ? "open" : "closed"}
         className={cn(
-          "fixed left-0 w-80 bg-white/95 backdrop-blur-xl border-r border-purple-200/50 z-50",
+          "fixed left-0 w-80 bg-gradient-to-b from-white/95 via-purple-50/80 to-blue-50/80 backdrop-blur-xl border-r border-purple-200/50 z-50",
           // Mobile: full height from top, Desktop: account for navbar
           "top-0 h-full lg:top-16 lg:h-[calc(100vh-4rem)]",
           // Desktop: relative positioning, full height with flex column
@@ -163,32 +165,41 @@ export function ChatSidebar({
         )}
       >
         {/* Fixed Header Section */}
-        <div className="flex items-center justify-between p-6 border-b border-purple-200/50 flex-shrink-0">
+        <div className="flex items-center justify-between p-6 border-b border-purple-200/50 flex-shrink-0 bg-gradient-to-r from-purple-50/50 to-blue-50/50">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
-              <MessageSquare className="w-4 h-4 text-white" />
-            </div>
-            <h2 className="text-lg font-semibold text-gray-900">Chat Sessions</h2>
+            <motion.div 
+              className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-blue-500 flex items-center justify-center shadow-lg"
+              whileHover={{ scale: 1.1, rotate: 10 }}
+              transition={{ duration: 0.2 }}
+            >
+              <MessageSquare className="w-5 h-5 text-white" />
+            </motion.div>
+            <h2 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">Chat Sessions</h2>
           </div>
           <Button
             variant="ghost"
             size="sm"
             onClick={onToggle}
-            className="lg:hidden"
+            className="lg:hidden hover:bg-purple-100 rounded-xl"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </Button>
         </div>
 
         {/* Fixed New Session Button */}
         <div className="p-4 flex-shrink-0">
-          <Button
-            onClick={onNewSession}
-            className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
           >
-            <Plus className="w-4 h-4 mr-2" />
-            New Chat
-          </Button>
+            <Button
+              onClick={onNewSession}
+              className="w-full bg-gradient-to-r from-purple-500 via-pink-500 to-blue-500 hover:from-purple-600 hover:via-pink-600 hover:to-blue-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl h-12 text-lg font-semibold"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              New Chat
+            </Button>
+          </motion.div>
         </div>
 
         {/* Scrollable Sessions List - this is the only scrollable part */}
@@ -222,7 +233,7 @@ export function ChatSidebar({
                       "hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50",
                       "hover:shadow-md hover:scale-[1.02]",
                       activeSessionId === session.sessionId
-                        ? "bg-gradient-to-r from-purple-100 to-blue-100 shadow-md ring-2 ring-purple-200"
+                        ? "bg-gradient-to-r from-purple-200 via-pink-100 to-blue-200 shadow-lg ring-2 ring-purple-300 border border-purple-300/30"
                         : "bg-gray-50/50 hover:bg-white/80"
                     )}
                     onClick={() => onSessionSelect(session.sessionId)}

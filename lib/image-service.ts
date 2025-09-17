@@ -1,5 +1,7 @@
 // Service for fetching and managing user images
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081';
+
 export interface UserImage {
   id: string
   userId: string
@@ -20,26 +22,16 @@ export interface SearchResult {
 // Fetch user's images from backend
 export async function fetchUserImages(userId: string): Promise<UserImage[]> {
   try {
-    const user = JSON.parse(localStorage.getItem('tripai_user') || '{}')
-    
-    if (!user.token) {
-      throw new Error('No authentication token found')
-    }
-
-    const response = await fetch(`/api/images?userId=${encodeURIComponent(userId)}`, {
+    const response = await fetch(`${API_BASE_URL}/api/images/user/${encodeURIComponent(userId)}`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${user.token}`,
         'Content-Type': 'application/json'
       }
     })
 
     if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please log in again.')
-      }
-      const errorData = await response.json()
-      throw new Error(errorData.error || 'Failed to fetch images')
+      const errorData = await response.text()
+      throw new Error(errorData || 'Failed to fetch images')
     }
 
     const images = await response.json()
@@ -57,16 +49,9 @@ export async function searchImagesByText(
   limit: number = 10
 ): Promise<SearchResult> {
   try {
-    const user = JSON.parse(localStorage.getItem('tripai_user') || '{}')
-    
-    if (!user.token) {
-      throw new Error('No authentication token found')
-    }
-
-    const response = await fetch('/api/search/text', {
+    const response = await fetch(`${API_BASE_URL}/api/search/text`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${user.token}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
@@ -77,11 +62,8 @@ export async function searchImagesByText(
     })
 
     if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please log in again.')
-      }
-      const errorData = await response.json()
-      throw new Error(errorData.error || 'Search failed')
+      const errorData = await response.text()
+      throw new Error(errorData || 'Search failed')
     }
 
     return await response.json()
@@ -98,16 +80,9 @@ export async function searchImagesByImage(
   limit: number = 10
 ): Promise<SearchResult> {
   try {
-    const user = JSON.parse(localStorage.getItem('tripai_user') || '{}')
-    
-    if (!user.token) {
-      throw new Error('No authentication token found')
-    }
-
-    const response = await fetch('/api/search/image', {
+    const response = await fetch(`${API_BASE_URL}/api/search/image`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${user.token}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
@@ -118,11 +93,8 @@ export async function searchImagesByImage(
     })
 
     if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please log in again.')
-      }
-      const errorData = await response.json()
-      throw new Error(errorData.error || 'Image search failed')
+      const errorData = await response.text()
+      throw new Error(errorData || 'Image search failed')
     }
 
     return await response.json()
@@ -142,16 +114,9 @@ export async function searchImagesMixed(
   limit: number = 10
 ): Promise<SearchResult> {
   try {
-    const user = JSON.parse(localStorage.getItem('tripai_user') || '{}')
-    
-    if (!user.token) {
-      throw new Error('No authentication token found')
-    }
-
-    const response = await fetch('/api/search/mixed', {
+    const response = await fetch(`${API_BASE_URL}/api/search/mixed`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${user.token}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
@@ -160,21 +125,52 @@ export async function searchImagesMixed(
         url: imageUrl,
         textWeight,
         imageWeight,
-        limit
+        limit,
+        valid: true
       })
     })
 
     if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please log in again.')
-      }
-      const errorData = await response.json()
-      throw new Error(errorData.error || 'Mixed search failed')
+      const errorData = await response.text()
+      throw new Error(errorData || 'Mixed search failed')
     }
 
     return await response.json()
   } catch (error) {
     console.error('Error in mixed search:', error)
+    throw error
+  }
+}
+
+// Upload images to backend
+export async function uploadImages(
+  userId: string,
+  urls: string[],
+  title: string,
+  description: string
+): Promise<UserImage[]> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/images`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        userId,
+        urls,
+        title,
+        description
+      })
+    })
+
+    if (!response.ok) {
+      const errorData = await response.text()
+      throw new Error(errorData || 'Failed to upload images')
+    }
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error uploading images:', error)
     throw error
   }
 }

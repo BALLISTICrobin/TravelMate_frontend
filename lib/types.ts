@@ -324,3 +324,36 @@ export interface CrimeStats {
   boroughBreakdown: Array<{ borough: string; count: number }>;
   timeTrend: Array<{ date: string; count: number }>;
 }
+
+// ==================== Blog Types ====================
+
+export interface BlogGenerationRequest {
+  tone: string;
+  language: string;
+  creativity: string;
+  user_prompt: string;
+  user_images: string[];
+}
+
+export interface BlogContent {
+  title: string;
+  Detail: string;
+}
+
+export interface BlogResponse {
+  id: number;
+  tone: string;
+  language: string;
+  creativity: string;
+  user_id: string;
+  blog_content: BlogContent;
+  user_prompt: string;
+  user_images: string[];
+  word_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BlogUpdateRequest {
+  blog_content: BlogContent;
+}

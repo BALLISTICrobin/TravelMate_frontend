@@ -8,20 +8,20 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 
 const suggestionChips = [
-  { icon: <Sparkles className="w-4 h-4" />, text: "Plan a weekend getaway" },
-  { icon: <MapPin className="w-4 h-4" />, text: "Inspire me where to go" },
-  { icon: <Calendar className="w-4 h-4" />, text: "10-day cultural adventure" },
-  { icon: <Plane className="w-4 h-4" />, text: "Budget trip to Europe" },
+  { icon: <Sparkles className="w-4 h-4" />, text: "Create AI photobooks" },
+  { icon: <MapPin className="w-4 h-4" />, text: "Check safety zones" },
+  { icon: <Calendar className="w-4 h-4" />, text: "Plan smart itineraries" },
+  { icon: <Plane className="w-4 h-4" />, text: "Generate travel vlogs" },
 ]
 
 const exampleTexts = [
-  "Plan a romantic 5-day trip to Rome for couples...",
-  "Find the best beaches in Bali for my honeymoon...",
-  "Create a budget-friendly European adventure...",
-  "Suggest family activities in Tokyo for 4 days...",
-  "Plan a solo backpacking trip through Thailand...",
-  "Find luxury resorts in Maldives for vacation...",
-  "Design a cultural tour of Egypt and pyramids..."
+  "Plan a 7-day adventure trip to Japan with safety analysis...",
+  "Create a photobook from my European vacation photos...",
+  "Generate a travel vlog from my beach holiday memories...",
+  "Check crime safety for my upcoming business trip to NYC...",
+  "Plan a budget-friendly family trip with disaster risk assessment...",
+  "Find the best photo spots in Paris for my photography tour...",
+  "Create an AI-powered blog about my recent mountain expedition..."
 ]
 
 export function HeroSection() {
@@ -93,14 +93,13 @@ export function HeroSection() {
               AI-Powered Travel Planning
             </div>
             <h1 className="text-5xl md:text-7xl font-bold text-gray-900 leading-tight">
-              Hey, I'm your personal{" "}
+              Your AI-powered{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-cyan-600">
-                travel planner
+                travel companion
               </span>
             </h1>
             <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Tell me where you want to go, and I'll handle the rest: flights, hotels, itineraries, activities, in
-              seconds.
+              Plan trips with AI, create stunning photobooks, generate travel vlogs, and explore destinations safely with real-time risk analysis.
             </p>
           </div>
 
@@ -154,19 +153,13 @@ export function HeroSection() {
                 <span>•</span>
                 <span>24/7 available</span>
               </div>
-              <p className="text-gray-500 mt-2">
-                Not sure where to start?{" "}
-                <button className="text-blue-600 hover:text-blue-700 font-medium underline underline-offset-2 transition-colors">
-                  See how it works ↓
-                </button>
-              </p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Hero Image */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative h-96 md:h-[500px] rounded-2xl overflow-hidden shadow-2xl animate-float">
           <Image
             src="https://sjc.microlink.io/bOPaZzbwrtEAKQjE-b1OwOYnUo8WPPiNmRV61XY9zGj840wkNwNlgCbO4gmIjN_APBWC6b03SHxgWaptupTfTw.jpeg"
@@ -176,25 +169,8 @@ export function HeroSection() {
             priority
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-
-          {/* Floating Info Card */}
-          <div className="absolute top-6 left-6 bg-white/90 backdrop-blur-md rounded-xl p-4 shadow-lg">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
-                <span className="text-white text-xs font-bold">L</span>
-              </div>
-              <div>
-                <p className="font-semibold text-gray-900">How I Plan Your Experience</p>
-                <div className="flex items-center space-x-4 text-xs text-gray-600 mt-1">
-                  <button className="hover:text-blue-600 transition-colors">Copy link</button>
-                  <span>•</span>
-                  <span>1/1</span>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
-      </div>
+      </div> */}
     </div>
   )
 }

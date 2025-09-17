@@ -20,9 +20,9 @@
         "start_date": "2025-07-09",
         "end_date": "2025-07-13",
         "image_urls": [
-          "https://i.ibb.co/mCpWYktB/photobook-back-cover.jpg",
-          "https://i.ibb.co/qLv24J72/photobook-front-cover.jpg",
-          "https://i.ibb.co/84d01BxR/laura-college-K-Na5g-Cmh38-unsplash-jpg.jpg"
+          "https://i.ibb.co/XZF48vM6/AS-509485371.jpg",
+          "https://i.ibb.co/DHJ0sgXs/pexels-pixabay-267104.jpg",
+          "https://i.ibb.co/NdYc5v7J/pexels-rene-boehlen-361077-1203017.jpg"
         ],
         "Estimated_overall_cost": 2500
       },
@@ -415,7 +415,7 @@
                     "longitude": 7.879257
                   },
                   "image_urls": [
-                    "https://media-cdn.tripadvisor.com/media/photo-o/20/fe/8a/0a/outdoorch.jpg",
+                    "https://i.ibb.co/5xBv5xGw/images.jpg",
                     "https://media-cdn.tripadvisor.com/media/photo-o/02/1c/97/96/canyoning-ticino-expedition.jpg",
                     "https://media-cdn.tripadvisor.com/media/photo-o/2f/8a/c6/8d/scenic-e-bike-tour-interlaken.jpg"
                   ]
@@ -513,8 +513,8 @@
                   "NumberOfReview": 4927,
                   "Ratings": 5.0,
                   "geocode": {
-                    "latitude": 46.947,
-                    "longitude": 7.447
+                    "latitude": 46.94806,
+                    "longitude": 7.45028
                   },
                   "image_urls": [
                     "https://media-cdn.tripadvisor.com/media/photo-o/0b/4f/65/c8/photo1jpg.jpg",
@@ -532,8 +532,8 @@
                   "NumberOfReview": 1725,
                   "Ratings": 4.5,
                   "geocode": {
-                    "latitude": 46.947,
-                    "longitude": 7.447
+                    "latitude": 46.9509,
+                    "longitude": 7.4606
                   },
                   "image_urls": [
                     "https://media-cdn.tripadvisor.com/media/photo-o/08/b8/0b/5a/lake-luzern.jpg",
@@ -551,8 +551,8 @@
                   "NumberOfReview": 1655,
                   "Ratings": 4.0,
                   "geocode": {
-                    "latitude": 46.947,
-                    "longitude": 7.447
+                    "latitude": 46.9480,
+                    "longitude": 7.4478
                   },
                   "image_urls": [
                     "https://media-cdn.tripadvisor.com/media/photo-o/16/06/fc/95/pilatus-aussblick.jpg",

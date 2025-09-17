@@ -4,7 +4,7 @@ import React from 'react'
 import { motion } from 'framer-motion'
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { Bot, User, Copy, ThumbsUp, ThumbsDown } from "lucide-react"
+import { Bot, User, Copy, ThumbsUp, ThumbsDown, Bot as BotIcon, Cpu } from "lucide-react"
 import { ItineraryOverviewCard } from "@/components/itinerary-overview-card"
 import { ChatAPIService, type ParsedMessage } from '@/lib/chat-api'
 import { cn } from '@/lib/utils'
@@ -13,9 +13,25 @@ interface ChatMessageProps {
   message: ParsedMessage
   onSuggestionClick?: (suggestion: string) => void
   isLast?: boolean
+  user?: {
+    id: string
+    email: string
+    name: string
+    picture: string
+    given_name?: string
+    family_name?: string
+    token?: string
+    userId?: number
+    first_name?: string
+    last_name?: string
+    profile_picture?: string
+    created_at?: string
+    updated_at?: string
+    google_id?: string
+  } | null
 }
 
-export function ChatMessage({ message, onSuggestionClick, isLast }: ChatMessageProps) {
+export function ChatMessage({ message, onSuggestionClick, isLast, user }: ChatMessageProps) {
   const isUser = message.type === 'user'
   const timestamp = ChatAPIService.formatTimestamp(message.timestamp)
 
@@ -72,8 +88,11 @@ export function ChatMessage({ message, onSuggestionClick, isLast }: ChatMessageP
             ? "ring-purple-200 bg-gradient-to-br from-purple-500 to-blue-500" 
             : "ring-blue-200 bg-gradient-to-br from-blue-500 to-indigo-500"
         )}>
+          {isUser && user ? (
+            <AvatarImage src={user.picture || user.profile_picture} alt={user.name} />
+          ) : null}
           <AvatarFallback className="text-white text-sm font-medium">
-            {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+            {isUser ? <User className="w-4 h-4" /> : <Cpu className="w-4 h-4" />}
           </AvatarFallback>
         </Avatar>
       </div>
@@ -83,6 +102,29 @@ export function ChatMessage({ message, onSuggestionClick, isLast }: ChatMessageP
         "flex-1 max-w-3xl",
         isUser ? "flex flex-col items-end" : "flex flex-col items-start"
       )}>
+        {/* Attached Images - Show above user message */}
+        {isUser && message.attachedImages && message.attachedImages.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2 }}
+            className="mb-3 ml-8 w-full flex flex-wrap gap-2 justify-end"
+          >
+            {message.attachedImages.map((imageUrl, index) => (
+              <div
+                key={index}
+                className="bg-white border border-purple-200 rounded-lg p-2 shadow-sm"
+              >
+                <img
+                  src={imageUrl}
+                  alt={`Attached image ${index + 1}`}
+                  className="w-16 h-16 object-cover rounded"
+                />
+              </div>
+            ))}
+          </motion.div>
+        )}
+
         {/* Message Bubble */}
         <div className={cn(
           "p-4 rounded-2xl shadow-sm max-w-full",

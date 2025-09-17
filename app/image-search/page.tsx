@@ -53,15 +53,33 @@ function ImageSearchPageContent() {
   // Load user images on component mount
   useEffect(() => {
     const loadUserImages = async () => {
-      // For development, use a default user ID or skip auth check
-      const userId = user?.userId || user?.id || "dev-user"
+      // Only proceed if user is authenticated
+      if (!user?.id && !user?.google_id) {
+        setIsLoading(false)
+        toast({
+          title: "Authentication Required",
+          description: "Please sign in to view your images",
+          variant: "destructive"
+        })
+        return
+      }
+
+      // Use authenticated user ID - prefer database ID over Google ID
+      const userId = user?.id || user?.google_id
+      
+      if (!userId) {
+        throw new Error("User ID not available")
+      }
 
       try {
         setIsLoading(true)
         const fetchedImages = await fetchUserImages(userId)
         const convertedImages = fetchedImages.map(convertUserImageToImageData)
         setUserImages(convertedImages)
-        setSearchResults(convertedImages) // Initially show all images
+        // Don't set search results initially - only show after search
+        if (!hasSearched) {
+          setSearchResults([]) // Start with empty results until user searches
+        }
       } catch (error) {
         console.error('Failed to load user images:', error)
         toast({
@@ -92,22 +110,32 @@ function ImageSearchPageContent() {
       return
     }
 
-    // For development, use default user ID
-    const userId = user?.id || "dev-user"
-    // if (!user?.id) {
-    //   toast({
-    //     title: "Authentication Required",
-    //     description: "Please log in to search images",
-    //     variant: "destructive"
-    //   })
-    //   return
-    // }
+    // Check authentication before search
+    if (!user?.id && !user?.google_id) {
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to search images",
+        variant: "destructive"
+      })
+      return
+    }
+
+    // Use authenticated user ID - prefer database ID over Google ID
+    const searchUserId = user?.id || user?.google_id
+    
+    if (!searchUserId) {
+      toast({
+        title: "Authentication Error",
+        description: "User ID not available. Please sign in again.",
+        variant: "destructive"
+      })
+      return
+    }
 
     try {
       setIsSearching(true)
       setHasSearched(true)
       setShowAllResults(false)
-      const searchUserId = user?.userId || user?.id || "dev-user"
       
       let searchResult;
       
@@ -197,16 +225,27 @@ function ImageSearchPageContent() {
   }
 
   const handleImageUpload = async (files: FileList, title: string, description: string) => {
-    // For development, use default user ID
-    const userId = user?.id || "dev-user"
-    // if (!user?.id) {
-    //   toast({
-    //     title: "Authentication Required",
-    //     description: "Please log in to upload images",
-    //     variant: "destructive"
-    //   })
-    //   return
-    // }
+    // Check authentication before upload
+    if (!user?.id && !user?.google_id) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to upload images",
+        variant: "destructive"
+      })
+      return
+    }
+
+    // Use authenticated user ID - prefer database ID over Google ID
+    const userId = user?.id || user?.google_id
+    
+    if (!userId) {
+      toast({
+        title: "Authentication Error",
+        description: "User ID not available. Please sign in again.",
+        variant: "destructive"
+      })
+      return
+    }
 
     try {
       setIsUploading(true)
@@ -217,7 +256,13 @@ function ImageSearchPageContent() {
       setHighlightedImages([])
       setHasSearched(false)
       
-      const uploadUserId = user?.userId || user?.id || "dev-user"
+      // Use authenticated user ID - prefer database ID over Google ID
+      const uploadUserId = user?.id || user?.google_id
+      
+      if (!uploadUserId) {
+        throw new Error("User ID not available")
+      }
+      
       const fileArray = Array.from(files)
       
       toast({
@@ -274,7 +319,7 @@ function ImageSearchPageContent() {
       {/* Full Background ImageSphere */}
       <div className="fixed inset-0 w-full h-full">
         <ImageSphere 
-          images={searchResults}
+          images={hasSearched ? searchResults : userImages}
           highlightedImages={highlightedImages}
           onImageSelect={handleImageSelect}
         />
@@ -295,7 +340,17 @@ function ImageSearchPageContent() {
             {userImages.length === 0 && !isLoading && (
               <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
                 <p className="text-yellow-800">
-                  No images found. Upload some images to get started!
+                  {user?.id || user?.google_id ? 
+                    "No images found. Upload some images to get started!" :
+                    "Please sign in to access your images and start searching."
+                  }
+                </p>
+              </div>
+            )}
+            {userImages.length > 0 && !hasSearched && !isLoading && (
+              <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-xl">
+                <p className="text-blue-800">
+                  You have {userImages.length} images in your collection. Start typing to search through them!
                 </p>
               </div>
             )}

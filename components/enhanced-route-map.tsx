@@ -16,9 +16,15 @@ interface EnhancedRouteMapProps {
     name: string
     type?: 'accommodation' | 'activity'
   }
+  onLocationSelect?: (location: {
+    latitude: number
+    longitude: number
+    name: string
+    type?: 'accommodation' | 'activity'
+  }) => void
 }
 
-export function EnhancedRouteMap({ itinerary, selectedCity, selectedLocation }: EnhancedRouteMapProps) {
+export function EnhancedRouteMap({ itinerary, selectedCity, selectedLocation, onLocationSelect }: EnhancedRouteMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
   const markersRef = useRef<maplibregl.Marker[]>([])
@@ -147,10 +153,28 @@ export function EnhancedRouteMap({ itinerary, selectedCity, selectedLocation }: 
           const city = newItinerary.Cities[selectedCity]
           
           if (city) {
-            // Add accommodation marker with hotel icon
+            // Automatically zoom to the selected city
+            if (city.Accomodation?.geocode) {
+              mapInstance.flyTo({
+                center: [city.Accomodation.geocode.longitude, city.Accomodation.geocode.latitude],
+                zoom: 12,
+                duration: 1000
+              })
+            }
+            
+            // Add accommodation marker with hotel icon and always visible title
             if (city.Accomodation?.geocode) {
               const hotelEl = document.createElement('div')
               hotelEl.style.cssText = [
+                'display:flex',
+                'flex-direction:column',
+                'align-items:center',
+                'cursor:pointer'
+              ].join(';')
+              
+              // Create marker icon
+              const iconDiv = document.createElement('div')
+              iconDiv.style.cssText = [
                 'width:40px',
                 'height:40px',
                 'border-radius:8px',
@@ -165,33 +189,64 @@ export function EnhancedRouteMap({ itinerary, selectedCity, selectedLocation }: 
                 'box-shadow:0 4px 12px rgba(0,0,0,0.3)',
                 'cursor:pointer'
               ].join(';')
-              hotelEl.innerHTML = '🏨'
+              iconDiv.innerHTML = '🏨'
+              
+              // Create title label
+              const titleDiv = document.createElement('div')
+              titleDiv.style.cssText = [
+                'background:rgba(255,255,255,0.95)',
+                'color:#333',
+                'padding:4px 8px',
+                'border-radius:4px',
+                'font-size:12px',
+                'font-weight:600',
+                'margin-top:4px',
+                'box-shadow:0 2px 4px rgba(0,0,0,0.2)',
+                'white-space:nowrap',
+                'max-width:150px',
+                'overflow:hidden',
+                'text-overflow:ellipsis'
+              ].join(';')
+              titleDiv.textContent = city.Accomodation.name
+              
+              hotelEl.appendChild(iconDiv)
+              hotelEl.appendChild(titleDiv)
+
+              // Add click handler
+              hotelEl.addEventListener('click', () => {
+                if (onLocationSelect) {
+                  onLocationSelect({
+                    latitude: city.Accomodation.geocode.latitude,
+                    longitude: city.Accomodation.geocode.longitude,
+                    name: city.Accomodation.name,
+                    type: 'accommodation'
+                  })
+                }
+              })
 
               const hotelMarker = new maplibregl.Marker({ element: hotelEl })
                 .setLngLat([city.Accomodation.geocode.longitude, city.Accomodation.geocode.latitude])
-                .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(`
-                  <div style="padding: 8px; font-size: 14px;">
-                    <strong>🏨 ${city.Accomodation.name}</strong><br>
-                    <span style="color: #666; font-size: 12px;">
-                      ${city.Accomodation.address || 'Accommodation'}
-                    </span><br>
-                    <span style="color: #059669; font-size: 12px;">
-                      📍 ${city.Accomodation.geocode.latitude.toFixed(4)}, ${city.Accomodation.geocode.longitude.toFixed(4)}
-                    </span>
-                  </div>
-                `))
                 .addTo(mapInstance)
               markersRef.current.push(hotelMarker)
             }
 
-            // Add activity markers with different icons
+            // Add activity markers with different icons and visible titles
             city.days.forEach(day => {
               day.activities.forEach(activity => {
                 if (activity.geocode) {
-                  const activityEl = document.createElement('div')
+                  const activityContainer = document.createElement('div')
+                  activityContainer.style.cssText = [
+                    'display:flex',
+                    'flex-direction:column',
+                    'align-items:center',
+                    'cursor:pointer'
+                  ].join(';')
+                  
                   const isAttraction = activity.tag === 'attraction'
                   const isActivity = activity.tag === 'activity'
                   
+                  // Create activity icon
+                  const activityEl = document.createElement('div')
                   activityEl.style.cssText = [
                     'width:36px',
                     'height:36px',
@@ -209,20 +264,42 @@ export function EnhancedRouteMap({ itinerary, selectedCity, selectedLocation }: 
                   ].join(';')
                   
                   activityEl.innerHTML = isAttraction ? '🎯' : isActivity ? '🎪' : '📍'
+                  
+                  // Create title label
+                  const titleDiv = document.createElement('div')
+                  titleDiv.style.cssText = [
+                    'background:rgba(255,255,255,0.95)',
+                    'color:#333',
+                    'padding:4px 8px',
+                    'border-radius:4px',
+                    'font-size:11px',
+                    'font-weight:600',
+                    'margin-top:4px',
+                    'box-shadow:0 2px 4px rgba(0,0,0,0.2)',
+                    'white-space:nowrap',
+                    'max-width:120px',
+                    'overflow:hidden',
+                    'text-overflow:ellipsis'
+                  ].join(';')
+                  titleDiv.textContent = activity.title
+                  
+                  activityContainer.appendChild(activityEl)
+                  activityContainer.appendChild(titleDiv)
 
-                  const activityMarker = new maplibregl.Marker({ element: activityEl })
+                  // Add click handler
+                  activityContainer.addEventListener('click', () => {
+                    if (onLocationSelect) {
+                      onLocationSelect({
+                        latitude: activity.geocode.latitude,
+                        longitude: activity.geocode.longitude,
+                        name: activity.title,
+                        type: 'activity'
+                      })
+                    }
+                  })
+
+                  const activityMarker = new maplibregl.Marker({ element: activityContainer })
                     .setLngLat([activity.geocode.longitude, activity.geocode.latitude])
-                    .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(`
-                      <div style="padding: 8px; font-size: 14px;">
-                        <strong>${isAttraction ? '🎯' : isActivity ? '🎪' : '📍'} ${activity.title}</strong><br>
-                        <span style="color: #666; font-size: 12px;">
-                          ${activity.tag ? activity.tag.charAt(0).toUpperCase() + activity.tag.slice(1) : 'Location'}
-                        </span><br>
-                        <span style="color: #059669; font-size: 12px;">
-                          📍 ${activity.geocode.latitude.toFixed(4)}, ${activity.geocode.longitude.toFixed(4)}
-                        </span>
-                      </div>
-                    `))
                     .addTo(mapInstance)
                   markersRef.current.push(activityMarker)
                 }
@@ -354,19 +431,8 @@ export function EnhancedRouteMap({ itinerary, selectedCity, selectedLocation }: 
             `))
             .addTo(mapInstance)
           markersRef.current.push(selectedMarker)
-        } else if (selectedCity !== undefined && isNewFormat) {
-          // Focus on selected city
-          const newItinerary = itinerary as NewTravelItinerary
-          const city = newItinerary.Cities[selectedCity]
-          if (city?.Accomodation?.geocode) {
-            mapInstance.flyTo({
-              center: [city.Accomodation.geocode.longitude, city.Accomodation.geocode.latitude],
-              zoom: 12,
-              duration: 1000
-            })
-          }
         } else {
-          // Fit map to show all markers
+          // Fit map to show all markers when no specific location or city is selected
           if (coordinates.length > 0) {
             const bounds = new maplibregl.LngLatBounds()
             coordinates.forEach((c) => bounds.extend(c.coords))
@@ -406,7 +472,7 @@ export function EnhancedRouteMap({ itinerary, selectedCity, selectedLocation }: 
         map.current = null
       }
     }
-  }, [itinerary, selectedCity, selectedLocation])
+  }, [itinerary, selectedCity, selectedLocation, onLocationSelect])
 
   if (error) {
     return (

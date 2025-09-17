@@ -302,6 +302,87 @@ export class TripAIService {
     return this.api.request('/api/health/embedding-service', { method: 'GET' });
   }
 
+  // ==================== Itinerary Management ====================
+
+  static async saveItinerary(
+    itineraryData: any,
+    userId: string,
+    context?: { messageId?: string; sessionId?: string; conversationId?: string; message?: string }
+  ): Promise<any> {
+    // Build a stable overview message so backend can store overviewMessage consistently
+    const buildOverviewMessage = (data: any): string => {
+      try {
+        // Support both new and legacy formats
+        const isNew = !!data?.overview && !!data?.Cities;
+        const ov = isNew ? data.overview : (data?.overview || {});
+        const dest = ov.destination_location || ov.destination || 'your trip';
+        const duration = ov.duration_days || (Array.isArray(data?.days) ? data.days.length : undefined) || 1;
+        const start = ov.start_date;
+        const end = ov.end_date;
+        const fmt = (d?: string) => (d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : undefined);
+        const startFmt = fmt(start);
+        const endFmt = fmt(end);
+        let datePart = '';
+        if (startFmt && endFmt) {
+          if (startFmt === endFmt) datePart = `The trip starts and ends on ${startFmt}.`;
+          else datePart = `The trip runs from ${startFmt} to ${endFmt}.`;
+        }
+        return `Okay, I have created a ${duration}-day trip to ${dest} for you. ${datePart}`.trim();
+      } catch {
+        return 'Okay, I have created a trip itinerary for you.';
+      }
+    };
+
+    const sessionId = context?.sessionId || (typeof window !== 'undefined' ? sessionStorage.getItem('activeSessionId') || undefined : undefined);
+    const messageId = context?.messageId || `msg_${Date.now()}`;
+    const conversationId = context?.conversationId || sessionId || `conv_${Date.now()}`;
+
+    // Ensure the backend receives the exact expected response wrapper shape
+    const responseWrapper = {
+      message: context?.message || buildOverviewMessage(itineraryData),
+      Requirement_options: ["low budget", "medium budget", "high budget"],
+      intent: 'trip_planning',
+      sessionId: sessionId || 'session_default',
+      timestamp: new Date().toISOString(),
+      itinerary: itineraryData
+    };
+
+    const payload = {
+      userId: userId,
+      metadata: {
+        message_id: messageId,
+        conversation_id: String(conversationId),
+        timestamp: new Date().toISOString()
+      },
+      response: responseWrapper
+    };
+
+    return this.api.request<any>(
+      '/api/conversational-agent/save-itinerary',
+      { method: 'POST', body: JSON.stringify(payload) },
+      { useAuth: true }
+    );
+  }
+
+  static async getUserItineraries(userId: string): Promise<any[]> {
+    return this.api.request<any[]>(
+      `/api/conversational-agent/user/${userId}/itineraries`,
+      { method: 'GET' },
+      { useAuth: true }
+    );
+  }
+
+  static async searchItineraries(userId: string, query: string, limit: number = 10, globalSearch: boolean = false): Promise<any[]> {
+    return this.api.request<any[]>(
+      '/api/conversational-agent/search-itineraries',
+      { 
+        method: 'POST', 
+        body: JSON.stringify({ userId, query, limit, globalSearch }) 
+      },
+      { useAuth: true }
+    );
+  }
+
   // ==================== Utility Methods ====================
 
   static getCurrentUser(): User | null {

@@ -1,7 +1,6 @@
 "use client"
 
-import React from 'react'
-import Image from 'next/image'
+import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { Button } from "@/components/ui/button"
@@ -35,7 +34,7 @@ const features = [
     title: "Dynamic Collages",
     description: "Uses advanced treemap algorithms to arrange themed photos (food, landmarks, activities) into beautiful, balanced compositions.",
     icon: Layout,
-    image: "https://i.ibb.co/hFNxTQkR/Beautiful-photo-collage-arrangement-teal-and-green-gradient-background-multiple-travel-photos-artist.jpg",
+    image: "https://i.ibb.co/ynt1FpVn/Chat-GPT-Image-Sep-17-2025-01-14-24-AM.png",
     gradient: "from-emerald-500 to-teal-500",
     bgGradient: "from-emerald-50 to-teal-50"
   },
@@ -44,7 +43,7 @@ const features = [
     title: "AI-Generated Covers",
     description: "Creates stunning front and back covers based on your travel theme, destination, and key moments from your journey.",
     icon: BookOpen,
-    image: "https://i.ibb.co/KcngQLJw/Elegant-photo-book-cover-design-concept-warm-orange-gradient-background-travel-destination-imagery-p.jpg",
+    image: "https://i.ibb.co/xK9WtD95/Chat-GPT-Image-Sep-17-2025-01-58-00-AM.png",
     gradient: "from-orange-500 to-red-500",
     bgGradient: "from-orange-50 to-red-50"
   },
@@ -53,14 +52,19 @@ const features = [
     title: "Day-wise Story Pages",
     description: "Generates descriptive pages for each day of your trip with AI-powered captions that capture the essence of your adventures.",
     icon: Wand2,
-    image: "https://i.ibb.co/35p9pw2p/Open-travel-journal-spread-left-page-with-elegant-italic-handwritten-style-text-lines-and-descriptio.jpg",
+    image: "https://i.ibb.co/sdn5VNN7/Chat-GPT-Image-Sep-17-2025-01-53-09-AM.png",
     gradient: "from-indigo-500 to-purple-500",
     bgGradient: "from-indigo-50 to-purple-50"
   }
 ]
 
 const FeatureSection = ({ feature, index }: { feature: any, index: number }) => {
+  const [isClient, setIsClient] = useState(false)
   const isEven = index % 2 === 0
+  
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
   
   return (
     <motion.div
@@ -113,14 +117,12 @@ const FeatureSection = ({ feature, index }: { feature: any, index: number }) => 
           className={`relative rounded-3xl bg-gradient-to-br ${feature.bgGradient} p-8 shadow-2xl`}
         >
           <div className="aspect-video bg-white/50 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/20 overflow-hidden">
-            {feature.image && feature.image !== "/placeholder.svg" ? (
+            {isClient && feature.image && feature.image !== "/placeholder.svg" ? (
               <div className="relative w-full h-full">
-                <Image
+                <img
                   src={feature.image}
                   alt={feature.title}
-                  fill
-                  className="object-cover rounded-2xl"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  className="w-full h-full object-cover rounded-2xl"
                 />
               </div>
             ) : (

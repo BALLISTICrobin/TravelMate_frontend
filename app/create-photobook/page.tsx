@@ -15,6 +15,7 @@ import { PhotobookCard } from "@/components/photobook-card"
 import { addLocalPhotobook, getPhotobookConfiguration, updatePhotobookConfiguration, PhotobookConfiguration } from "@/lib/photobook-api"
 import { Footer } from "@/components/footer"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { useGoogleAuth } from "@/hooks/use-google-auth"
 // Removed ProtectedRoute for development
 // import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 
@@ -38,6 +39,7 @@ interface PhotobookResponse {
 }
 
 function CreatePhotobookPageContent() {
+  const { user, isSignedIn } = useGoogleAuth()
   const [days, setDays] = useState<Day[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
   const [processingStatus, setProcessingStatus] = useState('')
@@ -157,6 +159,12 @@ function CreatePhotobookPageContent() {
       return
     }
 
+    // Check if user is signed in
+    if (!isSignedIn || !user) {
+      setError('You must be signed in to create a photobook. Please sign in and try again.')
+      return
+    }
+
     setIsProcessing(true)
     setError(null)
     setProcessingStatus('Uploading images...')
@@ -215,13 +223,19 @@ function CreatePhotobookPageContent() {
 
       setProcessingStatus('Processing with AI... This may take 5-10 minutes')
 
+      // Get user ID from Google Auth
+      const userId = user?.google_id || user?.id
+      if (!userId) {
+        throw new Error('You must be signed in to create a photobook')
+      }
+
       // Send to photobook processing service
       const response = await fetch('/api/photobook/process', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c', // Valid dummy JWT
-          'X-User-ID': '1' // Replace with actual user ID
+          'X-User-ID': userId
         },
         body: JSON.stringify({ days: processedDays })
       })
@@ -291,7 +305,7 @@ function CreatePhotobookPageContent() {
         if (error.message.includes('timeout') || error.message.includes('Timeout')) {
           errorMessage = 'The AI processing is taking longer than expected. This is normal for complex photobooks. Please try again, or try with fewer images.'
         } else if (error.message.includes('Unable to connect')) {
-          errorMessage = 'Unable to connect to the photobook service. Please make sure the backend is running on http://localhost:8081'
+          errorMessage = `Unable to connect to the photobook service. Please make sure the backend is running on ${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081'}`
         } else {
           errorMessage = error.message
         }

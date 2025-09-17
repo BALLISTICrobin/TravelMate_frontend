@@ -8,7 +8,14 @@ function getPhotobookBaseUrl() {
 export async function GET(request: NextRequest) {
   try {
     // Get user ID from header (X-User-ID as shown in your backend examples)
-    const userId = request.headers.get('X-User-ID') || '1' // Default to user 1 for demo
+    const userId = request.headers.get('X-User-ID')
+    
+    if (!userId) {
+      return NextResponse.json(
+        { error: 'User ID is required. Please sign in to view your photobooks.' },
+        { status: 401 }
+      )
+    }
 
     const base = getPhotobookBaseUrl()
     const endpoint = `${base}/api/photobook/user`
