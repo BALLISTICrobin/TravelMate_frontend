@@ -32,6 +32,11 @@ TravelMate is an AI-powered travel companion that transforms how you plan, docum
 
 **Developed by:** Niloy Das Robin & Md Mosharaf Hossain Apurbo (BUET) for Therap Javafest 2025
 
+## 🏛️ System Architecture
+
+<img src="https://github.com/Roll-no-57/TravelMate_Frontend/blob/main/System_Architecture.svg" >
+
+
 ## 🛠️ Technology Stack
 
 **Frontend:** Next.js, React, TypeScript, Tailwind CSS
@@ -109,10 +114,6 @@ TravelMate is an AI-powered travel companion that transforms how you plan, docum
   - CLIP-based embeddings for visual search
   - Multilingual support for cross-language queries
   - 512-dimensional vector similarity matching
-
-## 🏛️ System Architecture
-
-<img src="https://github.com/Roll-no-57/TravelMate_Frontend/blob/main/System_Architecture.svg" >
 
 ### Deployment Infrastructure
 
