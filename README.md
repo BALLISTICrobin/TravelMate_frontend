@@ -14,7 +14,7 @@
 
 ## 📋 Documentation
 
-- **Project Presentation:** [TravelMate Presentation](./Final_presentation.pdf)
+- **Project Presentation:** [TravelMate Presentation](https://drive.google.com/file/d/1mPkpnXXXpLUbD62IBmJrYELGGrBcZug6/view?usp=sharing)
 
 ### AI Microservices (Python)
 
@@ -35,9 +35,9 @@ TravelMate is an AI-powered travel companion that transforms how you plan, docum
 ## 🛠️ Technology Stack
 
 **Frontend:** Next.js, React, TypeScript, Tailwind CSS
-**Backend:** Spring Boot, PostgreSQL (NeonDB), JWT Authentication
+**Backend:** Spring Boot, PostgreSQL ([NeonDB](https://neon.tech/)), JWT Authentication
 **AI Services:** Python, FastAPI, PyTorch, Hugging Face Transformers, XGBoost
-**Cloud:** Cloudinary, Google OAuth, NewsData.io, Serper API, Open-Meteo
+**Cloud:** [Cloudinary](https://cloudinary.com/), Google OAuth, [NewsData.io](https://newsdata.io/), Serper API, Open-Meteo
 
 ## 🚀 Core Features
 
