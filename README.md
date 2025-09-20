@@ -14,7 +14,7 @@
 
 ## 📋 Documentation
 
-- **Project Presentation:** [TravelMate Presentation](https://drive.google.com/file/d/1mPkpnXXXpLUbD62IBmJrYELGGrBcZug6/view?usp=sharing)
+- **Project Presentation:** [TravelMate Presentation](https://drive.google.com/file/d/1lmVdzhYtQHo8iSAoZpoFy8l1d60RVMmO/view?usp=sharing)
 
 ### AI Microservices (Python)
 
